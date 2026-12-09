@@ -736,10 +736,65 @@ function visual(code){
   const P_=['stripes','half','band','chevron','ring','hoops','quarters'],n=hashDe(code);
   return{c1:C[n%C.length],c2:D[Math.floor(n/16)%D.length],pat:P_[Math.floor(n/128)%P_.length]};
 }
+// Escudos atuais verificados (2026/27); o pacote histórico usa mapeamento próprio.
+const OFFICIAL_CRESTS={r2026:{
+  "MCI":"https://a.espncdn.com/i/teamlogos/soccer/500/382.png",
+  "ARS":"https://a.espncdn.com/i/teamlogos/soccer/500/359.png",
+  "LIV":"https://a.espncdn.com/i/teamlogos/soccer/500/364.png",
+  "CHE":"https://a.espncdn.com/i/teamlogos/soccer/500/363.png",
+  "MUN":"https://a.espncdn.com/i/teamlogos/soccer/500/360.png",
+  "AVL":"https://a.espncdn.com/i/teamlogos/soccer/500/362.png",
+  "NEW":"https://a.espncdn.com/i/teamlogos/soccer/500/361.png",
+  "TOT":"https://a.espncdn.com/i/teamlogos/soccer/500/367.png",
+  "BHA":"https://a.espncdn.com/i/teamlogos/soccer/500/331.png",
+  "NFO":"https://a.espncdn.com/i/teamlogos/soccer/500/393.png",
+  "BOU":"https://a.espncdn.com/i/teamlogos/soccer/500/349.png",
+  "CRY":"https://a.espncdn.com/i/teamlogos/soccer/500/384.png",
+  "EVE":"https://a.espncdn.com/i/teamlogos/soccer/500/368.png",
+  "BRE":"https://a.espncdn.com/i/teamlogos/soccer/500/337.png",
+  "FUL":"https://a.espncdn.com/i/teamlogos/soccer/500/370.png",
+  "LEE":"https://a.espncdn.com/i/teamlogos/soccer/500/357.png",
+  "SUN":"https://a.espncdn.com/i/teamlogos/soccer/500/366.png",
+  "COV":"https://a.espncdn.com/i/teamlogos/soccer/500/388.png",
+  "IPS":"https://a.espncdn.com/i/teamlogos/soccer/500/373.png",
+  "HUL":"https://a.espncdn.com/i/teamlogos/soccer/500/306.png",
+  "WHU":"https://a.espncdn.com/i/teamlogos/soccer/500/371.png",
+  "BUR":"https://a.espncdn.com/i/teamlogos/soccer/500/379.png",
+  "SOU":"https://a.espncdn.com/i/teamlogos/soccer/500/376.png",
+  "BVB":"https://a.espncdn.com/i/teamlogos/soccer/500/124.png",
+  "B04":"https://a.espncdn.com/i/teamlogos/soccer/500/131.png",
+  "RBL":"https://a.espncdn.com/i/teamlogos/soccer/500/11420.png",
+  "SGE":"https://a.espncdn.com/i/teamlogos/soccer/500/125.png",
+  "SVW":"https://a.espncdn.com/i/teamlogos/soccer/500/137.png",
+  "FCU":"https://a.espncdn.com/i/teamlogos/soccer/500/598.png",
+  "S04":"https://a.espncdn.com/i/teamlogos/soccer/500/133.png",
+  "STP":"https://a.espncdn.com/i/teamlogos/soccer/500/270.png",
+  "RMA":"https://a.espncdn.com/i/teamlogos/soccer/500/86.png",
+  "FCB":"https://a.espncdn.com/i/teamlogos/soccer/500/83.png",
+  "ATC":"https://a.espncdn.com/i/teamlogos/soccer/500/93.png",
+  "VLR":"https://a.espncdn.com/i/teamlogos/soccer/500/102.png",
+  "BET":"https://a.espncdn.com/i/teamlogos/soccer/500/244.png",
+  "RSO":"https://a.espncdn.com/i/teamlogos/soccer/500/89.png",
+  "SEV":"https://a.espncdn.com/i/teamlogos/soccer/500/243.png",
+  "VAL":"https://a.espncdn.com/i/teamlogos/soccer/500/94.png",
+  "OSA":"https://a.espncdn.com/i/teamlogos/soccer/500/97.png",
+  "ESY":"https://a.espncdn.com/i/teamlogos/soccer/500/88.png",
+  "GET":"https://a.espncdn.com/i/teamlogos/soccer/500/2922.png",
+  "RAY":"https://a.espncdn.com/i/teamlogos/soccer/500/101.png",
+  "ALA":"https://a.espncdn.com/i/teamlogos/soccer/500/96.png",
+  "ELC":"https://a.espncdn.com/i/teamlogos/soccer/500/3751.png",
+  "LEV":"https://a.espncdn.com/i/teamlogos/soccer/500/1538.png",
+  "DEP":"https://a.espncdn.com/i/teamlogos/soccer/500/90.png",
+  "MLG":"https://a.espncdn.com/i/teamlogos/soccer/500/99.png",
+  "RAC":"https://a.espncdn.com/i/teamlogos/soccer/500/87.png",
+  "GIR":"https://a.espncdn.com/i/teamlogos/soccer/500/9812.png",
+  "MLL":"https://a.espncdn.com/i/teamlogos/soccer/500/84.png",
+  "OVI":"https://a.espncdn.com/i/teamlogos/soccer/500/92.png"
+}};
 const linhaDe=(pk,code)=>{for(const l of LEAGUES[pk]){const t=l.teams.find(t=>t[1]===code);if(t)return t}return null};
 function timeDe(t,i,pk){
   const code=t[1],e=P.edits[ekc(code,pk)]||{},v=t[4]==='plain'?visual(code):{c1:t[2],c2:t[3],pat:t[4]};
-  return{id:i,code,name:e.name||t[0],short:e.short||t[1],c1:e.c1||v.c1,c2:e.c2||v.c2,pat:e.c1&&t[4]==='plain'?'half':v.pat,str:t[5],cap:t[6],img:e.img||null};
+  return{id:i,code,name:e.name||t[0],short:e.short||t[1],c1:e.c1||v.c1,c2:e.c2||v.c2,pat:e.c1&&t[4]==='plain'?'half':v.pat,str:t[5],cap:t[6],img:e.img||((OFFICIAL_CRESTS[pk]||{})[code]||null)};
 }
 function baseTeam(i,pk,lg){pk=pk||P.pack;return timeDe(leagueOf(pk,lg).teams[i],i,pk)}
 const allTeams=pk=>LEAGUES[pk||P.pack].flatMap(L=>L.teams.map((_,i)=>({...baseTeam(i,pk,L.id),lg:L.id})));
