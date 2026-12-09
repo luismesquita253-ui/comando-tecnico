@@ -48,10 +48,10 @@ h3{font-family:var(--display);font-size:15px;font-weight:700;text-transform:uppe
 .btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:700}
 .btn.primary:hover{filter:brightness(1.07)}
 .btn.danger{background:transparent;color:var(--loss);border-color:color-mix(in srgb,var(--loss) 50%,transparent)}
-.btn.sell{background:color-mix(in srgb,var(--loss) 24%,var(--surface-2));color:var(--loss);border-color:color-mix(in srgb,var(--loss) 58%,transparent)}
-.btn.sell:hover{background:color-mix(in srgb,var(--loss) 32%,var(--surface-2));border-color:var(--loss)}
-.btn.hire{background:color-mix(in srgb,var(--win) 24%,var(--surface-2));color:var(--win);border-color:color-mix(in srgb,var(--win) 58%,transparent)}
-.btn.hire:hover{background:color-mix(in srgb,var(--win) 32%,var(--surface-2));border-color:var(--win)}
+.btn.sell{background:color-mix(in srgb,var(--loss) 30%,var(--surface-2));color:var(--loss);border-color:color-mix(in srgb,var(--loss) 64%,transparent)}
+.btn.sell:hover{background:color-mix(in srgb,var(--loss) 38%,var(--surface-2));border-color:var(--loss)}
+.btn.hire{background:color-mix(in srgb,var(--win) 30%,var(--surface-2));color:var(--win);border-color:color-mix(in srgb,var(--win) 64%,transparent)}
+.btn.hire:hover{background:color-mix(in srgb,var(--win) 38%,var(--surface-2));border-color:var(--win)}
 .btn.wide{width:100%}
 .btn[disabled]{opacity:.45;pointer-events:none}
 .btn-row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
@@ -643,7 +643,7 @@ const surname=p=>p.name.split(' ').slice(-1)[0];
 let S=null, tab='hub', sec='jogos', mktPos='Todos', live=null, setup={tid:null,coach:''}, pendingSale=null, screen='menu', editDraft=null;
 
 /* ===================== PERFIL (moedas, passe, ajustes) ===================== */
-const VERSION='1.18';
+const VERSION='1.19';
 const PKEY='comando-tecnico-perfil';
 function loadProfile(){let p=null;try{p=JSON.parse(localStorage.getItem(PKEY))}catch(e){}
   const o=Object.assign({coins:100,xp:0,claimed:[],themes:['ouro'],theme:'ouro',speed:0,hard:false,som:true,edits:{},history:[],lastSlot:1},p||{});
@@ -791,10 +791,39 @@ const OFFICIAL_CRESTS={r2026:{
   "MLL":"https://a.espncdn.com/i/teamlogos/soccer/500/84.png",
   "OVI":"https://a.espncdn.com/i/teamlogos/soccer/500/92.png"
 }};
+
+/* Escudos oficiais adicionais: clubes dos pacotes atual e histórico.
+   Os arquivos SVG são associados por código de clube para evitar trocas de identidade. */
+const clubSvg=(country,file)=>'https://raw.githubusercontent.com/JoseArroyave/football-logos/main/logos/'+country+'/'+encodeURIComponent(file)+'.svg';
+const CLUB_SVG_LOGOS={
+ r2026:{
+  // Brasil
+  FLA:clubSvg('brazil','Flamengo'),PAL:clubSvg('brazil','Palmeiras'),CRU:clubSvg('brazil','Cruzeiro'),FLU:clubSvg('brazil','Fluminense'),CAM:clubSvg('brazil','Atlético_Mineiro'),BOT:clubSvg('brazil','Botafogo_FR'),CAP:clubSvg('brazil','Athletico_Paranaense'),BAH:clubSvg('brazil','Bahia'),COR:clubSvg('brazil','Corinthians'),SAN:clubSvg('brazil','Santos_FC'),SAO:clubSvg('brazil','São_Paulo'),GRE:clubSvg('brazil','Grêmio'),RBB:clubSvg('brazil','RB_Bragantino'),INT:clubSvg('brazil','Internacional'),VAS:clubSvg('brazil','Vasco_da_Gama'),CFC:clubSvg('brazil','Coritiba'),VIT:clubSvg('brazil','Vitória'),MIR:clubSvg('brazil','Mirassol'),REM:clubSvg('brazil','Clube_do_Remo'),CHA:clubSvg('brazil','Chapecoense'),
+  // Inglaterra
+  WOL:clubSvg('england','Wolverhampton_Wanderers'),MID:clubSvg('england','Middlesbrough'),SHU:clubSvg('england','Sheffield_United'),NOR:clubSvg('england','Norwich_City'),WAT:clubSvg('england','Watford'),WBA:clubSvg('england','West_Bromwich_Albion'),BIR:clubSvg('england','Birmingham_City'),STK:clubSvg('england','Stoke_City'),BLB:clubSvg('england','Blackburn_Rovers'),MIL:clubSvg('england','Millwall'),SWA:clubSvg('england','Swansea_City'),BRC:clubSvg('england','Bristol_City'),DER:clubSvg('england','Derby_County'),CAR:clubSvg('england','Cardiff_City'),PNE:clubSvg('england','Preston_North_End'),WRE:clubSvg('england','Wrexham_AFC'),BOL:clubSvg('england','Bolton_Wanderers'),CHT:clubSvg('england','Charlton_Athletic'),POM:clubSvg('england','Portsmouth'),QPR:clubSvg('england','Queens_Park_Rangers'),LIN:clubSvg('england','Lincoln_City'),
+  // Alemanha
+  BAY:clubSvg('germany','Bayern_Munich'),VFB:clubSvg('germany','VfB_Stuttgart'),SCF:clubSvg('germany','Freiburg'),TSG:clubSvg('germany','Hoffenheim'),M05:clubSvg('germany','Mainz_05'),BMG:clubSvg('germany','Borussia_Mönchengladbach'),FCA:clubSvg('germany','Augsburg'),KOE:clubSvg('germany','Cologne'),HSV:clubSvg('germany','Hamburger_SV'),SCP:clubSvg('germany','SC_Paderborn'),ELV:clubSvg('germany','SV_Elversberg'),WOB:clubSvg('germany','Wolfsburg'),HDH:clubSvg('germany','FC_Heidenheim'),BSC:clubSvg('germany','Hertha_BSC'),H96:clubSvg('germany','Hannover_96'),BOC:clubSvg('germany','VfL_Bochum'),FCK:clubSvg('germany','FC_Kaiserslautern'),FCN:clubSvg('germany','FC_Nürnberg'),KIE:clubSvg('germany','Holstein_Kiel'),D98:clubSvg('germany','SV_Darmstadt_98'),KSC:clubSvg('germany','Karlsruher_SC'),FCM:clubSvg('germany','1._FC_Magdeburg'),SGF:clubSvg('germany','SpVgg_Greuther_Fürth'),SGD:clubSvg('germany','Dynamo_Dresden'),DSC:clubSvg('germany','Arminia_Bielefeld'),
+  // Espanha
+  ATM:clubSvg('spain','Atletico_Madrid'),CEL:clubSvg('spain','Celta'),LPA:clubSvg('spain','Las_Palmas'),ALM:clubSvg('spain','Almería'),VLL:clubSvg('spain','Real_Valladolid'),LEG:clubSvg('spain','Leganés'),CAD:clubSvg('spain','Cádiz_CF'),GRA:clubSvg('spain','Granada'),SGI:clubSvg('spain','Sporting_Gijón'),EIB:clubSvg('spain','Eibar'),CAS:clubSvg('spain','Castellón'),COD:clubSvg('spain','Córdoba'),ALB:clubSvg('spain','Albacete'),BRG:clubSvg('spain','Burgos_CF'),
+  // Portugal
+  SLB:clubSvg('portugal','Benfica'),FCP:clubSvg('portugal','FC_Porto'),SPO:clubSvg('portugal','Sporting_CP'),SCB:clubSvg('portugal','SC_Braga'),VSC:clubSvg('portugal','Vitória_de_Guimarães'),FAM:clubSvg('portugal','Famalicao'),GVI:clubSvg('portugal','Gil_Vicente'),MOR:clubSvg('portugal','Moreirense'),RAV:clubSvg('portugal','Rio_Ave'),EST:clubSvg('portugal','Estoril'),SCL:clubSvg('portugal','Santa_Clara'),ARO:clubSvg('portugal','Arouca'),MAR:clubSvg('portugal','Marítimo'),NAC:clubSvg('portugal','Nacional_da_Madeira'),CPI:clubSvg('portugal','Casa_Pia_AC'),EAM:clubSvg('portugal','Estrela_da_Amadora'),ALV:clubSvg('portugal','Alverca'),AVI:clubSvg('portugal','Académico_de_Viseu'),
+  // Argentina
+  RIV:clubSvg('argentina','River_Plate'),CAB:clubSvg('argentina','Boca_Juniors'),RCG:clubSvg('argentina','Racing_Club'),EDL:clubSvg('argentina','Estudiantes_de_La_Plata'),IND:clubSvg('argentina','Independiente'),VEL:clubSvg('argentina','Vélez_Sarsfield'),ROS:clubSvg('argentina','Rosario_Central'),SLO:clubSvg('argentina','San_Lorenzo_de_Almagro'),TAL:clubSvg('argentina','Talleres'),LAN:clubSvg('argentina','Lanús'),AAJ:clubSvg('argentina','Argeninos_Juniors'),HUR:clubSvg('argentina','CA_Huracán'),BEL:clubSvg('argentina','Belgrano'),DYJ:clubSvg('argentina','Defensa_y_Justicia'),NOB:clubSvg('argentina',"Newell's_Old_Boys"),PLA:clubSvg('argentina','Club_Atlético_Platanense'),IRV:clubSvg('argentina','Independiente_Rivadavia'),UNI:clubSvg('argentina','Union'),TIG:clubSvg('argentina','Tigre'),GLP:clubSvg('argentina','Gimnasia_LP'),ATU:clubSvg('argentina','Atlético_Tucumán'),INS:clubSvg('argentina','Instituto_Córdoba'),CCO:clubSvg('argentina','Central_Córdoba'),BAN:clubSvg('argentina','Banfield'),BCE:clubSvg('argentina','Barracas_Central'),RIE:clubSvg('argentina','Deportivo_Riestra'),SAR:clubSvg('argentina','Sarmiento'),ALD:clubSvg('argentina','Aldosivi'),GEM:clubSvg('argentina','Gimnasia_y_Esgrima'),ERC:clubSvg('argentina','Estudiantes_de_Rio_Cuarto')
+ },
+ r2006:{
+  // Inglaterra — temporada 2006/07
+  MUN:clubSvg('england','Manchester_United'),CHE:clubSvg('england','Chelsea'),LIV:clubSvg('england','Liverpool_FC'),ARS:clubSvg('england','Arsenal'),TOT:clubSvg('england','Tottenham'),EVE:clubSvg('england','Everton'),NEW:clubSvg('england','Newcastle_United'),BLB:clubSvg('england','Blackburn_Rovers'),BOL:clubSvg('england','Bolton_Wanderers'),AVL:clubSvg('england','Aston_Villa'),MCI:clubSvg('england','Manchester_City'),WHU:clubSvg('england','West_Ham'),POM:clubSvg('england','Portsmouth'),MID:clubSvg('england','Middlesbrough'),REA:clubSvg('england','Reading'),FUL:clubSvg('england','Fulham'),CHT:clubSvg('england','Charlton_Athletic'),WIG:clubSvg('england','Wigan_Athletic'),SHU:clubSvg('england','Sheffield_United'),WAT:clubSvg('england','Watford'),SUN:clubSvg('england','Sunderland'),BIR:clubSvg('england','Birmingham_City'),WBA:clubSvg('england','West_Bromwich_Albion'),DER:clubSvg('england','Derby_County'),WOL:clubSvg('england','Wolverhampton_Wanderers'),SOU:clubSvg('england','Southampton'),PNE:clubSvg('england','Preston_North_End'),STK:clubSvg('england','Stoke_City'),CRY:clubSvg('england','Crystal_Palace'),LEE:clubSvg('england','Leeds_United'),NOR:clubSvg('england','Norwich_City'),CAR:clubSvg('england','Cardiff_City'),IPS:clubSvg('england','Ipswich'),LEI:clubSvg('england','Leicester'),COV:clubSvg('england','Coventry_City'),BUR:clubSvg('england','Burnley'),SHW:clubSvg('england','Sheffield_Wednesday'),QPR:clubSvg('england','Queens_Park_Rangers'),PLY:clubSvg('england','Plymouth_Argyle'),HUL:clubSvg('england','Hull_City'),
+  // Alemanha — temporada 2006/07
+  BAY:clubSvg('germany','Bayern_Munich'),SVW:clubSvg('germany','Werder_Bremen'),S04:clubSvg('germany','Schalke_04'),VFB:clubSvg('germany','VfB_Stuttgart'),HSV:clubSvg('germany','Hamburger_SV'),B04:clubSvg('germany','Bayer_Leverkusen'),BVB:clubSvg('germany','Borussia_Dortmund'),BSC:clubSvg('germany','Hertha_BSC'),FCN:clubSvg('germany','FC_Nürnberg'),H96:clubSvg('germany','Hannover_96'),WOB:clubSvg('germany','Wolfsburg'),BMG:clubSvg('germany','Borussia_Mönchengladbach'),SGE:clubSvg('germany','Eintracht_Frankfurt'),BOC:clubSvg('germany','VfL_Bochum'),DSC:clubSvg('germany','Arminia_Bielefeld'),M05:clubSvg('germany','Mainz_05'),FCE:clubSvg('germany','Energie_Cottbus'),AAC:clubSvg('germany','Alemannia_Aachen'),KOE:clubSvg('germany','Cologne'),FCK:clubSvg('germany','FC_Kaiserslautern'),MSV:clubSvg('germany','MSV_Duisburg'),SCF:clubSvg('germany','Freiburg'),FCH:clubSvg('germany','Hansa_Rostock'),M60:clubSvg('germany','TSV_1860_München'),KSC:clubSvg('germany','Karlsruher_SC'),SGF:clubSvg('germany','SpVgg_Greuther_Fürth'),FCA:clubSvg('germany','Augsburg'),AUE:clubSvg('germany','Erzgebirge'),SCP:clubSvg('germany','SC_Paderborn'),
+  // Espanha — temporada 2006/07
+  BAR:clubSvg('spain','Barcelona'),RMA:clubSvg('spain','Real_Madrid'),VAL:clubSvg('spain','Valencia'),SEV:clubSvg('spain','Sevilla'),ATM:clubSvg('spain','Atletico_Madrid'),VIL:clubSvg('spain','Villarreal'),ZAR:clubSvg('spain','Real_Zaragoza'),DEP:clubSvg('spain','Deportivo_La_Coruña'),OSA:clubSvg('spain','Osasuna'),BET:clubSvg('spain','Real_Betis'),GET:clubSvg('spain','Getafe'),ESY:clubSvg('spain','Espanyol'),CEL:clubSvg('spain','Celta'),ATH:clubSvg('spain','Athletic_Club_Bilbao'),MLL:clubSvg('spain','Mallorca'),RAC:clubSvg('spain','Racing_Santander'),RSO:clubSvg('spain','Real_Sociedad'),RHU:clubSvg('spain','Recreativo_de_Huelva'),LEV:clubSvg('spain','Levante'),GIM:clubSvg('spain','Gimnàstic_de_Tarragona')
+ }
+};
+
 const linhaDe=(pk,code)=>{for(const l of LEAGUES[pk]){const t=l.teams.find(t=>t[1]===code);if(t)return t}return null};
 function timeDe(t,i,pk){
   const code=t[1],e=P.edits[ekc(code,pk)]||{},v=t[4]==='plain'?visual(code):{c1:t[2],c2:t[3],pat:t[4]};
-  return{id:i,code,name:e.name||t[0],short:e.short||t[1],c1:e.c1||v.c1,c2:e.c2||v.c2,pat:e.c1&&t[4]==='plain'?'half':v.pat,str:t[5],cap:t[6],img:e.img||((OFFICIAL_CRESTS[pk]||{})[code]||null)};
+  return{id:i,code,name:e.name||t[0],short:e.short||t[1],c1:e.c1||v.c1,c2:e.c2||v.c2,pat:e.c1&&t[4]==='plain'?'half':v.pat,str:t[5],cap:t[6],img:e.img||((OFFICIAL_CRESTS[pk]||{})[code]||(CLUB_SVG_LOGOS[pk]||{})[code]||null)};
 }
 function baseTeam(i,pk,lg){pk=pk||P.pack;return timeDe(leagueOf(pk,lg).teams[i],i,pk)}
 const allTeams=pk=>LEAGUES[pk||P.pack].flatMap(L=>L.teams.map((_,i)=>({...baseTeam(i,pk,L.id),lg:L.id})));
