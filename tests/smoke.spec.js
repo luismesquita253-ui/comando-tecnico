@@ -162,4 +162,53 @@ test.describe('Comando Técnico — testes de fluxo', () => {
     await expect(page.locator('body')).not.toBeEmpty();
     await expect(page.locator('body')).toContainText(/Comando Técnico|Carreiras/i);
   });
+
+  test('mostra formação horizontal com banco de nove reservas sem lista espremida', async ({ page }) => {
+    const pageErrors = [];
+    page.on('pageerror', error => pageErrors.push(error.message));
+    await page.goto('/');
+    await page.locator('[data-act="go:career"]').click();
+    await page.locator('[data-act="new-slot:1"]').click();
+    await page.locator('[data-act="go:newleague"]').click();
+    await page.locator('[data-act="fpais:Brasil"]').click();
+    await page.locator('[data-act="go:newteam"]').click();
+    await page.locator('[data-act^="ftid:"]').first().click();
+    await page.locator('#coachName').fill('Treinador de Teste');
+    await page.locator('[data-act="fstart"]').click();
+    await page.locator('[data-act="tab:squad"]').click();
+    await expect(page.locator('.formation-pitch')).toBeVisible();
+    await expect(page.locator('.bench-player')).toHaveCount(9);
+    await expect(page.locator('.roster-tools')).toHaveCount(0);
+    await page.locator('[data-act="squad-all"]').click();
+    await expect(page.locator('.squad-all-list .prow').first()).toBeVisible();
+    expect(pageErrors, 'erros JavaScript na tela de formação').toEqual([]);
+  });
+
+  test('permite escolher passe, chute ou cruzamento nos lances da partida', async ({ page }) => {
+    const pageErrors = [];
+    page.on('pageerror', error => pageErrors.push(error.message));
+    await page.goto('/');
+    await page.evaluate(() => {
+      const profile = JSON.parse(localStorage.getItem('comando-tecnico-perfil') || '{}');
+      profile.speed = 2;
+      localStorage.setItem('comando-tecnico-perfil', JSON.stringify(profile));
+    });
+    await page.locator('[data-act="go:career"]').click();
+    await page.locator('[data-act="new-slot:1"]').click();
+    await page.locator('[data-act="go:newleague"]').click();
+    await page.locator('[data-act="fpais:Brasil"]').click();
+    await page.locator('[data-act="go:newteam"]').click();
+    await page.locator('[data-act^="ftid:"]').first().click();
+    await page.locator('#coachName').fill('Treinador de Teste');
+    await page.locator('[data-act="fstart"]').click();
+    await page.locator('[data-act="play"]').click();
+    await expect(page.locator('.play-options')).toBeVisible({ timeout: 20000 });
+    await expect(page.locator('[data-act="play:pass"]')).toBeVisible();
+    await expect(page.locator('[data-act="play:shoot"]')).toBeVisible();
+    await expect(page.locator('[data-act="play:cross"]')).toBeVisible();
+    await page.locator('[data-act="play:shoot"]').click();
+    await expect(page.locator('.play-options')).toHaveCount(0);
+    expect(pageErrors, 'erros JavaScript durante um lance controlado').toEqual([]);
+  });
+
 });
