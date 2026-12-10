@@ -255,6 +255,7 @@ test.describe('Comando Técnico — testes de fluxo', () => {
     await expect(page.locator('#live')).toBeVisible();
     await expect(page.locator('.player-avatar-svg')).toHaveCount(22);
     await expect(page.locator('.shot-pad')).toBeVisible({ timeout: 25000 });
+    await page.locator('.shot-pad').scrollIntoViewIfNeeded();
     const pad = await page.locator('.shot-pad').boundingBox();
     expect(pad).toBeTruthy();
     const y = pad.y + pad.height * 0.5;
