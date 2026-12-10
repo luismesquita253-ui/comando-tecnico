@@ -882,7 +882,7 @@ let squadSearch='',squadPos='Todos';
 const TACTICS={balanced:{name:'Equilibrado',att:0,def:0,desc:'Mantém ataque e defesa em equilíbrio.'},attack:{name:'Ofensivo',att:3.2,def:-2.2,desc:'Cria mais chances, mas deixa espaços atrás.'},defend:{name:'Defensivo',att:-2,def:3.2,desc:'Protege a defesa e reduz o volume ofensivo.'}};
 
 /* ===================== PERFIL (moedas, passe, ajustes) ===================== */
-const VERSION='1.45';
+const VERSION='1.46';
 const PKEY='comando-tecnico-perfil';
 function loadProfile(){let p=null;try{p=JSON.parse(localStorage.getItem(PKEY))}catch(e){}
   const o=Object.assign({coins:100,xp:0,claimed:[],themes:['ouro'],theme:'ouro',speed:0,hard:false,som:true,edits:{},history:[],lastSlot:1},p||{});
@@ -1296,7 +1296,7 @@ function news(t){S.news.unshift({r:S.round,t});S.news=S.news.slice(0,40)}
 /* ---------- espaços de save (como slots de gravação) ---------- */
 const SLOTS=4;
 const slotKey=n=>KEY+':'+n;
-function loadSlot(n){try{const r=localStorage.getItem(slotKey(n));return r?JSON.parse(r):null}catch(e){return null}}
+function loadSlot(n){try{const r=localStorage.getItem(slotKey(n));if(!r)return null;const v=JSON.parse(r);if(!v||!Array.isArray(v.teams)||!v.players||typeof v.players!=='object'||!Number.isInteger(v.tid)||!v.teams[v.tid])return null;v.news=Array.isArray(v.news)?v.news:[];v.results=Array.isArray(v.results)?v.results:[];v.fin=Array.isArray(v.fin)?v.fin:[];v.bids=Array.isArray(v.bids)?v.bids:[];v.market=Array.isArray(v.market)?v.market:[];v.mfeed=Array.isArray(v.mfeed)?v.mfeed:[];v.trainingFocus=typeof v.trainingFocus==='string'?v.trainingFocus:'balanced';v.tactic=typeof v.tactic==='string'?v.tactic:'balanced';return v}catch(e){return null}}
 function save(){if(!S||S.tid==null)return;try{localStorage.setItem(slotKey(S.slot||1),JSON.stringify(S));if(P.lastSlot!==S.slot){P.lastSlot=S.slot;saveP()}}catch(e){toast('Sem espaço para salvar a carreira.')}}
 function delSlot(n){try{localStorage.removeItem(slotKey(n))}catch(e){}if(S&&S.slot===n)S=null}
 function migrateSave(){try{const old=localStorage.getItem(KEY);if(old){if(!localStorage.getItem(slotKey(1))){const o=JSON.parse(old);o.slot=1;localStorage.setItem(slotKey(1),JSON.stringify(o))}localStorage.removeItem(KEY)}}catch(e){}}
