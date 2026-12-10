@@ -625,6 +625,53 @@ button.hcard:hover{transform:translateY(-2px);border-color:#83aaff;box-shadow:0 
 .cc-empty{flex:1 1 100%;max-width:420px;margin:0 auto}
 .cc-empty .btn{width:100%;min-height:54px;font-size:17px;letter-spacing:.015em}
 
+
+/* ---- v1.23: seleção de carreira com identidade consistente ---- */
+.flow{min-height:100vh;background:
+ radial-gradient(100% 36% at 50% 0%,#345aa044,transparent 75%),
+ linear-gradient(180deg,#101c3c,#0b142d 70%)}
+.fl-top{background:linear-gradient(110deg,#182f62,#253f79);color:#fff;border-bottom:1px solid #6f91d055;box-shadow:0 8px 24px #0003}
+.fl-top h2{color:#fff;font-family:var(--display);letter-spacing:.015em}
+.fl-back,.fl-next{background:linear-gradient(135deg,#31599d,#1d3973);border:1px solid #7ca4ed55;box-shadow:0 5px 14px #0003}
+.fl-next:not(:disabled){background:linear-gradient(135deg,#f1c64a,#d99b20);color:#241900;border-color:#ffe18a}
+.fl-sub{background:#0b1429;color:#b9cfff;border-bottom:1px solid #314b7b;font-size:13px;letter-spacing:.04em}
+.slot{background:#172c56;border:1px solid #45649b;border-radius:14px;box-shadow:0 8px 22px #0002;transition:transform .16s,border-color .16s}
+.slot-main,.slot.empty{background:linear-gradient(110deg,#1d376c,#14284f);color:#fff;min-height:82px}
+.slot.empty{background:linear-gradient(110deg,#1b3974,#14264c)}
+.slot-crest{background:#e9f0ff;color:#203c77}
+.slot.empty .slot-crest{background:linear-gradient(135deg,#315da8,#20366c);color:#fff}
+.slot .nm b{color:#fff}
+.slot .nm small{color:#b7c9eb}
+.slot-del{background:#182b50;color:#ff9a9a;border-left:1px solid #45649b}
+.slot:hover{transform:translateY(-2px);border-color:#8eb5ff}
+.dp-car{padding-top:30px;padding-bottom:24px}
+.dp-card{background:linear-gradient(155deg,#f4f6ff,#dce6ff);color:#172a59;border:1px solid #fff;box-shadow:0 8px 22px #0003}
+.dp-card.on{outline:3px solid #f0bf3d;box-shadow:0 16px 36px #0005}
+.dp-name{color:#172a59}
+.dp-desc,.dp-by{color:#465779}
+.lg-list{gap:9px}
+.lg-row{background:linear-gradient(110deg,#1c376c,#14284e);color:#fff;border:1px solid #3c5b91;border-radius:12px;padding:13px 14px;box-shadow:0 5px 14px #0002;transition:transform .16s,border-color .16s,background .16s}
+.lg-row:nth-child(even){background:linear-gradient(110deg,#203d75,#172d56)}
+.lg-row.on{background:linear-gradient(110deg,#2b4f91,#1c376c);outline:2px solid #f0bf3d;outline-offset:0}
+.lg-row b{color:#fff;font-size:20px}
+.lg-row small{color:#c3d3f0}
+.flag{box-shadow:0 2px 8px #0005}
+.tm-grid{gap:48px 12px;padding-top:36px}
+.tm-card{background:linear-gradient(155deg,#f4f6ff,#dce6ff);color:#172a59;border:1px solid #fff;box-shadow:0 8px 22px #0003;transition:transform .16s,box-shadow .16s}
+.tm-card:hover{transform:translateY(-3px);box-shadow:0 14px 28px #0004}
+.tm-card.on{background:linear-gradient(155deg,#fff,#e7f0ff);outline:3px solid #f0bf3d}
+.tm-crest{box-shadow:0 6px 16px #0005}
+.tm-name{color:#172a59}
+.tm-foot{background:#cbd8f1;color:#20345f}
+@media(max-width:560px){
+ .fl-top{padding-left:12px;padding-right:12px}
+ .fl-top h2{font-size:22px}
+ .fl-sub{padding:9px 12px}
+ .tm-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:46px 10px}
+ .tm-name{font-size:16px}
+ .dp-card{flex-basis:min(78vw,290px)}
+}
+
 </style>
 
 <div id="app"></div>
@@ -739,7 +786,7 @@ const surname=p=>p.name.split(' ').slice(-1)[0];
 let S=null, tab='hub', sec='jogos', mktPos='Todos', live=null, setup={tid:null,coach:''}, pendingSale=null, screen='menu', editDraft=null;
 
 /* ===================== PERFIL (moedas, passe, ajustes) ===================== */
-const VERSION='1.22';
+const VERSION='1.23';
 const PKEY='comando-tecnico-perfil';
 function loadProfile(){let p=null;try{p=JSON.parse(localStorage.getItem(PKEY))}catch(e){}
   const o=Object.assign({coins:100,xp:0,claimed:[],themes:['ouro'],theme:'ouro',speed:0,hard:false,som:true,edits:{},history:[],lastSlot:1},p||{});
