@@ -764,6 +764,7 @@ button:active{transform:translateY(1px) scale(.985)}
 .match-report .attr{min-height:76px}.match-report .attr b{display:block;font-family:var(--display);font-size:25px}
 .training-focus{display:flex;flex-direction:column;gap:9px}.training-focus>b{font-family:var(--display);font-size:18px}.training-focus small{line-height:1.45}
 .table-form{gap:2px}.table-form .f{width:18px;height:18px;font-size:10px;border-radius:4px}
+.ticket-tip{padding:10px;border-radius:10px;background:color-mix(in srgb,var(--win) 10%,var(--surface));border:1px solid color-mix(in srgb,var(--win) 25%,var(--line));font-size:12px;line-height:1.5}
 </style>
 
 <div id="app"></div>
@@ -880,7 +881,7 @@ let squadSearch='',squadPos='Todos';
 const TACTICS={balanced:{name:'Equilibrado',att:0,def:0,desc:'Mantém ataque e defesa em equilíbrio.'},attack:{name:'Ofensivo',att:3.2,def:-2.2,desc:'Cria mais chances, mas deixa espaços atrás.'},defend:{name:'Defensivo',att:-2,def:3.2,desc:'Protege a defesa e reduz o volume ofensivo.'}};
 
 /* ===================== PERFIL (moedas, passe, ajustes) ===================== */
-const VERSION='1.43';
+const VERSION='1.44';
 const PKEY='comando-tecnico-perfil';
 function loadProfile(){let p=null;try{p=JSON.parse(localStorage.getItem(PKEY))}catch(e){}
   const o=Object.assign({coins:100,xp:0,claimed:[],themes:['ouro'],theme:'ouro',speed:0,hard:false,som:true,edits:{},history:[],lastSlot:1},p||{});
@@ -1247,6 +1248,8 @@ const structureMonthly=()=>300000*[1,1,.8,.7][tierDe()]+myTeam().cap*5+(S.ct||5)
 const sponsorMonthly=()=>(S.sponsors.master?.monthly||0)+(S.sponsors.sec?.monthly||0);
 const payroll=()=>squad(S.tid).reduce((s,p)=>s+p.sal,0);
 const PRICE_F={20:1.15,40:1,60:.82,80:.66};
+function ticketScenarios(){const me=myTeam(),ap=S.fans?S.fans.ap:60;return [20,40,60,80].map(price=>{const crowd=Math.round(Math.min(me.cap,me.cap*clamp(.52+(11-pos20(myPos()))*.022,.3,.95)*PRICE_F[price]*(.8+.4*ap/100)));return{price,crowd,income:Math.round(crowd*price*ECO())}})}
+function bestTicket(){return ticketScenarios().sort((a,b)=>b.income-a.income)[0]}
 function expectedAttendance(){const me=myTeam(),ap=(S.fans?S.fans.ap:60);return Math.round(Math.min(me.cap,me.cap*clamp(.52+(11-pos20(myPos()))*.022,.3,.95)*PRICE_F[S.ticket]*(.8+.4*ap/100)))}
 function ticketIncome(){const att=Math.min(myTeam().cap,Math.round(expectedAttendance()*(.92+Math.random()*.16)));S.lastAtt=att;return Math.round(att*S.ticket*ECO())}
 function closeMonth(mi){
@@ -2146,7 +2149,7 @@ function viewFin(){
     ${inc+exp===0?'<span class="muted">Nada movimentado ainda neste mês.</span>':''}
   </div></section>
   <section class="sec"><h3>Preço do ingresso</h3><div class="card" style="display:flex;flex-direction:column;gap:10px">
-    <div class="chips">${[20,40,60,80].map(v=>`<button class="chip ${S.ticket===v?'on':''}" data-act="ticket:${v}">R$ ${v}</button>`).join('')}</div>
+    <div class="chips">${[20,40,60,80].map(v=>`<button class="chip ${S.ticket===v?'on':''}" data-act="ticket:${v}">R$ ${v}</button>`).join('')}</div><div class="ticket-tip">Melhor estimativa: <b>R$ ${bestTicket().price}</b> · ${bestTicket().crowd.toLocaleString('pt-BR')} torcedores · <b>${money(bestTicket().income)}</b> por jogo.</div>
     <div class="muted" style="font-size:13px">Público esperado: <b class="num" style="color:var(--fg)">${expectedAttendance().toLocaleString('pt-BR')}</b> de ${myTeam().cap.toLocaleString('pt-BR')} · renda por jogo ≈ <b class="num" style="color:var(--fg)">${money(expectedAttendance()*S.ticket*ECO())}</b></div>
   </div></section>
   ${hist.length?`<section class="sec"><h3>Lucro ou prejuízo por mês</h3><div class="card">
