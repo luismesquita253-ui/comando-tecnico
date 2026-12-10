@@ -944,6 +944,40 @@ button:active{transform:translateY(1px) scale(.985)}
 .calendar-teaser-match span{font-size:9px;font-weight:900;color:var(--muted)}
 .calendar-teaser>small{font-size:10px;color:var(--muted);text-transform:capitalize}
 @media(max-width:430px){.calendar-fixture{grid-template-columns:72px 27px 26px minmax(0,1fr);gap:6px;padding:9px}.calendar-now{display:none}.calendar-fixture-info b{font-size:11px}.calendar-date{font-size:18px}}
+
+/* ---- v1.56: partida em tela cheia, painel adaptável e campo amplo ---- */
+#live{overflow:hidden;display:block;width:100vw;height:100dvh;min-height:100dvh}
+#live[hidden]{display:none!important}
+.live{width:100%;max-width:none;height:100%;min-height:100%;margin:0;padding:clamp(8px,1.6vw,18px) max(10px,env(safe-area-inset-right)) clamp(8px,1.6vw,18px) max(10px,env(safe-area-inset-left));display:grid;grid-template-columns:minmax(0,1.45fr) minmax(260px,.75fr);grid-template-rows:minmax(0,1fr);gap:clamp(10px,1.5vw,18px);overflow:hidden}
+.live-main{display:flex;flex-direction:column;gap:clamp(7px,1vh,12px);min-width:0;min-height:0;overflow-y:auto;overscroll-behavior:contain}
+.live-feed-wrap{min-width:0;min-height:0;max-height:none;overflow-y:auto;overscroll-behavior:contain;padding-right:3px}
+.live .board{padding:clamp(8px,1.6vh,16px) 12px}
+.live .board .t svg,.live .board .t img{width:clamp(34px,5vw,58px);height:auto}
+.live .board .sc div{font-size:clamp(34px,8vh,58px)}
+.live .fd{width:100%;max-width:none;aspect-ratio:1.75;max-height:48dvh}
+.live .fd.ph{width:100%;max-height:48dvh}
+.live .live-stat-card{padding:clamp(8px,1.3vw,14px)}
+.live .feed{max-height:none}
+@media(max-width:720px){
+  .live{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) minmax(90px,24dvh);gap:8px;padding:8px}
+  .live-main{gap:7px}
+  .live .board{padding:8px}
+  .live .board .t b{font-size:clamp(12px,3vw,17px)}
+  .live .fd{max-height:34dvh}
+  .live-feed-wrap{max-height:24dvh}
+}
+@media(orientation:landscape) and (max-height:560px){
+  .live{grid-template-columns:minmax(0,1.5fr) minmax(220px,.75fr);grid-template-rows:minmax(0,1fr);padding:6px 10px;gap:10px}
+  .live-main{gap:5px}
+  .live .board{padding:5px 8px}
+  .live .board .t{gap:3px}
+  .live .board .t svg,.live .board .t img{width:32px}
+  .live .board .sc div{font-size:34px}
+  .live .fd{max-height:40dvh;aspect-ratio:1.9}
+  .live .live-stat-card{padding:6px;gap:4px}
+  .live .live-stat-row{gap:5px}
+  .live .live-actions .btn{min-height:36px}
+}
 </style>
 
 <div id="app"></div>
@@ -1060,7 +1094,7 @@ let squadSearch='',squadPos='Todos';
 const TACTICS={balanced:{name:'Equilibrado',att:0,def:0,desc:'Mantém ataque e defesa em equilíbrio.'},attack:{name:'Ofensivo',att:3.2,def:-2.2,desc:'Cria mais chances, mas deixa espaços atrás.'},defend:{name:'Defensivo',att:-2,def:3.2,desc:'Protege a defesa e reduz o volume ofensivo.'}};
 
 /* ===================== PERFIL (moedas, passe, ajustes) ===================== */
-const VERSION='1.55';
+const VERSION='1.56';
 const PKEY='comando-tecnico-perfil';
 function loadProfile(){let p=null;try{p=JSON.parse(localStorage.getItem(PKEY))}catch(e){}
   const o=Object.assign({coins:100,xp:0,claimed:[],themes:['ouro'],theme:'ouro',speed:0,hard:false,som:true,edits:{},history:[],lastSlot:1},p||{});
@@ -2577,9 +2611,10 @@ function evText(e,res){
 }
 function prepMatch(){if(!lineupOk()){autoLineup();toast('Escalação completada com os melhores disponíveis.')}const [h,a]=myFixture();return simMatch(h,a)}
 function startLive(){
-  const res=prepMatch();const orig=squad(S.tid).filter(p=>p.st).map(p=>p.id),banco=bench9().map(p=>p.id);live={orig,banco,subs:0,saiu:[],out:null,half2:false,paused:false,res,min:0,hg:0,ag:0,sp:P.speed||0,feed:[],done:false,timer:null};live.campo=campoPhaser(res)||criaCampo(res);
+  const res=prepMatch();const orig=squad(S.tid).filter(p=>p.st).map(p=>p.id),banco=bench9().map(p=>p.id);live={orig,banco,subs:0,saiu:[],out:null,half2:false,paused:false,res,min:0,hg:0,ag:0,sp:P.speed||0,feed:[],done:false,timer:null};tryLandscape();live.campo=criaCampo(res);
   liveEl.hidden=false;document.body.style.overflow='hidden';drawLive();tick();
 }
+function leaveMatchFullscreen(){try{if(document.fullscreenElement&&document.exitFullscreen){const p=document.exitFullscreen();if(p&&p.catch)p.catch(()=>{})}}catch(e){}}
 function tick(){
   clearTimeout(live.timer);
   if(live.min>=live.res.end){live.done=true;live.feed.unshift({t:'ht',txt:'Fim de jogo'});drawLive();return}
@@ -2761,7 +2796,7 @@ document.addEventListener('click',e=>{
     case'sub-out':live.out=+arg;subSheet();break;
     case'sub-in':fazSub(+arg);break;
     case'half2':segundoTempo();break;
-    case'live-done':{const res=live.res,orig=live.orig;finishRound(res);fechaCampo();squad(S.tid).forEach(p=>p.st=orig.includes(p.id));if(!lineupOk())autoLineup();save();live=null;liveEl.hidden=true;liveEl.innerHTML='';document.body.style.overflow='';render();resultSheet(res);break}
+    case'live-done':{const res=live.res,orig=live.orig;finishRound(res);fechaCampo();leaveMatchFullscreen();squad(S.tid).forEach(p=>p.st=orig.includes(p.id));if(!lineupOk())autoLineup();save();live=null;liveEl.hidden=true;liveEl.innerHTML='';document.body.style.overflow='';render();resultSheet(res);break}
     case'player':playerSheet(+arg);break;
     case'captain':{const p=S.players[+arg];if(p&&p.tid===S.tid){S.captain=p.id;save();closeSheet();render();toast(p.name+' é o novo capitão.')}break}
     case'toggle':toggleStarter(+arg);break;
