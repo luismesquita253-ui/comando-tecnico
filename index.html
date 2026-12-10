@@ -1162,7 +1162,7 @@ let squadSearch='',squadPos='Todos';
 const TACTICS={balanced:{name:'Equilibrado',att:0,def:0,desc:'Mantém ataque e defesa em equilíbrio.'},attack:{name:'Ofensivo',att:3.2,def:-2.2,desc:'Cria mais chances, mas deixa espaços atrás.'},defend:{name:'Defensivo',att:-2,def:3.2,desc:'Protege a defesa e reduz o volume ofensivo.'}};
 
 /* ===================== PERFIL (moedas, passe, ajustes) ===================== */
-const VERSION='1.62';
+const VERSION='1.63';
 const PKEY='comando-tecnico-perfil';
 function loadProfile(){let p=null;try{p=JSON.parse(localStorage.getItem(PKEY))}catch(e){}
   const o=Object.assign({coins:100,xp:0,claimed:[],themes:['ouro'],theme:'ouro',speed:0,hard:false,som:true,edits:{},history:[],lastSlot:1},p||{});
@@ -2780,7 +2780,7 @@ function shotPoint(e,pad){const r=pad.getBoundingClientRect();return{x:clamp((e.
 function paintShot(pad,points){const path=pad.querySelector('.shot-path');if(path)path.setAttribute('d',points.map((p,i)=>(i?'L':'M')+p.x.toFixed(1)+' '+p.y.toFixed(1)).join(' '));const end=pad.querySelector('.shot-end');if(end&&points.length){end.setAttribute('cx',points[points.length-1].x);end.setAttribute('cy',points[points.length-1].y);end.setAttribute('opacity','1')}}
 liveEl.addEventListener('pointerdown',e=>{const pad=e.target.closest('.shot-pad');if(!pad||!live||!live.awaitAction)return;shotGesture={pad,id:e.pointerId,points:[shotPoint(e,pad)]};pad.setPointerCapture?.(e.pointerId);pad.classList.add('drawing');e.preventDefault()});
 liveEl.addEventListener('pointermove',e=>{if(!shotGesture||shotGesture.id!==e.pointerId)return;const p=shotPoint(e,shotGesture.pad);const last=shotGesture.points[shotGesture.points.length-1];if(Math.hypot(p.x-last.x,p.y-last.y)>1.2)shotGesture.points.push(p);paintShot(shotGesture.pad,shotGesture.points);e.preventDefault()});
-function finishShotGesture(e){if(!shotGesture||shotGesture.id!==e.pointerId)return;const g=shotGesture;shotGesture=null;g.pad.classList.remove('drawing');const p=shotPoint(e,g.pad);g.points.push(p);paintShot(g.pad,g.points);const first=g.points[0],last=g.points[g.points.length-1],dx=last.x-first.x,dy=last.y-first.y;if(dx>18){const accuracy=clamp(1-Math.abs(dy/dx)*.9,.25,1);resolveAttack('shoot',accuracy)}else{g.pad.classList.add('shot-invalid');setTimeout(()=>g.pad.classList.remove('shot-invalid'),350)}}
+function finishShotGesture(e){if(!shotGesture||shotGesture.id!==e.pointerId)return;const g=shotGesture;shotGesture=null;g.pad.classList.remove('drawing');const p=shotPoint(e,g.pad);g.points.push(p);paintShot(g.pad,g.points);const first=g.points[0],last=g.points[g.points.length-1],dx=last.x-first.x,dy=last.y-first.y;if(dx>18){const onTarget=last.x>=82&&last.y>=12&&last.y<=34;const accuracy=onTarget?clamp(.94-Math.abs(last.y-23)/90,.68,.94):clamp(.48-Math.abs(dy/dx)*.55,.2,.68);resolveAttack('shoot',accuracy)}else{g.pad.classList.add('shot-invalid');setTimeout(()=>g.pad.classList.remove('shot-invalid'),350)}}
 liveEl.addEventListener('pointerup',finishShotGesture);liveEl.addEventListener('pointercancel',finishShotGesture);
 function drawLive(){
   cid=0;const r=live.res,H=S.teams[r.h],A=S.teams[r.a];
