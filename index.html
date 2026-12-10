@@ -760,6 +760,7 @@ button:active{transform:translateY(1px) scale(.985)}
 .tactic-panel small{line-height:1.45}
 
 .form-compare{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:10px;border-radius:11px;background:rgba(255,255,255,.035)}.form-compare small{display:block;color:var(--muted);font-size:10px;font-weight:800;letter-spacing:.8px;margin-bottom:6px}
+.captain-tag{background:color-mix(in srgb,var(--accent) 22%,transparent);color:var(--accent);font-weight:800}
 </style>
 
 <div id="app"></div>
@@ -876,7 +877,7 @@ let squadSearch='',squadPos='Todos';
 const TACTICS={balanced:{name:'Equilibrado',att:0,def:0,desc:'Mantém ataque e defesa em equilíbrio.'},attack:{name:'Ofensivo',att:3.2,def:-2.2,desc:'Cria mais chances, mas deixa espaços atrás.'},defend:{name:'Defensivo',att:-2,def:3.2,desc:'Protege a defesa e reduz o volume ofensivo.'}};
 
 /* ===================== PERFIL (moedas, passe, ajustes) ===================== */
-const VERSION='1.37';
+const VERSION='1.38';
 const PKEY='comando-tecnico-perfil';
 function loadProfile(){let p=null;try{p=JSON.parse(localStorage.getItem(PKEY))}catch(e){}
   const o=Object.assign({coins:100,xp:0,claimed:[],themes:['ouro'],theme:'ouro',speed:0,hard:false,som:true,edits:{},history:[],lastSlot:1},p||{});
@@ -2072,7 +2073,7 @@ function viewSquad(){
 function bench9(){const r=squad(S.tid).filter(p=>!p.st).sort((a,b)=>b.ovr-a.ovr),g=r.find(p=>p.pos==='GOL');return (g?[g]:[]).concat(r.filter(p=>p!==g)).slice(0,9)}
 function prow(p,extra){
   const inj=p.inj>0?`<span class="tag" style="background:color-mix(in srgb,var(--loss) 25%,transparent);color:var(--loss)">Lesão ${p.inj}s</span>`:'';
-  return `<button class="prow" data-act="player:${p.id}"><span class="pos ${p.pos}">${POSSHORT[p.pos]||p.pos}</span><div class="nm"><b>${flagEmo(p)} ${esc(p.name)}</b><small>${p.st?'<span class="tag st">Titular</span>':''}${inj}${p.age} anos · ${p.g} gols · ${money(p.sal)}/mês</small></div>${extra||''}<span class="ovr num">${p.ovr}</span></button>`;
+  return `<button class="prow" data-act="player:${p.id}"><span class="pos ${p.pos}">${POSSHORT[p.pos]||p.pos}</span><div class="nm"><b>${flagEmo(p)} ${esc(p.name)}</b><small>${p.st?'<span class="tag st">Titular</span>':''}${S&&S.captain===p.id?'<span class="tag captain-tag">CAP</span>':''}${inj}${p.age} anos · ${p.g} gols · ${money(p.sal)}/mês</small></div>${extra||''}<span class="ovr num">${p.ovr}</span></button>`;
 }
 function pitch(xi){
   const rows=[['ATA',14],['MEI',36],['VOL',56],['DEF',76],['GOL',91]];
