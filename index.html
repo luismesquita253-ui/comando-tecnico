@@ -875,7 +875,7 @@ let squadSearch='',squadPos='Todos';
 const TACTICS={balanced:{name:'Equilibrado',att:0,def:0,desc:'Mantém ataque e defesa em equilíbrio.'},attack:{name:'Ofensivo',att:3.2,def:-2.2,desc:'Cria mais chances, mas deixa espaços atrás.'},defend:{name:'Defensivo',att:-2,def:3.2,desc:'Protege a defesa e reduz o volume ofensivo.'}};
 
 /* ===================== PERFIL (moedas, passe, ajustes) ===================== */
-const VERSION='1.35';
+const VERSION='1.36';
 const PKEY='comando-tecnico-perfil';
 function loadProfile(){let p=null;try{p=JSON.parse(localStorage.getItem(PKEY))}catch(e){}
   const o=Object.assign({coins:100,xp:0,claimed:[],themes:['ouro'],theme:'ouro',speed:0,hard:false,som:true,edits:{},history:[],lastSlot:1},p||{});
@@ -1208,6 +1208,8 @@ function simMatch(h,a){
   {const r=h===S.tid?rh:a===S.tid?ra:null;if(r){r.att+=(S.aux||0)*.4;r.def+=(S.aux||0)*.4}}
   const applyTactic=(r,tid)=>{if(tid!==S.tid)return;const t=TACTICS[S.tactic||'balanced']||TACTICS.balanced;r.att+=t.att;r.def+=t.def};
   applyTactic(rh,h);applyTactic(ra,a);
+  const captainBoost=(r,tid,players)=>{if(tid===S.tid&&S.captain!=null&&players.some(p=>p.id===S.captain)){r.att+=1.5;r.def+=1.5}};
+  captainBoost(rh,h,xh2);captainBoost(ra,a,xa2);
   const lh=1.45*Math.exp((rh.att-ra.def)/13),la=1.1*Math.exp((ra.att-rh.def)/13);
   const ev=[],end=90+R(1,5);let hg=0,ag=0;
   for(let m=1;m<=end;m++){
@@ -2177,6 +2179,7 @@ function playerSheet(id){
   ${attrBars(p)}
   ${mine?(()=>{const c=cOf(p);return `<div class="card" style="font-size:13px;display:flex;flex-direction:column;gap:4px"><b>Contrato</b><span>Salário ${money(p.sal)}/mês · ${c.years} ano${c.years>1?'s':''} restante${c.years>1?'s':''}</span><span>Multa rescisória ${money(c.fine)}</span><span class="muted">Bônus: gol ${c.bGoal?money(c.bGoal):'-'} · assistência ${c.bAssist?money(c.bAssist):'-'} · título ${c.bTitle?money(c.bTitle):'-'}</span></div><button class="btn wide" data-act="reneg:${p.id}">Renegociar contrato</button>`})():''}
   ${mine?`<button class="btn ${p.st?'':'primary'} wide" data-act="toggle:${p.id}">${p.st?'Mandar para o banco':'Colocar como titular'}</button>
+  <button class="btn wide ${S.captain===p.id?'primary':''}" data-act="captain:${p.id}">${S.captain===p.id?'Capitão atual':'Nomear capitão'}</button>
   <button class="btn sell wide" data-act="sell:${p.id}">Ouvir propostas de venda</button>`:''}
   <button class="btn wide" data-act="close">Fechar</button>`);
 }
@@ -2493,6 +2496,7 @@ document.addEventListener('click',e=>{
     case'half2':segundoTempo();break;
     case'live-done':{const res=live.res,orig=live.orig;finishRound(res);fechaCampo();squad(S.tid).forEach(p=>p.st=orig.includes(p.id));if(!lineupOk())autoLineup();save();live=null;liveEl.hidden=true;liveEl.innerHTML='';document.body.style.overflow='';render();resultSheet(res);break}
     case'player':playerSheet(+arg);break;
+    case'captain':{const p=S.players[+arg];if(p&&p.tid===S.tid){S.captain=p.id;save();closeSheet();render();toast(p.name+' é o novo capitão.')}break}
     case'toggle':toggleStarter(+arg);break;
     case'sell':sellFlow(+arg);break;
     case'sale-more':if(Math.random()<.55){pendingSale.price=Math.round(pendingSale.price*1.15/1e4)*1e4;pendingSale.haggled=true;saleSheet();toast('Eles aceitaram pagar mais.')}else{closeSheet();toast('O clube desistiu da negociação.')}break;
