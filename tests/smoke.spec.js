@@ -98,6 +98,7 @@ test.describe('Comando Técnico — testes de fluxo', () => {
     await page.locator('[data-act^="ftid:"]').first().click();
     await page.locator('#coachName').fill('Treinador de Teste');
     await page.locator('[data-act="fstart"]').click();
+    await page.locator('[data-act="sec:clube"]').click();
     await page.locator('[data-act="tab:fin"]').click();
 
     const revenue = async () => {
@@ -114,6 +115,7 @@ test.describe('Comando Técnico — testes de fluxo', () => {
     });
     await page.reload();
     await page.locator('[data-act="continue"]').click();
+    await page.locator('[data-act="sec:clube"]').click();
     await page.locator('[data-act="tab:fin"]').click();
     const hardRevenue = await revenue();
 
