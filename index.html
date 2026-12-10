@@ -2664,7 +2664,7 @@ document.addEventListener('click',e=>{
   const b=e.target.closest('[data-act]');if(!b)return;
   const [act,arg,arg2]=b.dataset.act.split(':');
   switch(act){
-    case'go':screen=b.dataset.act.slice(3);if(arg!=='edit')editDraft=null;render();window.scrollTo(0,0);break;
+    case'go':tryLandscape();screen=b.dataset.act.slice(3);if(arg!=='edit')editDraft=null;render();window.scrollTo(0,0);break;
     case'continue':{tryLandscape();const sv=savedCareer();if(!sv){toast('Nenhuma carreira salva.');break}S=sv;tab='hub';screen='game';render();window.scrollTo(0,0);break}
     case'load':{tryLandscape();const sv=loadSlot(+arg);if(!sv){toast('Não foi possível abrir o jogo salvo.');break}S=sv;P.lastSlot=+arg;saveP();tab='hub';screen='game';render();window.scrollTo(0,0);break}
     case'new-slot':flow={slot:+arg,pack:P.pack,lg:null,tid:null,built:null};S=null;screen='newpack';render();window.scrollTo(0,0);break;
