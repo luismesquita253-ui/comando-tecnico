@@ -765,6 +765,7 @@ button:active{transform:translateY(1px) scale(.985)}
 .training-focus{display:flex;flex-direction:column;gap:9px}.training-focus>b{font-family:var(--display);font-size:18px}.training-focus small{line-height:1.45}
 .table-form{gap:2px}.table-form .f{width:18px;height:18px;font-size:10px;border-radius:4px}
 .ticket-tip{padding:10px;border-radius:10px;background:color-mix(in srgb,var(--win) 10%,var(--surface));border:1px solid color-mix(in srgb,var(--win) 25%,var(--line));font-size:12px;line-height:1.5}
+.finance-health{display:flex;flex-direction:column;gap:5px;font-size:13px;line-height:1.45}.finance-health b{font-family:var(--display);font-size:19px}.finance-health.risk{border-color:color-mix(in srgb,var(--loss) 55%,var(--line));background:color-mix(in srgb,var(--loss) 9%,var(--surface))}.finance-health.safe{border-color:color-mix(in srgb,var(--win) 35%,var(--line))}
 </style>
 
 <div id="app"></div>
@@ -881,7 +882,7 @@ let squadSearch='',squadPos='Todos';
 const TACTICS={balanced:{name:'Equilibrado',att:0,def:0,desc:'Mantém ataque e defesa em equilíbrio.'},attack:{name:'Ofensivo',att:3.2,def:-2.2,desc:'Cria mais chances, mas deixa espaços atrás.'},defend:{name:'Defensivo',att:-2,def:3.2,desc:'Protege a defesa e reduz o volume ofensivo.'}};
 
 /* ===================== PERFIL (moedas, passe, ajustes) ===================== */
-const VERSION='1.44';
+const VERSION='1.45';
 const PKEY='comando-tecnico-perfil';
 function loadProfile(){let p=null;try{p=JSON.parse(localStorage.getItem(PKEY))}catch(e){}
   const o=Object.assign({coins:100,xp:0,claimed:[],themes:['ouro'],theme:'ouro',speed:0,hard:false,som:true,edits:{},history:[],lastSlot:1},p||{});
@@ -2132,8 +2133,10 @@ function viewFin(){
   const proj={tv:tvMonthly(),sp:sponsorMonthly(),sal:payroll(),est:structureMonthly()};
   const projNet=proj.tv+proj.sp-proj.sal-proj.est;
   const hist=S.fin.slice(-9);const mx=Math.max(1,...hist.map(f=>Math.abs(f.net)));
+  const financialAlert=projNet<0?`O clube perde cerca de ${money(Math.abs(projNet))} por mês antes da bilheteria. Revise salários, estrutura e patrocínios.`:projNet===0?'As receitas fixas cobrem exatamente as despesas previstas.':`O clube projeta superávit fixo de ${money(projNet)} por mês, antes da bilheteria.`;
   return `<section class="sec"><h2>Finanças</h2>
     <div class="card"><small class="muted">Saldo em caixa</small><div class="big-money num ${S.money<0?'minus':''}" style="color:${S.money<0?'var(--loss)':'var(--fg)'}">${money(S.money)}</div></div></section>
+  <div class="card finance-health ${projNet<0?'risk':'safe'}"><b>${projNet<0?'Atenção ao caixa':'Saúde financeira'}</b><span>${financialAlert}</span></div>
   <div class="auto-grid">
   <section class="sec"><h3>Todo mês (previsão)</h3><div class="card ledger">
     <div><span>Direitos de TV</span><b class="plus num">+${money(proj.tv)}</b></div>
