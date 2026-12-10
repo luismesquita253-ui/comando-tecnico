@@ -744,6 +744,14 @@ button:active{transform:translateY(1px) scale(.985)}
 /* v1.33 — backup seguro */
 #backupFile{display:none}
 
+
+/* v1.34 — ferramentas do elenco */
+.search-input{width:100%;min-height:44px;padding:0 13px;border-radius:11px;border:1px solid var(--line);background:var(--surface);color:var(--fg);font:inherit}
+.search-input::placeholder{color:var(--muted)}
+.roster-tools{margin-top:12px}
+.roster-filters{overflow-x:auto;flex-wrap:nowrap;padding-bottom:3px}
+.roster-filters .chip{flex:0 0 auto}
+
 </style>
 
 <div id="app"></div>
@@ -856,9 +864,10 @@ function money(v){const s=v<0?'-':'';v=Math.abs(v);if(v>=1e6)return s+'R$ '+(v/1
 const surname=p=>p.name.split(' ').slice(-1)[0];
 
 let S=null, tab='hub', sec='jogos', mktPos='Todos', live=null, setup={tid:null,coach:''}, pendingSale=null, screen='menu', editDraft=null;
+let squadSearch='',squadPos='Todos';
 
 /* ===================== PERFIL (moedas, passe, ajustes) ===================== */
-const VERSION='1.33';
+const VERSION='1.34';
 const PKEY='comando-tecnico-perfil';
 function loadProfile(){let p=null;try{p=JSON.parse(localStorage.getItem(PKEY))}catch(e){}
   const o=Object.assign({coins:100,xp:0,claimed:[],themes:['ouro'],theme:'ouro',speed:0,hard:false,som:true,edits:{},history:[],lastSlot:1},p||{});
@@ -2024,6 +2033,10 @@ function viewSummary(){
     :`<section class="sec"><h3>Propostas de outros clubes</h3>${lista||'<p class="muted" style="margin:0">Nenhuma proposta. A confiança da diretoria precisa estar em 55% ou mais.</p>'}</section><button class="btn primary wide" data-act="next-season">${of.length?'Ficar no clube e começar':'Começar'} temporada ${s.year+1}</button>`})()}`;
 }
 
+function squadRosterRows(){
+  const q=norm(squadSearch),rows=squad(S.tid).filter(p=>(squadPos==='Todos'||p.pos===squadPos)&&(!q||norm(p.name).includes(q))).sort((a,b)=>b.ovr-a.ovr);
+  return rows.length?rows.map(p=>prow(p,`<span class="tag">${p.st?'Titular':p.inj?'Lesionado':'Reserva'}</span>`)).join(''):'<p class="muted" style="padding:14px">Nenhum jogador encontrado com esses filtros.</p>';
+}
 function viewSquad(){
   const sq=squad(S.tid),xi=sq.filter(p=>p.st),ok=lineupOk();
   return `<div class="squad-grid">
@@ -2034,7 +2047,12 @@ function viewSquad(){
     ${pitch(xi)}
     <p class="muted" style="margin:0;font-size:12px;text-align:center">Força do time titular: <b class="num">${xi.length?rating(xi).ovr:'-'}</b> · toque num jogador para trocar ou vender</p>
   </section>
-  <section class="sec banco"><h3>Banco · 9</h3><div class="bench">${bench9().map(p=>`<button class="bq" data-act="player:${p.id}" aria-label="${esc(p.name)}, ${POSNAME[p.pos]}"><i class="num">${p.ovr}</i></button>`).join('')}</div></section></div>`;
+  <section class="sec banco"><h3>Banco · 9</h3><div class="bench">${bench9().map(p=>`<button class="bq" data-act="player:${p.id}" aria-label="${esc(p.name)}, ${POSNAME[p.pos]}"><i class="num">${p.ovr}</i></button>`).join('')}</div></section></div>
+  <section class="sec roster-tools"><div class="row-between"><h3>Elenco completo</h3><span class="muted num">${sq.length} atletas</span></div>
+    <input id="squadSearch" class="search-input" placeholder="Buscar jogador pelo nome..." value="${esc(squadSearch)}" autocomplete="off">
+    <div class="chips roster-filters">${['Todos',...POS].map(p=>`<button class="chip ${squadPos===p?'on':''}" data-act="sqpos:${p}">${p}</button>`).join('')}</div>
+    <div class="list" id="squadRosterList">${squadRosterRows()}</div>
+  </section>`;
 }
 function bench9(){const r=squad(S.tid).filter(p=>!p.st).sort((a,b)=>b.ovr-a.ovr),g=r.find(p=>p.pos==='GOL');return (g?[g]:[]).concat(r.filter(p=>p!==g)).slice(0,9)}
 function prow(p,extra){
@@ -2390,7 +2408,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
   tocar(b.classList.contains('chip')?'troca':(a==='sec'||a==='tab')?'toque':'click')},true);
 
 /* ===================== EVENTOS ===================== */
-document.addEventListener('input',e=>{const id=e.target.id;if(id==='mfName'){mf.name=e.target.value;const l=document.getElementById('mlist');if(l)l.innerHTML=mktRows();return}if(id==='coachName')setup.coach=e.target.value;
+document.addEventListener('input',e=>{const id=e.target.id;if(id==='squadSearch'){squadSearch=e.target.value;const l=document.getElementById('squadRosterList');if(l)l.innerHTML=squadRosterRows();return}if(id==='mfName'){mf.name=e.target.value;const l=document.getElementById('mlist');if(l)l.innerHTML=mktRows();return}if(id==='coachName')setup.coach=e.target.value;
   if(editDraft){if(id==='editName')editDraft.name=e.target.value;if(id==='editShort')editDraft.short=e.target.value.toUpperCase();if(id==='editC1')editDraft.c1=e.target.value;if(id==='editC2')editDraft.c2=e.target.value}});
 document.addEventListener('change',e=>{if(e.target.id==='backupFile'&&e.target.files[0]){readBackup(e.target.files[0]);e.target.value='';return}if(e.target.id==='mfMin'){mf.min=+e.target.value;render();return}if(e.target.id==='mfAge'){mf.age=+e.target.value;render();return}if(e.target.id==='packJson'&&e.target.files[0]){importPackJson(e.target.files[0]);return}if(e.target.id==='bulkImg'&&e.target.files.length){bulkImport(e.target.files);return}if(e.target.id==='editImg'&&e.target.files[0]&&editDraft){readImg(e.target.files[0],url=>{editDraft.img=url;render()})}});
 function confirmSheet(title,text,act,label){openSheet(`<h2>${title}</h2><p class="muted" style="margin:0">${text}</p><button class="btn danger wide" data-act="${act}">${label}</button><button class="btn wide" data-act="close">Cancelar</button>`)}
@@ -2470,6 +2488,7 @@ document.addEventListener('click',e=>{
     case'sale-yes':{const p=S.players[pendingSale.id],c=S.teams[pendingSale.club],price=pendingSale.price;p.tid=c.id;p.st=false;S.money+=price;S.acc.inc.vendas+=price;news(`Vendido: ${p.name} para o ${c.name} por ${money(price)}.`);if(!lineupOk())autoLineup();save();closeSheet();toast(`${p.name} vendido por ${money(price)}.`);render();break}
     case'form':S.formation=arg;autoLineup();save();render();break;
     case'auto':autoLineup();save();render();toast('Time escalado com os melhores.');break;
+    case'sqpos':squadPos=arg;render();break;
     case'mpos':mf.pos=arg;render();break;
     case'neg':startNeg(+arg,false);break;
     case'reneg':startNeg(+arg,true);break;
