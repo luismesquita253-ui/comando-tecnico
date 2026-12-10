@@ -643,7 +643,7 @@ const surname=p=>p.name.split(' ').slice(-1)[0];
 let S=null, tab='hub', sec='jogos', mktPos='Todos', live=null, setup={tid:null,coach:''}, pendingSale=null, screen='menu', editDraft=null;
 
 /* ===================== PERFIL (moedas, passe, ajustes) ===================== */
-const VERSION='1.19';
+const VERSION='1.20';
 const PKEY='comando-tecnico-perfil';
 function loadProfile(){let p=null;try{p=JSON.parse(localStorage.getItem(PKEY))}catch(e){}
   const o=Object.assign({coins:100,xp:0,claimed:[],themes:['ouro'],theme:'ouro',speed:0,hard:false,som:true,edits:{},history:[],lastSlot:1},p||{});
@@ -1549,6 +1549,43 @@ function helpSheet(){
   }
 }</pre><span class="muted">A chave pode ser a sigla ou o nome do clube.</span></div>
     <button class="btn wide" data-act="close">Entendi</button>`)}
+/* ===================== BACKUP DE CARREIRAS (v1.20) ===================== */
+let pendingBackup=null;
+function exportBackup(){
+  save();
+  const careers={};
+  for(let n=1;n<=SLOTS;n++){const raw=localStorage.getItem(slotKey(n));if(raw){try{const c=JSON.parse(raw);if(c&&Array.isArray(c.teams)&&c.tid!=null)careers[n]=c}catch(e){}}}
+  const profile=(()=>{try{return JSON.parse(localStorage.getItem(PKEY))||{}}catch(e){return {}}})();
+  const payload={app:'comando-tecnico',format:1,createdAt:new Date().toISOString(),profile,careers};
+  const blob=new Blob([JSON.stringify(payload)],{type:'application/json'});
+  const url=URL.createObjectURL(blob),a=document.createElement('a');
+  a.href=url;a.download='comando-tecnico-backup-'+new Date().toISOString().slice(0,10)+'.json';
+  document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);
+  toast('Backup criado. Guarde o arquivo em um lugar seguro.');
+}
+function readBackup(file){
+  const reader=new FileReader();
+  reader.onload=()=>{
+    let data;try{data=JSON.parse(reader.result)}catch(e){toast('Arquivo inválido: não é um JSON de backup.');return}
+    if(!data||data.app!=='comando-tecnico'||data.format!==1||!data.profile||typeof data.profile!=='object'||!data.careers||typeof data.careers!=='object'){toast('Esse arquivo não é um backup compatível do Comando Técnico.');return}
+    const valid={};
+    for(let n=1;n<=SLOTS;n++){const c=data.careers[n];if(c&&Array.isArray(c.teams)&&c.teams.length>0&&Number.isInteger(c.tid)&&c.tid>=0&&c.tid<c.teams.length&&c.players&&typeof c.players==='object'&&Array.isArray(c.schedule))valid[n]=c}
+    if(!Object.keys(valid).length){toast('O backup não contém nenhuma carreira válida.');return}
+    pendingBackup={profile:data.profile,careers:valid};
+    confirmSheet('Restaurar backup?','Isso substituirá as carreiras salvas e o perfil atual pelos dados do arquivo. Faça um backup antes se quiser guardar o progresso atual.','backup-apply','Restaurar agora');
+  };
+  reader.onerror=()=>toast('Não foi possível ler esse arquivo.');
+  reader.readAsText(file);
+}
+function applyBackup(){
+  if(!pendingBackup)return;
+  try{
+    for(let n=1;n<=SLOTS;n++){if(pendingBackup.careers[n])localStorage.setItem(slotKey(n),JSON.stringify(pendingBackup.careers[n]));else localStorage.removeItem(slotKey(n))}
+    localStorage.setItem(PKEY,JSON.stringify(pendingBackup.profile));
+    P=loadProfile();S=null;pendingBackup=null;closeSheet();screen='menu';render();
+    toast('Backup restaurado com sucesso.');
+  }catch(e){toast('Não foi possível restaurar: armazenamento insuficiente.')}
+}
 function viewSettings(){
   return `<div class="wrap menu">${backBtn()}<h2 style="font-size:32px">Configurações</h2>
     <section class="sec"><h3>Sons</h3><div class="chips"><button class="chip ${P.som?'on':''}" data-act="som:1">${kic('on')}Ligados</button><button class="chip ${!P.som?'on':''}" data-act="som:0">${kic('off')}Desligados</button></div></section>
@@ -1557,8 +1594,10 @@ function viewSettings(){
     <section class="sec"><h3>Tema</h3><div class="chips">${P.themes.map(k=>`<button class="chip ${P.theme===k?'on':''}" data-act="theme:${k}"><span class="swatch" style="background:${THEMES[k][1]};width:12px;height:12px;vertical-align:-1px;margin-right:6px"></span>${THEMES[k][0]}</button>`).join('')}</div><p class="muted" style="margin:0;font-size:12px">Mais temas na Loja.</p></section>
     <section class="sec"><h3>Clubes</h3><button class="btn wide" data-act="go:editor">Editar nomes, cores e escudos</button></section>
     <section class="sec"><h3>Carreiras salvas</h3><button class="btn wide" data-act="go:career">Ver espaços de gravação</button></section>
+    <section class="sec"><h3>Backup e segurança</h3><div class="card"><p class="muted" style="margin:0 0 10px;font-size:13px">Guarde suas carreiras em um arquivo e restaure seu progresso se trocar de celular ou limpar os dados do navegador.</p><div class="btn-row"><button class="btn primary" data-act="backup-export">Exportar backup</button><button class="btn" data-act="backup-import">Restaurar backup</button></div><input id="backupFile" type="file" accept=".json,application/json" hidden><small class="muted">O backup inclui as 4 carreiras salvas e as configurações do perfil. Guarde o arquivo fora do navegador.</small></div></section>
     <section class="sec"><h3>Dados dos elencos</h3><button class="btn wide" data-act="go:creditos">Créditos e licenças</button></section>
     <section class="sec"><h3>Novidades</h3><div class="card"><ul class="changelog">
+      <li><b style="color:var(--fg)">1.20</b> · Backup e restauração das 4 carreiras salvas e do perfil, para proteger o progresso ao trocar de celular ou limpar o navegador.</li>
       <li><b style="color:var(--fg)">1.17</b> · Data packs Real 2026/27 e Real 2006/07 com elencos reais. Alemanha, Espanha, Portugal e Argentina. Técnico no cartão do clube.</li>
       <li><b style="color:var(--fg)">1.16</b> · Acesso e rebaixamento, escudos originais, terceiro time inicial e países em ordem de estrelas.</li>
       <li><b style="color:var(--fg)">1.15</b> · Inglaterra com 4 divisões, estrelas por país, novos ícones e partida animada. Phaser (MIT), ícones Lucide (ISC), arte Kenney (CC0).</li>
@@ -2139,7 +2178,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
 /* ===================== EVENTOS ===================== */
 document.addEventListener('input',e=>{const id=e.target.id;if(id==='mfName'){mf.name=e.target.value;const l=document.getElementById('mlist');if(l)l.innerHTML=mktRows();return}if(id==='coachName')setup.coach=e.target.value;
   if(editDraft){if(id==='editName')editDraft.name=e.target.value;if(id==='editShort')editDraft.short=e.target.value.toUpperCase();if(id==='editC1')editDraft.c1=e.target.value;if(id==='editC2')editDraft.c2=e.target.value}});
-document.addEventListener('change',e=>{if(e.target.id==='mfMin'){mf.min=+e.target.value;render();return}if(e.target.id==='mfAge'){mf.age=+e.target.value;render();return}if(e.target.id==='packJson'&&e.target.files[0]){importPackJson(e.target.files[0]);return}if(e.target.id==='bulkImg'&&e.target.files.length){bulkImport(e.target.files);return}if(e.target.id==='editImg'&&e.target.files[0]&&editDraft){readImg(e.target.files[0],url=>{editDraft.img=url;render()})}});
+document.addEventListener('change',e=>{if(e.target.id==='mfMin'){mf.min=+e.target.value;render();return}if(e.target.id==='mfAge'){mf.age=+e.target.value;render();return}if(e.target.id==='backupFile'&&e.target.files[0]){readBackup(e.target.files[0]);e.target.value='';return}if(e.target.id==='packJson'&&e.target.files[0]){importPackJson(e.target.files[0]);return}if(e.target.id==='bulkImg'&&e.target.files.length){bulkImport(e.target.files);return}if(e.target.id==='editImg'&&e.target.files[0]&&editDraft){readImg(e.target.files[0],url=>{editDraft.img=url;render()})}});
 function confirmSheet(title,text,act,label){openSheet(`<h2>${title}</h2><p class="muted" style="margin:0">${text}</p><button class="btn danger wide" data-act="${act}">${label}</button><button class="btn wide" data-act="close">Cancelar</button>`)}
 function claim(l){
   const r=PASS.find(x=>x.l===l);if(!r||P.claimed.includes(l)||l>passLevel())return;
@@ -2179,6 +2218,9 @@ document.addEventListener('click',e=>{
     case'dp-import':importSheet();break;
     case'dp-help':helpSheet();break;
     case'epack':P.pack=arg;saveP();render();break;
+    case'backup-export':exportBackup();break;
+    case'backup-import':{const i=document.getElementById('backupFile');if(i)i.click();break}
+    case'backup-apply':applyBackup();break;
     case'mainmenu':closeSheet();save();screen='menu';render();window.scrollTo(0,0);break;
     case'som':P.som=arg==='1';saveP();render();if(P.som)tocar('troca');break;
     case'spd':P.speed=+arg;saveP();render();break;
