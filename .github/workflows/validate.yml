@@ -33,3 +33,26 @@ jobs:
           for file in /tmp/comando-script-*.js; do
             node --check "$file"
           done
+
+  browser-smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Instalar Playwright e Chromium
+        run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+      - name: Iniciar servidor local
+        run: |
+          python3 -m http.server 4173 > /tmp/comando-tecnico-http.log 2>&1 &
+          for i in {1..20}; do
+            if curl -fsS http://127.0.0.1:4173/ > /dev/null; then exit 0; fi
+            sleep 1
+          done
+          cat /tmp/comando-tecnico-http.log
+          exit 1
+      - name: Testar inicialização, backup e validação de arquivo
+        run: node tests/smoke.spec.cjs
