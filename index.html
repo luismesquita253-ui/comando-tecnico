@@ -1,4 +1,29 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
+/* ---- v1.51: campo tático limpo, sem bonecos animados ---- */
+.fd.tactical-pitch{position:relative;width:100%;max-width:560px;margin:0 auto;aspect-ratio:1.6;overflow:hidden;border:1px solid #ffffff55;border-radius:14px;background:repeating-linear-gradient(90deg,#17633f 0%,#17633f 10%,#1b7048 10%,#1b7048 20%);box-shadow:inset 0 0 35px #061d16aa,0 8px 22px #0003}
+.tactical-pitch:before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#ffffff08 1px,transparent 1px);background-size:10% 100%;pointer-events:none}
+.pitch-lines{position:absolute;inset:3%;border:2px solid #ffffff9c;pointer-events:none}
+.pitch-half{position:absolute;left:50%;top:0;bottom:0;border-left:2px solid #ffffff9c}
+.pitch-circle{position:absolute;left:50%;top:50%;width:19%;aspect-ratio:1;border:2px solid #ffffff9c;border-radius:50%;transform:translate(-50%,-50%)}
+.pitch-box{position:absolute;top:23%;height:54%;width:13%;border:2px solid #ffffff9c}
+.pitch-box.left{left:-2px}.pitch-box.right{right:-2px}
+.pitch-goal{position:absolute;top:39%;height:22%;width:2.4%;border:2px solid #ffffff9c}
+.pitch-goal.left{left:-2.4%}.pitch-goal.right{right:-2.4%}
+.pitch-players{position:absolute;inset:0}
+.tactic-player{position:absolute;width:clamp(15px,3.2vw,22px);height:clamp(15px,3.2vw,22px);border-radius:50%;transform:translate(-50%,-50%);display:grid;place-items:center;border:2px solid #fff;box-shadow:0 2px 5px #001b14aa;z-index:2}
+.tactic-player i{font-style:normal;font:800 9px/1 system-ui;color:#fff;text-shadow:0 1px 2px #000}
+.tactic-player.home{background:var(--kit,#2563eb)}
+.tactic-player.away{background:var(--kit,#d64b4b)}
+.tactic-ball{position:absolute;left:50%;top:50%;width:clamp(9px,1.8vw,13px);height:clamp(9px,1.8vw,13px);border-radius:50%;background:#fff;border:2px solid #202020;box-shadow:0 0 0 4px #ffffff35,0 2px 5px #0008;transform:translate(-50%,-50%);z-index:4;transition:left .55s ease,top .55s ease}
+.pitch-action{position:absolute;z-index:5;left:50%;top:10%;transform:translateX(-50%);padding:5px 11px;border-radius:20px;background:#071b16d9;color:#fff;font:900 clamp(9px,2.2vw,12px)/1.2 system-ui;letter-spacing:.08em;white-space:nowrap;box-shadow:0 2px 8px #0005}
+.pitch-action:empty{display:none}
+.tactical-pitch.has-goal .pitch-action{background:#d69b24;color:#17130a;animation:pitchGoal .55s ease both}
+.pitch-team-label{position:absolute;bottom:8px;z-index:3;color:#ffffffb8;font:800 9px/1 system-ui;letter-spacing:.1em;text-shadow:0 1px 3px #000}
+.home-label{left:10px}.away-label{right:10px}
+.pitch-caption{position:absolute;right:9px;top:8px;color:#ffffffa0;font:700 8px/1 system-ui;letter-spacing:.12em}
+@keyframes pitchGoal{0%{transform:translateX(-50%) scale(.7)}70%{transform:translateX(-50%) scale(1.12)}100%{transform:translateX(-50%) scale(1)}}
+@media(max-width:420px){.pitch-action{top:8%;padding:4px 8px}.pitch-caption{font-size:7px}.tactic-player{width:15px;height:15px}}
+</style></head><body>
 <title>Comando Técnico</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -883,7 +908,7 @@ let squadSearch='',squadPos='Todos';
 const TACTICS={balanced:{name:'Equilibrado',att:0,def:0,desc:'Mantém ataque e defesa em equilíbrio.'},attack:{name:'Ofensivo',att:3.2,def:-2.2,desc:'Cria mais chances, mas deixa espaços atrás.'},defend:{name:'Defensivo',att:-2,def:3.2,desc:'Protege a defesa e reduz o volume ofensivo.'}};
 
 /* ===================== PERFIL (moedas, passe, ajustes) ===================== */
-const VERSION='1.50';
+const VERSION='1.51';
 const PKEY='comando-tecnico-perfil';
 function loadProfile(){let p=null;try{p=JSON.parse(localStorage.getItem(PKEY))}catch(e){}
   const o=Object.assign({coins:100,xp:0,claimed:[],themes:['ouro'],theme:'ouro',speed:0,hard:false,som:true,edits:{},history:[],lastSlot:1},p||{});
@@ -2281,34 +2306,46 @@ function corDe(hex,fora){const n=parseInt(String(hex).slice(1),16),c=[n>>16&255,
 const dist=(a,b)=>a.reduce((s,v,i)=>s+(v-b[i])**2,0);
 const BASE_POS=[[5,50],[20,16],[17,38],[17,62],[20,84],[33,50],[40,28],[40,72],[55,18],[58,50],[55,82]];
 function criaCampo(r){
-  const el=document.createElement('div');el.className='fd';el.setAttribute('aria-hidden','true');
-  el.innerHTML='<i class="mid"></i><i class="cir"></i><i class="ar l"></i><i class="ar r"></i>';
+  const el=document.createElement('div');
+  el.className='fd tactical-pitch';
+  el.setAttribute('role','img');
+  el.setAttribute('aria-label','Visualização tática da partida, com as duas equipes posicionadas em campo.');
   const hc=corDe(S.teams[r.h].c1),ac=corDe(S.teams[r.a].c1,hc);
-  const time=(cor,fora)=>BASE_POS.map((p,i)=>{const im=document.createElement('img');im.src=SPR[cor][i%3];im.alt='';if(fora)im.className='aw';el.appendChild(im);return im});
-  const h=time(hc,false),a=time(ac,true),bola=document.createElement('img');bola.src=BOLA;bola.alt='';bola.className='bl';el.appendChild(bola);
-  const msg=document.createElement('b');el.appendChild(msg);
-  return{el,h,a,bola,msg};
+  const marker=(pos,cor,fora)=>pos.map((p,i)=>{
+    const x=fora?100-p[0]:p[0],y=p[1];
+    return '<span class="tactic-player '+(fora?'away':'home')+'" style="left:'+x+'%;top:'+y+'%;--kit:'+cor+'"><i>'+(i+1)+'</i></span>';
+  }).join('');
+  el.innerHTML='<div class="pitch-lines"><i class="pitch-half"></i><i class="pitch-circle"></i><i class="pitch-box left"></i><i class="pitch-box right"></i><i class="pitch-goal left"></i><i class="pitch-goal right"></i></div>'+
+    '<div class="pitch-team-label home-label">'+esc(S.teams[r.h].short)+'</div><div class="pitch-team-label away-label">'+esc(S.teams[r.a].short)+'</div>'+
+    '<div class="pitch-players">'+marker(BASE_POS,hc,false)+marker(BASE_POS,ac,true)+'</div>'+
+    '<span class="tactic-ball"></span><div class="pitch-action" aria-live="polite"></div><div class="pitch-caption">VISÃO TÁTICA · 11 x 11</div>';
+  return {el,ball:el.querySelector('.tactic-ball'),action:el.querySelector('.pitch-action'),key:''};
 }
 function moveCampo(){
-  const f=live.campo,host=document.getElementById('fdHost');if(!f||!host)return;
-  host.replaceWith(f.el);void f.el.offsetWidth;
-  if(f.lance){const e=live.done?null:live.res.ev.filter(x=>x.m===live.min).sort((a,b)=>(b.t==='goal')-(a.t==='goal'))[0];
-    const chave=live.min+':'+live.done+':'+live.paused;if(f.chave===chave)return;f.chave=chave;
-    const parado=live.done||live.paused||!live.min;
-    f.lance(e,parado&&!(e&&e.t==='goal'),!live.done&&live.min>0,[280,140,60][live.sp]+(e&&e.t==='goal'?[500,330,160][live.sp]:0));return}
+  const f=live.campo,host=document.getElementById('fdHost');
+  if(!f||!host)return;
+  if(f.el.parentNode!==host)host.replaceWith(f.el);
   const ev=live.done?null:live.res.ev.filter(e=>e.m===live.min).sort((a,b)=>(b.t==='goal')-(a.t==='goal'))[0];
-  let bx=50,by=50,txt='';
-  if(ev&&(ev.t==='goal'||ev.t==='chance')){const casa=ev.s==='h';
-    if(ev.t==='goal'){bx=casa?98:2;by=R(43,57);txt='GOL!'}else{bx=casa?R(85,95):R(5,15);by=R(20,80)}}
-  else if(!live.done&&live.min){bx=R(18,82);by=R(10,90)}
-  const empurra=(bx-50)*.45;
-  const poe=(ims,fora)=>ims.forEach((im,i)=>{let[x,y]=BASE_POS[i];if(fora)x=100-x;
-    if(live.min&&!live.done){x+=i?empurra+R(-3,3):empurra*.08;y+=i?(by-y)*.15+R(-4,4):(by-50)*.2}
-    im.style.left=clamp(x,3,97)+'%';im.style.top=clamp(y,6,94)+'%'});
-  poe(f.h,false);poe(f.a,true);
-  f.bola.style.left=bx+'%';f.bola.style.top=by+'%';f.msg.textContent=txt;
+  const key=live.min+':'+live.done+':'+live.paused+':'+(ev?ev.t+ev.s:'');
+  if(f.key===key)return;f.key=key;
+  let x=50,y=50,label='';
+  if(ev&&(ev.t==='goal'||ev.t==='chance')){
+    const home=ev.s==='h';
+    x=ev.t==='goal'?(home?96:4):(home?88:12);
+    y=ev.t==='goal'?50:ev.m%2?28:72;
+    label=ev.t==='goal'?'⚽ GOL!': 'CHANCE DE GOL';
+  }else if(ev&&ev.t==='card'){
+    x=ev.s==='h'?38:62;y=ev.m%2?34:66;label='CARTÃO AMARELO';
+  }else if(ev&&ev.t==='inj'){
+    x=ev.s==='h'?42:58;y=50;label='ATENDIMENTO MÉDICO';
+  }else if(live.done){x=50;y=50;label='FIM DE JOGO'}
+  else if(live.paused){x=50;y=50;label='INTERVALO'}
+  else if(live.min){x=live.min%2?36:64;y=live.min%3?38:62}
+  f.ball.style.left=x+'%';f.ball.style.top=y+'%';
+  f.action.textContent=label;
+  f.el.classList.toggle('has-goal',!!(ev&&ev.t==='goal'));
+  f.el.classList.toggle('is-paused',!!live.paused||!!live.done);
 }
-
 /* ===================== PARTIDA COM PHASER (MIT, phaser.io) ===================== */
 const IMG={};
 [...Object.entries(SPR).flatMap(([c,a])=>a.map((s,i)=>[c+i,s])),['bola',BOLA]].forEach(([k,s])=>{const im=new Image();im.src=s;IMG[k]=im});
@@ -2369,7 +2406,7 @@ function evText(e,res){
 }
 function prepMatch(){if(!lineupOk()){autoLineup();toast('Escalação completada com os melhores disponíveis.')}const [h,a]=myFixture();return simMatch(h,a)}
 function startLive(){
-  const res=prepMatch();const orig=squad(S.tid).filter(p=>p.st).map(p=>p.id),banco=bench9().map(p=>p.id);live={orig,banco,subs:0,saiu:[],out:null,half2:false,paused:false,res,min:0,hg:0,ag:0,sp:P.speed||0,feed:[],done:false,timer:null};live.campo=campoPhaser(res)||criaCampo(res);
+  const res=prepMatch();const orig=squad(S.tid).filter(p=>p.st).map(p=>p.id),banco=bench9().map(p=>p.id);live={orig,banco,subs:0,saiu:[],out:null,half2:false,paused:false,res,min:0,hg:0,ag:0,sp:P.speed||0,feed:[],done:false,timer:null};live.campo=criaCampo(res);
   liveEl.hidden=false;document.body.style.overflow='hidden';drawLive();tick();
 }
 function tick(){
