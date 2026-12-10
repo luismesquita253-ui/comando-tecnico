@@ -229,7 +229,7 @@ test.describe('Comando Técnico — testes de fluxo', () => {
     await expect(page.locator('.calendar-count').first()).toContainText(/5 DIAS/);
     await expect(page.locator('.calendar-versus')).toBeVisible();
     await expect(page.locator('.calendar-fixture')).toHaveCount(8);
-    await expect(page.locator('.calendar-screen')).not.toContainText(/classificação da liga/i);
+    await expect(page.locator('.tbl-wrap')).toHaveCount(0);
     expect(pageErrors, 'erros JavaScript na agenda').toEqual([]);
   });
 
@@ -250,6 +250,7 @@ test.describe('Comando Técnico — testes de fluxo', () => {
     await page.locator('[data-act^="ftid:"]').first().click();
     await page.locator('#coachName').fill('Treinador de Teste');
     await page.locator('[data-act="fstart"]').click();
+    await page.evaluate(() => { Math.random = () => 0.001; });
     await page.locator('[data-act="play"]').click();
     await expect(page.locator('#live')).toBeVisible();
     await expect(page.locator('.player-avatar-svg')).toHaveCount(22);
