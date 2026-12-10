@@ -766,6 +766,7 @@ button:active{transform:translateY(1px) scale(.985)}
 .table-form{gap:2px}.table-form .f{width:18px;height:18px;font-size:10px;border-radius:4px}
 .ticket-tip{padding:10px;border-radius:10px;background:color-mix(in srgb,var(--win) 10%,var(--surface));border:1px solid color-mix(in srgb,var(--win) 25%,var(--line));font-size:12px;line-height:1.5}
 .finance-health{display:flex;flex-direction:column;gap:5px;font-size:13px;line-height:1.45}.finance-health b{font-family:var(--display);font-size:19px}.finance-health.risk{border-color:color-mix(in srgb,var(--loss) 55%,var(--line));background:color-mix(in srgb,var(--loss) 9%,var(--surface))}.finance-health.safe{border-color:color-mix(in srgb,var(--win) 35%,var(--line))}
+@media(max-width:380px){.form-compare{gap:6px;padding:8px}.form-compare .f{width:20px;height:20px}.tactic-panel .chips{gap:5px}.tactic-panel .chip{padding:7px 9px}.training-focus .chips{gap:5px}.training-focus .chip{padding:7px 9px}}button[aria-label],label[for]{touch-action:manipulation}input,select{font:inherit}.search-input:focus-visible{border-color:var(--accent);outline:3px solid color-mix(in srgb,var(--accent) 30%,transparent)}.match-report .attr small{line-height:1.35}
 </style>
 
 <div id="app"></div>
@@ -882,7 +883,7 @@ let squadSearch='',squadPos='Todos';
 const TACTICS={balanced:{name:'Equilibrado',att:0,def:0,desc:'Mantém ataque e defesa em equilíbrio.'},attack:{name:'Ofensivo',att:3.2,def:-2.2,desc:'Cria mais chances, mas deixa espaços atrás.'},defend:{name:'Defensivo',att:-2,def:3.2,desc:'Protege a defesa e reduz o volume ofensivo.'}};
 
 /* ===================== PERFIL (moedas, passe, ajustes) ===================== */
-const VERSION='1.49';
+const VERSION='1.50';
 const PKEY='comando-tecnico-perfil';
 function loadProfile(){let p=null;try{p=JSON.parse(localStorage.getItem(PKEY))}catch(e){}
   const o=Object.assign({coins:100,xp:0,claimed:[],themes:['ouro'],theme:'ouro',speed:0,hard:false,som:true,edits:{},history:[],lastSlot:1},p||{});
@@ -1846,6 +1847,7 @@ function viewSettings(){
     <section class="sec"><h3>Backup e restauração</h3><p class="muted" style="margin:0;font-size:12px">Exporte suas quatro carreiras, moedas, temas e configurações para não perder seu progresso ao trocar de aparelho ou navegador.</p><button class="btn primary wide" data-act="backup-export">Exportar backup completo</button><label class="btn wide" for="backupFile">Restaurar de um arquivo</label><input id="backupFile" type="file" accept="application/json,.json" hidden></section>
     <section class="sec"><h3>Dados dos elencos</h3><button class="btn wide" data-act="go:creditos">Créditos e licenças</button></section>
     <section class="sec"><h3>Novidades</h3><div class="card"><ul class="changelog">
+      <li><b style="color:var(--fg)">1.50</b> · Consolidação mobile: interface refinada, ferramentas de carreira e gestão, relatórios e proteção dos saves.</li>
       <li><b style="color:var(--fg)">1.49</b> · Busca do elenco, estratégias, capitão, foco de treino, forma dos adversários, relatórios pós-jogo e recomendações financeiras.</li>
       <li><b style="color:var(--fg)">1.17</b> · Data packs Real 2026/27 e Real 2006/07 com elencos reais. Alemanha, Espanha, Portugal e Argentina. Técnico no cartão do clube.</li>
       <li><b style="color:var(--fg)">1.16</b> · Acesso e rebaixamento, escudos originais, terceiro time inicial e países em ordem de estrelas.</li>
