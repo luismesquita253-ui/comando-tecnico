@@ -23,6 +23,23 @@
 .pitch-caption{position:absolute;right:9px;top:8px;color:#ffffffa0;font:700 8px/1 system-ui;letter-spacing:.12em}
 @keyframes pitchGoal{0%{transform:translateX(-50%) scale(.7)}70%{transform:translateX(-50%) scale(1.12)}100%{transform:translateX(-50%) scale(1)}}
 @media(max-width:420px){.pitch-action{top:8%;padding:4px 8px}.pitch-caption{font-size:7px}.tactic-player{width:15px;height:15px}}
+
+/* ---- v1.52: central de partida e estatísticas reais do simulador ---- */
+.live-stat-card{background:linear-gradient(145deg,var(--surface),color-mix(in srgb,var(--surface) 76%,var(--accent)));border:1px solid var(--line);border-radius:13px;padding:11px 13px;display:flex;flex-direction:column;gap:9px}
+.live-stat-head,.live-feed-title{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.live-stat-head b,.live-feed-title b{font-size:10px;letter-spacing:.11em;color:var(--muted)}
+.live-stat-head span,.live-feed-title span{font:700 11px var(--display);color:var(--accent)}
+.live-stat-teams{display:flex;justify-content:space-between;color:var(--muted);font-size:10px;font-weight:800;text-transform:uppercase}
+.live-stat-row{display:grid;grid-template-columns:25px minmax(0,1fr) 25px;gap:9px;align-items:center;text-align:center}
+.live-stat-row>.num{font:800 14px var(--display)}
+.live-stat-row>div{display:flex;flex-direction:column;gap:5px}
+.live-stat-row small{font-size:11px;color:var(--muted)}
+.live-stat-row i{display:flex;gap:2px;height:5px;background:var(--surface-2);border-radius:8px;overflow:hidden}
+.live-stat-row i b,.live-stat-row i u{display:block;height:100%;border-radius:8px;background:var(--accent);text-decoration:none}
+.live-stat-row i u{background:var(--muted)}
+.live-feed-wrap{display:flex;flex-direction:column;gap:9px;min-width:0}
+.live-feed-title{padding:0 2px}
+@media(max-width:560px){.live-stat-card{padding:10px}.live-stat-row{gap:6px}}
 </style></head><body>
 <title>Comando Técnico</title>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -908,7 +925,7 @@ let squadSearch='',squadPos='Todos';
 const TACTICS={balanced:{name:'Equilibrado',att:0,def:0,desc:'Mantém ataque e defesa em equilíbrio.'},attack:{name:'Ofensivo',att:3.2,def:-2.2,desc:'Cria mais chances, mas deixa espaços atrás.'},defend:{name:'Defensivo',att:-2,def:3.2,desc:'Protege a defesa e reduz o volume ofensivo.'}};
 
 /* ===================== PERFIL (moedas, passe, ajustes) ===================== */
-const VERSION='1.51';
+const VERSION='1.52';
 const PKEY='comando-tecnico-perfil';
 function loadProfile(){let p=null;try{p=JSON.parse(localStorage.getItem(PKEY))}catch(e){}
   const o=Object.assign({coins:100,xp:0,claimed:[],themes:['ouro'],theme:'ouro',speed:0,hard:false,som:true,edits:{},history:[],lastSlot:1},p||{});
@@ -2421,13 +2438,24 @@ function tick(){
 }
 function drawLive(){
   cid=0;const r=live.res,H=S.teams[r.h],A=S.teams[r.a];
+  const evs=r.ev.filter(e=>live.done||e.m<=live.min);
+  const stats={h:{shots:0,cards:0,inj:0},a:{shots:0,cards:0,inj:0}};
+  evs.forEach(e=>{const t=stats[e.s];if(!t)return;if(e.t==='goal'||e.t==='chance')t.shots++;if(e.t==='card')t.cards++;if(e.t==='inj')t.inj++});
+  const maxShots=Math.max(1,stats.h.shots,stats.a.shots);
+  const statRow=(label,key)=>'<div class="live-stat-row"><span class="num">'+stats.h[key]+'</span><div><small>'+label+'</small><i><b style="width:'+(stats.h[key]/maxShots*100)+'%"></b><u style="width:'+(stats.a[key]/maxShots*100)+'%"></u></i></div><span class="num">'+stats.a[key]+'</span></div>';
   liveEl.innerHTML=`<div class="live"><div class="live-main">
-    <div class="live-top"><span>Rodada ${S.round+1} · ${esc(S.leagueName||'Liga')}</span>${live.done?'':`<button class="chip" data-act="speed">Velocidade ${['1x','2x','4x'][live.sp]}</button>`}</div>    <div class="board"><div class="t">${crest(H,58)}<b>${esc(H.name)}</b></div><div class="sc"><div class="num">${live.hg}-${live.ag}</div><em class="num">${live.done?'FIM':Math.min(live.min,90)+(live.min>90?'+'+(live.min-90):'')+"'"}</em></div><div class="t">${crest(A,58)}<b>${esc(A.name)}</b></div></div>
+    <div class="live-top"><span>Rodada ${S.round+1} · ${esc(S.leagueName||'Liga')}</span>${live.done?'':`<button class="chip" data-act="speed">Velocidade ${['1x','2x','4x'][live.sp]}</button>`}</div>
+    <div class="board"><div class="t">${crest(H,58)}<b>${esc(H.name)}</b></div><div class="sc"><div class="num">${live.hg}-${live.ag}</div><em class="num">${live.done?'FIM':Math.min(live.min,90)+(live.min>90?'+'+(live.min-90):'')+"'"}</em></div><div class="t">${crest(A,58)}<b>${esc(A.name)}</b></div></div>
     <div class="clockbar"><i style="width:${Math.min(100,live.min/r.end*100)}%"></i></div>
     <div id="fdHost"></div>
+    <section class="live-stat-card"><div class="live-stat-head"><b>ESTATÍSTICAS DA PARTIDA</b><span>${Math.min(live.min,90)}'</span></div>
+      <div class="live-stat-teams"><span>${esc(H.short)}</span><span>${esc(A.short)}</span></div>
+      ${statRow('Finalizações','shots')}${statRow('Cartões amarelos','cards')}${statRow('Lesões','inj')}
+    </section>
     <div class="live-actions">${live.done?'<button class="btn primary" data-act="live-done">Ver resultado da rodada</button>':live.paused?'<button class="btn" data-act="subs">Substituir</button><button class="btn primary" data-act="half2">Começar 2º tempo</button>':live.half2?'<button class="btn" data-act="live-end">Ir para o fim do jogo</button>':'<button class="btn" data-act="live-half">Ir para o intervalo</button>'}</div>
     </div>
-    <ol class="feed">${live.feed.length?live.feed.map(e=>e.t==='ht'?`<li class="ht"><b class="m"></b><span>${e.txt}</span></li>`:`<li class="${e.t}"><b class="m num">${e.m}'</b><span>${evText(e,r)}</span></li>`).join(''):'<li class="ht"><b class="m"></b><span>Bola rolando…</span></li>'}</ol>
+    <div class="live-feed-wrap"><div class="live-feed-title"><b>MOMENTOS DA PARTIDA</b><span>${live.feed.length} eventos</span></div>
+    <ol class="feed">${live.feed.length?live.feed.map(e=>e.t==='ht'?'<li class="ht"><b class="m"></b><span>'+esc(e.txt)+'</span></li>':'<li class="'+e.t+'"><b class="m num">'+e.m+"'</b><span>"+evText(e,r)+'</span></li>').join(''):'<li class="ht"><b class="m"></b><span>Bola rolando…</span></li>'}</ol></div>
   </div>`;
   moveCampo();
 }
