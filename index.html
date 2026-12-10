@@ -817,7 +817,7 @@ const surname=p=>p.name.split(' ').slice(-1)[0];
 let S=null, tab='hub', sec='jogos', mktPos='Todos', live=null, setup={tid:null,coach:''}, pendingSale=null, screen='menu', editDraft=null;
 
 /* ===================== PERFIL (moedas, passe, ajustes) ===================== */
-const VERSION='1.27';
+const VERSION='1.28';
 const PKEY='comando-tecnico-perfil';
 function loadProfile(){let p=null;try{p=JSON.parse(localStorage.getItem(PKEY))}catch(e){}
   const o=Object.assign({coins:100,xp:0,claimed:[],themes:['ouro'],theme:'ouro',speed:0,hard:false,som:true,edits:{},history:[],lastSlot:1},p||{});
@@ -2027,7 +2027,7 @@ function viewFin(){
   </div></section>
   <section class="sec"><h3>Preço do ingresso</h3><div class="card" style="display:flex;flex-direction:column;gap:10px">
     <div class="chips">${[20,40,60,80].map(v=>`<button class="chip ${S.ticket===v?'on':''}" data-act="ticket:${v}">R$ ${v}</button>`).join('')}</div>
-    <div class="muted" style="font-size:13px">Público esperado: <b class="num" style="color:var(--fg)">${expectedAttendance().toLocaleString('pt-BR')}</b> de ${myTeam().cap.toLocaleString('pt-BR')} · renda por jogo ≈ <b class="num" style="color:var(--fg)">${money(expectedAttendance()*S.ticket)}</b></div>
+    <div class="muted" style="font-size:13px">Público esperado: <b class="num" style="color:var(--fg)">${expectedAttendance().toLocaleString('pt-BR')}</b> de ${myTeam().cap.toLocaleString('pt-BR')} · renda por jogo ≈ <b class="num" style="color:var(--fg)">${money(expectedAttendance()*S.ticket*ECO())}</b></div>
   </div></section>
   ${hist.length?`<section class="sec"><h3>Lucro ou prejuízo por mês</h3><div class="card">
     <div class="bars">${hist.map(f=>`<div title="${f.label}: ${money(f.net)}"><i style="height:${Math.max(3,Math.abs(f.net)/mx*100)}%;background:${f.net>=0?'var(--win)':'var(--loss)'}"></i></div>`).join('')}</div>
