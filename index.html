@@ -703,6 +703,15 @@ button.hcard:hover{transform:translateY(-2px);border-color:#83aaff;box-shadow:0 
 .btn.sell:hover,.btn[data-act^="sale-yes"]:hover{filter:brightness(1.1)}
 .btn[data-act^="staff:"]:disabled,.btn[data-act^="buy:"]:disabled{filter:grayscale(.5);opacity:.55}
 
+
+/* v1.29 — central de partida */
+.match{position:relative;isolation:isolate;overflow:hidden}
+.match:before{content:"";position:absolute;z-index:-1;inset:0 0 auto;height:3px;background:linear-gradient(90deg,transparent,var(--accent),transparent)}
+.match .meta{align-items:center}
+.versus .x{font-size:26px;letter-spacing:2px}
+.match .btn-row .btn{min-height:58px}
+.match .btn-row .btn.primary{box-shadow:0 5px 18px color-mix(in srgb,var(--accent) 22%,transparent)}
+
 </style>
 
 <div id="app"></div>
@@ -817,7 +826,7 @@ const surname=p=>p.name.split(' ').slice(-1)[0];
 let S=null, tab='hub', sec='jogos', mktPos='Todos', live=null, setup={tid:null,coach:''}, pendingSale=null, screen='menu', editDraft=null;
 
 /* ===================== PERFIL (moedas, passe, ajustes) ===================== */
-const VERSION='1.28';
+const VERSION='1.29';
 const PKEY='comando-tecnico-perfil';
 function loadProfile(){let p=null;try{p=JSON.parse(localStorage.getItem(PKEY))}catch(e){}
   const o=Object.assign({coins:100,xp:0,claimed:[],themes:['ouro'],theme:'ouro',speed:0,hard:false,som:true,edits:{},history:[],lastSlot:1},p||{});
