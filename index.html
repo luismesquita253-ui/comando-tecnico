@@ -673,6 +673,21 @@ button.hcard:hover{transform:translateY(-2px);border-color:#83aaff;box-shadow:0 
 }
 
 
+/* ---- v1.26: navegação inferior mais confortável em telas pequenas ---- */
+.secnav .wrap{
+ display:flex!important;align-items:stretch;gap:7px;overflow-x:auto;
+ overscroll-behavior-x:contain;scrollbar-width:none;scroll-snap-type:x proximity;
+}
+.secnav .wrap::-webkit-scrollbar{display:none}
+.secnav button{
+ flex:1 0 64px;min-width:64px;min-height:46px;white-space:nowrap;
+ scroll-snap-align:center;
+}
+@media(min-width:700px){
+ .secnav .wrap{justify-content:center}
+ .secnav button{flex:0 1 180px}
+}
+
 /* ---- v1.24: ações de mercado com cores semânticas ---- */
 .btn[data-act^="staff:"],.btn[data-act^="buy:"]{
  background:linear-gradient(135deg,#16834b,#0d653b)!important;
@@ -802,7 +817,7 @@ const surname=p=>p.name.split(' ').slice(-1)[0];
 let S=null, tab='hub', sec='jogos', mktPos='Todos', live=null, setup={tid:null,coach:''}, pendingSale=null, screen='menu', editDraft=null;
 
 /* ===================== PERFIL (moedas, passe, ajustes) ===================== */
-const VERSION='1.25';
+const VERSION='1.26';
 const PKEY='comando-tecnico-perfil';
 function loadProfile(){let p=null;try{p=JSON.parse(localStorage.getItem(PKEY))}catch(e){}
   const o=Object.assign({coins:100,xp:0,claimed:[],themes:['ouro'],theme:'ouro',speed:0,hard:false,som:true,edits:{},history:[],lastSlot:1},p||{});
