@@ -41,8 +41,24 @@ const fs = require('node:fs/promises');
       return t && !t.hidden && t.textContent.includes('não é um backup compatível');
     });
 
+    // Fluxo real: criar uma carreira, simular uma rodada e conferir a continuidade do calendário.
+    await page.goto('http://127.0.0.1:4173/', { waitUntil: 'domcontentloaded' });
+    await page.locator('[data-act="go:career"]').click();
+    await page.locator('[data-act="new-slot:1"]').click();
+    await page.locator('[data-act^="go:newleague"]').waitFor();
+    await page.locator('[data-act="go:newleague"]').click();
+    await page.locator('[data-act="fpais:Brasil"]').click();
+    await page.locator('[data-act="go:newteam"]').click();
+    await page.locator('[data-act="fmore:1"]').click();
+    await page.locator('[data-act^="ftid:"]').first().click();
+    await page.locator('[data-act="fstart"]').click();
+    await page.locator('.hub.jogos').waitFor();
+    await page.locator('[data-act="sim"]').click();
+    await page.getByRole('heading', { name: /Rodada 1/ }).waitFor();
+    await page.locator('#panel [data-act="close"]').click();
+    await page.getByText('Rodada 2', { exact: false }).first().waitFor();
     if (errors.length) throw new Error('Erros JavaScript no navegador: ' + errors.join(' | '));
-    console.log('PASS: inicialização, configurações, exportação de backup e rejeição de arquivo incompatível.');
+    console.log('PASS: inicialização, backup, rejeição de arquivo inválido, criação de carreira, simulação de partida e avanço de rodada.');
   } finally {
     await browser.close();
   }
