@@ -880,7 +880,7 @@ let squadSearch='',squadPos='Todos';
 const TACTICS={balanced:{name:'Equilibrado',att:0,def:0,desc:'Mantém ataque e defesa em equilíbrio.'},attack:{name:'Ofensivo',att:3.2,def:-2.2,desc:'Cria mais chances, mas deixa espaços atrás.'},defend:{name:'Defensivo',att:-2,def:3.2,desc:'Protege a defesa e reduz o volume ofensivo.'}};
 
 /* ===================== PERFIL (moedas, passe, ajustes) ===================== */
-const VERSION='1.42';
+const VERSION='1.43';
 const PKEY='comando-tecnico-perfil';
 function loadProfile(){let p=null;try{p=JSON.parse(localStorage.getItem(PKEY))}catch(e){}
   const o=Object.assign({coins:100,xp:0,claimed:[],themes:['ouro'],theme:'ouro',speed:0,hard:false,som:true,edits:{},history:[],lastSlot:1},p||{});
@@ -2158,7 +2158,7 @@ function viewFin(){
 
 function viewTable(){
   const tb=table();
-  const scorers=Object.values(S.players).filter(p=>p.g>0&&p.tid>=0).sort((a,b)=>b.g-a.g).slice(0,10);
+  const scorers=Object.values(S.players).filter(p=>p.g>0&&p.tid>=0).sort((a,b)=>b.g-a.g).slice(0,10),assisters=Object.values(S.players).filter(p=>(p.a||0)>0&&p.tid>=0).sort((a,b)=>(b.a||0)-(a.a||0)).slice(0,8);
   const last=S.results[S.results.length-1];
   return `<section class="sec"><div class="row-between"><h2>${esc(S.leagueName||'Liga')} ${S.year}</h2><span class="muted">${S.results.length}/${NR()}</span></div>
   <div class="tbl-wrap"><table><thead><tr><th></th><th>#</th><th style="text-align:left">Clube</th><th>P</th><th>J</th><th>V</th><th>E</th><th>D</th><th>SG</th><th>Forma</th></tr></thead><tbody>
@@ -2167,7 +2167,8 @@ function viewTable(){
   <div class="legend"><span><i style="background:var(--win)"></i>${tierDe()?'Zona de acesso':/^(BRA|ARG|MIN)/.test(S.lg)?'Libertadores':'Champions League'}</span>${tierDe()<nDiv()-1?'<span><i style="background:var(--loss)"></i>Zona de rebaixamento</span>':''}</div></section>
   <div class="auto-grid">
   ${last?`<section class="sec"><h3>Rodada ${S.results.length}</h3><div class="card res-list">${resultsList(last)}</div></section>`:''}
-  ${scorers.length?`<section class="sec"><h3>Artilharia</h3><div class="list">${scorers.map(p=>{const t=S.teams[p.tid];return `<div class="prow" style="grid-template-columns:28px 1fr auto"><span>${crest(t,22)}</span><div class="nm"><b>${esc(p.name)}</b><small>${esc(t.name)} · ${POSNAME[p.pos]}</small></div><span class="ovr num">${p.g}</span></div>`}).join('')}</div></section>`:''}</div>`;
+  ${scorers.length?`<section class="sec"><h3>Artilharia</h3><div class="list">${scorers.map(p=>{const t=S.teams[p.tid];return `<div class="prow" style="grid-template-columns:28px 1fr auto"><span>${crest(t,22)}</span><div class="nm"><b>${esc(p.name)}</b><small>${esc(t.name)} · ${POSNAME[p.pos]}</small></div><span class="ovr num">${p.g}</span></div>`}).join('')}</div></section>`:''}
+  ${assisters.length?`<section class="sec"><h3>Líderes de assistências</h3><div class="list">${assisters.map(p=>{const t=S.teams[p.tid];return `<div class="prow" style="grid-template-columns:28px 1fr auto"><span>${crest(t,22)}</span><div class="nm"><b>${esc(p.name)}</b><small>${esc(t.name)} · ${POSNAME[p.pos]}</small></div><span class="ovr num">${p.a||0}</span></div>`}).join('')}</div></section>`:''}</div>`;
 }
 function resultsList(rd){return rd.map(m=>{const H=S.teams[m.h],A=S.teams[m.a];return `<div class="res ${m.h===S.tid||m.a===S.tid?'mine':''}"><div class="h">${esc(H.short)} ${crest(H,18)}</div><div class="sc num">${m.hg} x ${m.ag}</div><div class="a">${crest(A,18)} ${esc(A.short)}</div></div>`}).join('')}
 
