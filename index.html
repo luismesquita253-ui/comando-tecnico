@@ -994,7 +994,7 @@ function applyStats(res){
     if(e.t==='inj'){const p=S.players[e.p];if(p){p.inj=Math.max(p.inj||0,e.w||R(1,4));p.st=false;if(p.tid===S.tid)news(`${p.name} se lesionou e fica fora por ${p.inj} semana${p.inj>1?'s':''}.`)}}
   });
 }
-function healInjuries(){Object.values(S.players).forEach(p=>{if(p.inj>0){p.inj--;if(p.inj===0&&p.tid===S.tid)news(`${p.name} se recuperou da lesão.`)}})}
+function healInjuries(ids=Object.keys(S.players)){ids.forEach(id=>{const p=S.players[id];if(p&&p.inj>0){p.inj--;if(p.inj===0&&p.tid===S.tid)news(`${p.name} se recuperou da lesão.`)}})}
 
 /* ===================== FINANÇAS ===================== */
 const emptyAcc=()=>({inc:{bilheteria:0,tv:0,patrocinio:0,vendas:0,premios:0},exp:{salarios:0,estrutura:0,contratacoes:0,multas:0,bonus:0}});
@@ -1086,6 +1086,7 @@ function flagHtml(f){if(FLAGS[f])return `<svg class="flag" viewBox="0 0 28 20" a
   :'<svg class="flag" viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" fill="#2d3e62"/><path d="M14 3l7 2.5v4.5c0 4-3 6.3-7 7.5-4-1.2-7-3.5-7-7.5V5.5z" fill="#f3c34f"/></svg>'}
 
 function finishRound(userRes){
+  const injuredBefore=Object.values(S.players).filter(p=>p.inj>0).map(p=>p.id);
   const r=S.round,out=[];let um=null;
   for(const [h,a] of S.schedule[r]){
     const res=(userRes&&userRes.h===h&&userRes.a===a)?userRes:simMatch(h,a);
@@ -1094,7 +1095,7 @@ function finishRound(userRes){
   S.results[r]=out;
   if(um.h===S.tid){const inc=ticketIncome();S.money+=inc;S.acc.inc.bilheteria+=inc}
   S.round++;
-  healInjuries();
+  healInjuries(injuredBefore);
   const won=(um.h===S.tid?um.hg>um.ag:um.ag>um.hg),draw=um.hg===um.ag;
   weekly(um,won,draw);
   P.coins+=won?10:draw?3:1;P.xp+=20+(won?30:0)+(um.h===S.tid?um.hg:um.ag)*5;saveP();
