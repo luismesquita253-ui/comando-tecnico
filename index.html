@@ -882,7 +882,7 @@ let squadSearch='',squadPos='Todos';
 const TACTICS={balanced:{name:'Equilibrado',att:0,def:0,desc:'Mantém ataque e defesa em equilíbrio.'},attack:{name:'Ofensivo',att:3.2,def:-2.2,desc:'Cria mais chances, mas deixa espaços atrás.'},defend:{name:'Defensivo',att:-2,def:3.2,desc:'Protege a defesa e reduz o volume ofensivo.'}};
 
 /* ===================== PERFIL (moedas, passe, ajustes) ===================== */
-const VERSION='1.46';
+const VERSION='1.47';
 const PKEY='comando-tecnico-perfil';
 function loadProfile(){let p=null;try{p=JSON.parse(localStorage.getItem(PKEY))}catch(e){}
   const o=Object.assign({coins:100,xp:0,claimed:[],themes:['ouro'],theme:'ouro',speed:0,hard:false,som:true,edits:{},history:[],lastSlot:1},p||{});
@@ -1420,7 +1420,7 @@ function newSeason(newTid){
 
 /* ===================== CT, BASE, TORCIDA, DIRETORIA, MERCADO (v1.8) ===================== */
 let mf={name:'',pos:'Todos',min:0,age:99,free:false},ctPage=0;
-function ensure(){S.ct=S.ct||5;S.base=S.base||4;S.fans=S.fans||{ap:60,conf:70};S.board=S.board||{conf:70};S.youth=S.youth||[];S.youthAt=S.youthAt||0;S.bids=S.bids||[];S.mfeed=S.mfeed||[];S.aux=S.aux||0;S.scout=S.scout||0}
+function ensure(){if(S.captain!=null&&(!S.players[S.captain]||S.players[S.captain].tid!==S.tid))S.captain=null;S.ct=S.ct||5;S.base=S.base||4;S.fans=S.fans||{ap:60,conf:70};S.board=S.board||{conf:70};S.youth=S.youth||[];S.youthAt=S.youthAt||0;S.bids=S.bids||[];S.mfeed=S.mfeed||[];S.aux=S.aux||0;S.scout=S.scout||0}
 const ctCost=()=>Math.round(60000*Math.pow(1.22,S.ct)/1000)*1000;
 const baseCost=()=>Math.round(50000*Math.pow(1.22,S.base)/1000)*1000;
 const boardGoal=()=>clamp(expRank(S.tid)+3,3,NT()-4);
