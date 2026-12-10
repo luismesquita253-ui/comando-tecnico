@@ -882,7 +882,7 @@ let squadSearch='',squadPos='Todos';
 const TACTICS={balanced:{name:'Equilibrado',att:0,def:0,desc:'Mantém ataque e defesa em equilíbrio.'},attack:{name:'Ofensivo',att:3.2,def:-2.2,desc:'Cria mais chances, mas deixa espaços atrás.'},defend:{name:'Defensivo',att:-2,def:3.2,desc:'Protege a defesa e reduz o volume ofensivo.'}};
 
 /* ===================== PERFIL (moedas, passe, ajustes) ===================== */
-const VERSION='1.47';
+const VERSION='1.48';
 const PKEY='comando-tecnico-perfil';
 function loadProfile(){let p=null;try{p=JSON.parse(localStorage.getItem(PKEY))}catch(e){}
   const o=Object.assign({coins:100,xp:0,claimed:[],themes:['ouro'],theme:'ouro',speed:0,hard:false,som:true,edits:{},history:[],lastSlot:1},p||{});
@@ -1985,11 +1985,11 @@ function viewHub(){
     ${calCard()}
     ${hcard('Mercado da bola',`<div class="hc-big">Transferências pelo mundo</div><small class="muted">${S.mfeed.length} negócios recentes</small>`,'tab:mfeed')}
     ${hcard('Líderes',tb.map((x,i)=>`<div class="cal"><span class="num">${i+1}º</span>${crest(S.teams[x.id],22)}<b>${esc(S.teams[x.id].name)}</b><span class="num">${x.p}</span></div>`).join(''),'tab:table','span2')}</div>`}
-  const seasons=P.history.length,titles=P.history.filter(x=>x.pos===1).length;
+  const seasons=P.history.length,titles=P.history.filter(x=>x.pos===1).length,record=myRow(),played=record.j||S.results.length,winRate=played?Math.round(record.v/played*100):0;
   return `<div class="hub">
   <div class="hcard mgr"><div class="hc-t"><span>Meu manager</span></div><svg viewBox="0 0 120 130" width="110" aria-hidden="true"><circle cx="60" cy="60" r="56" fill="#2447b8"/><path d="M36 128c0-26 10-40 24-40s24 14 24 40z" fill="#eef3ff"/><path d="M52 92l8 14 8-14" fill="#1b2a52"/><circle cx="60" cy="58" r="20" fill="#e8b48e"/><path d="M40 54c0-16 10-22 20-22s20 6 20 22c-4-8-10-10-20-10s-16 2-20 10z" fill="#241a14"/><circle cx="53" cy="60" r="2" fill="#241a14"/><circle cx="67" cy="60" r="2" fill="#241a14"/><path d="M53 70q7 4 14 0" stroke="#7a4a30" stroke-width="2" fill="none"/></svg><b class="hc-big">${esc(S.coach)}</b></div>
   ${hcard('Perfil e contrato',`<div class="hc-big">${esc(me.name)}</div><small class="muted">Temporada ${S.year}${S.start?' · ano '+Math.max(1,S.year-S.start+1):''}</small>`,'')}
-  ${hcard('Temporadas e estatísticas',`<div class="hc-stats"><span><b class="num">${seasons}</b> temporadas</span><span><b class="num">${titles}</b> títulos</span></div><small class="muted">Todas as suas carreiras neste aparelho</small>`,'')}
+  ${hcard('Temporadas e estatísticas',`<div class="hc-stats"><span><b class="num">${seasons}</b> temporadas</span><span><b class="num">${titles}</b> títulos</span></div><div class="hc-stats"><span><b class="num">${record.v}</b> vitórias</span><span><b class="num">${winRate}%</b> aproveitamento</span></div><small class="muted">Desempenho na temporada atual · ${played} jogos</small>`,'')}
   ${hcard('Configurações','<div class="hc-big">Menu do jogo</div><small class="muted">Ajuda, menu principal e apagar carreira</small>','menu')}</div>`;
 }
 function renderGame(){
