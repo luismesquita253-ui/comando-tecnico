@@ -1,6 +1,6 @@
 const { test, expect } = require('@playwright/test');
 
-test.describe('Comando Técnico — smoke tests', () => {
+test.describe('Comando Técnico — testes de fluxo', () => {
   test('abre o menu e permite entrar no fluxo de nova carreira', async ({ page }) => {
     const pageErrors = [];
     page.on('pageerror', error => pageErrors.push(error.message));
@@ -11,6 +11,30 @@ test.describe('Comando Técnico — smoke tests', () => {
     await expect(page.locator('body')).toContainText(/Carreiras/i);
     await expect(page.locator('body')).toContainText(/Nova Carreira/i);
     expect(pageErrors, 'erros JavaScript não tratados').toEqual([]);
+  });
+
+  test('cria uma carreira, inicia a temporada e simula a primeira rodada', async ({ page }) => {
+    const pageErrors = [];
+    page.on('pageerror', error => pageErrors.push(error.message));
+    await page.goto('/');
+    await page.locator('[data-act="go:career"]').click();
+    await page.locator('[data-act="new-slot:1"]').click();
+    await expect(page.locator('.dp-card')).toHaveCount(3);
+    await page.locator('[data-act="go:newleague"]').click();
+    await page.locator('[data-act="fpais:Brasil"]').click();
+    await expect(page.locator('#coachName')).toBeVisible();
+    const freeClub = page.locator('[data-act^="ftid:"]').first();
+    await expect(freeClub).toBeVisible();
+    await freeClub.click();
+    await page.locator('#coachName').fill('Treinador de Teste');
+    await page.locator('[data-act="fstart"]').click();
+    await expect(page.locator('.game.v2')).toBeVisible();
+    await expect(page.locator('[data-act="sim"]')).toBeVisible();
+    await page.locator('[data-act="sim"]').click();
+    await expect(page.locator('#sheet')).toBeVisible();
+    await page.locator('[data-act="close"]').click();
+    await expect(page.locator('.hdr-mid')).toContainText(/Rodada 2/i);
+    expect(pageErrors, 'erros JavaScript durante a carreira').toEqual([]);
   });
 
   test('mantém o menu utilizável em tela de celular', async ({ page }) => {
