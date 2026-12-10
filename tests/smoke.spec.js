@@ -88,6 +88,40 @@ test.describe('Comando Técnico — testes de fluxo', () => {
     expect(pageErrors, 'erros JavaScript no encerramento da temporada').toEqual([]);
   });
 
+  test('mostra a previsão de bilheteria reduzida no modo difícil', async ({ page }) => {
+    await page.goto('/');
+    await page.locator('[data-act="go:career"]').click();
+    await page.locator('[data-act="new-slot:1"]').click();
+    await page.locator('[data-act="go:newleague"]').click();
+    await page.locator('[data-act="fpais:Brasil"]').click();
+    await page.locator('[data-act="go:newteam"]').click();
+    await page.locator('[data-act^="ftid:"]').first().click();
+    await page.locator('#coachName').fill('Treinador de Teste');
+    await page.locator('[data-act="fstart"]').click();
+    await page.locator('[data-act="tab:fin"]').click();
+
+    const revenue = async () => {
+      const text = await page.locator('.card').filter({ hasText: 'Público esperado:' }).innerText();
+      return text.match(/renda por jogo ≈\s*(.+)$/m)?.[1]?.trim();
+    };
+    const normalRevenue = await revenue();
+
+    await page.evaluate(() => {
+      const key = 'comando-tecnico-perfil';
+      const profile = JSON.parse(localStorage.getItem(key));
+      profile.hard = true;
+      localStorage.setItem(key, JSON.stringify(profile));
+    });
+    await page.reload();
+    await page.locator('[data-act="continue"]').click();
+    await page.locator('[data-act="tab:fin"]').click();
+    const hardRevenue = await revenue();
+
+    expect(normalRevenue).toBeTruthy();
+    expect(hardRevenue).toBeTruthy();
+    expect(hardRevenue).not.toBe(normalRevenue);
+  });
+
   test('não deixa a tela inicial vazia', async ({ page }) => {
     await page.goto('/');
     await expect(page.locator('body')).not.toBeEmpty();
