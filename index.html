@@ -569,6 +569,56 @@ button.trow{cursor:pointer}.trow.head{border-top:0;color:var(--muted);font-size:
  .mm-btn,.career-card{transition:none}
 }
 
+
+/* ---- v1.21: acabamento visual do centro de gestão ---- */
+.game.v2{background:
+ radial-gradient(95% 35% at 50% 0%,#284c91 0,transparent 72%),
+ radial-gradient(70% 40% at 100% 35%,#173d5a66 0,transparent 75%),
+ #0d1735}
+.game.v2 main{background:transparent}
+.hdr{box-shadow:0 8px 28px #0003;position:relative;z-index:3}
+.hdr .club b{font-family:var(--display);font-size:17px;letter-spacing:.01em}
+.hdr-mid b{font-family:var(--display);letter-spacing:.03em}
+.hdr .cash{font-weight:800}
+.hub{gap:14px}
+.hcard{position:relative;overflow:hidden;background:linear-gradient(145deg,#1a376e,#11254c 75%);border-color:#4665a5;box-shadow:0 8px 24px #0002;transition:transform .18s,border-color .18s,box-shadow .18s}
+.hcard:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(125deg,#ffffff0b,transparent 42%);opacity:.8}
+button.hcard:hover{transform:translateY(-2px);border-color:#83aaff;box-shadow:0 14px 30px #0003}
+.hcard.next{background:
+ radial-gradient(ellipse 80% 100% at 50% 110%,#1d704d77,transparent 72%),
+ linear-gradient(145deg,#1c3974,#11234a);border-color:#6a91d8}
+.hcard.next:before{content:"";position:absolute;right:-34px;top:-54px;width:150px;height:150px;border:1px solid #b8d4ff20;border-radius:50%;box-shadow:0 0 0 18px #b8d4ff08,0 0 0 38px #b8d4ff05}
+.hc-t{color:#c0d3ff;border-left-color:#86adff}
+.hc-big{letter-spacing:-.02em}
+.hc-lg{color:#b7d0ff}
+.hc-stats b{color:#e0eaff}
+.hcard .btn.primary{box-shadow:0 6px 18px #0003}
+.match{position:relative;overflow:hidden;background:
+ radial-gradient(ellipse 80% 55% at 50% 0%,color-mix(in srgb,var(--accent) 13%,transparent),transparent 75%),
+ linear-gradient(160deg,var(--surface-2),var(--surface));box-shadow:0 14px 34px #0002}
+.match:after{content:"";position:absolute;pointer-events:none;inset:0;border-radius:inherit;background:linear-gradient(120deg,#ffffff08,transparent 45%)}
+.match>*{position:relative;z-index:1}
+.match .meta{font-size:10px;letter-spacing:.14em}
+.versus .t svg,.versus .t img{filter:drop-shadow(0 5px 8px #0003)}
+.versus .x{font-size:34px;font-style:italic;color:var(--accent);text-shadow:0 3px 18px color-mix(in srgb,var(--accent) 30%,transparent)}
+.match .btn-row .btn{min-height:62px;border-radius:12px;font-size:15px}
+.match .btn-row .btn.primary{box-shadow:0 8px 22px color-mix(in srgb,var(--accent) 22%,transparent)}
+.stat{box-shadow:0 5px 16px #0002}
+.stat b{font-size:26px}
+.secnav button{transition:background .16s,border-color .16s,transform .16s}
+.secnav button:active{transform:scale(.97)}
+@media (max-width:560px){
+ .game.v2 main{padding-top:10px}
+ .hub{gap:10px}
+ .hcard{padding:12px;border-radius:13px}
+ .hcard.next{min-height:170px}
+ .match{padding:14px;gap:12px}
+ .versus .t b{font-size:16px}
+ .versus .t svg,.versus .t img{width:48px;height:auto}
+ .stat{padding:9px 10px}
+}
+@media (prefers-reduced-motion:reduce){.hcard,.secnav button{transition:none}}
+
 </style>
 
 <div id="app"></div>
