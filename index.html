@@ -721,6 +721,15 @@ button.hcard:hover{transform:translateY(-2px);border-color:#83aaff;box-shadow:0 
 .hcard{box-shadow:0 8px 22px rgba(0,0,0,.14)}
 .hcard .hc-t{align-items:center}
 
+
+/* v1.31 — acabamento mobile e acessibilidade */
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+button:active{transform:translateY(1px) scale(.985)}
+.btn,.chip,.mm-btn,.prow,.tpick,.secnav button{transition:transform .14s ease,border-color .14s ease,background-color .14s ease,filter .14s ease}
+@media(hover:hover){.prow:hover,.mm-btn:hover,.tpick:hover{transform:translateY(-1px)}.btn:hover{filter:brightness(1.08)}}
+@media(max-width:420px){.wrap{padding-left:max(12px,env(safe-area-inset-left,0px));padding-right:max(12px,env(safe-area-inset-right,0px))}.card{padding:12px}.match{padding:13px}.versus .t b{font-size:16px}.stat{padding:9px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+
 </style>
 
 <div id="app"></div>
@@ -835,7 +844,7 @@ const surname=p=>p.name.split(' ').slice(-1)[0];
 let S=null, tab='hub', sec='jogos', mktPos='Todos', live=null, setup={tid:null,coach:''}, pendingSale=null, screen='menu', editDraft=null;
 
 /* ===================== PERFIL (moedas, passe, ajustes) ===================== */
-const VERSION='1.30';
+const VERSION='1.31';
 const PKEY='comando-tecnico-perfil';
 function loadProfile(){let p=null;try{p=JSON.parse(localStorage.getItem(PKEY))}catch(e){}
   const o=Object.assign({coins:100,xp:0,claimed:[],themes:['ouro'],theme:'ouro',speed:0,hard:false,som:true,edits:{},history:[],lastSlot:1},p||{});
