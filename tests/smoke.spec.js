@@ -22,6 +22,7 @@ test.describe('Comando Técnico — testes de fluxo', () => {
     await expect(page.locator('.dp-card')).toHaveCount(3);
     await page.locator('[data-act="go:newleague"]').click();
     await page.locator('[data-act="fpais:Brasil"]').click();
+    await page.locator('[data-act="go:newteam"]').click();
     await expect(page.locator('#coachName')).toBeVisible();
     const freeClub = page.locator('[data-act^="ftid:"]').first();
     await expect(freeClub).toBeVisible();
