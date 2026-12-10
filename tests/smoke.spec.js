@@ -54,6 +54,40 @@ test.describe('Comando Técnico — testes de fluxo', () => {
     expect(dimensions.content).toBeLessThanOrEqual(dimensions.viewport + 1);
   });
 
+  test('encerra a temporada sem erro ao listar clubes de outras divisões', async ({ page }) => {
+    const pageErrors = [];
+    page.on('pageerror', error => pageErrors.push(error.message));
+    await page.goto('/');
+    await page.locator('[data-act="go:career"]').click();
+    await page.locator('[data-act="new-slot:1"]').click();
+    await page.locator('[data-act="go:newleague"]').click();
+    await page.locator('[data-act="fpais:Brasil"]').click();
+    await page.locator('[data-act="go:newteam"]').click();
+    await page.locator('[data-act^="ftid:"]').first().click();
+    await page.locator('#coachName').fill('Treinador de Teste');
+    await page.locator('[data-act="fstart"]').click();
+    await expect(page.locator('.game.v2')).toBeVisible();
+
+    // Leva a carreira diretamente à última rodada para cobrir o fechamento de temporada.
+    const slotKey = await page.evaluate(() => {
+      const key = Object.keys(localStorage).find(k => k.startsWith('comando-tecnico-v1:'));
+      if (!key) return null;
+      const save = JSON.parse(localStorage.getItem(key));
+      save.round = save.schedule.length - 1;
+      save.results = [];
+      localStorage.setItem(key, JSON.stringify(save));
+      return key;
+    });
+    expect(slotKey).toBeTruthy();
+    await page.reload();
+    await page.locator('[data-act="continue"]').click();
+    await page.locator('[data-act="sim"]').click();
+    await expect(page.locator('#sheet')).toBeVisible();
+    await page.locator('[data-act="close"]').click();
+    await expect(page.locator('body')).toContainText(/temporada .* encerrada/i);
+    expect(pageErrors, 'erros JavaScript no encerramento da temporada').toEqual([]);
+  });
+
   test('não deixa a tela inicial vazia', async ({ page }) => {
     await page.goto('/');
     await expect(page.locator('body')).not.toBeEmpty();
