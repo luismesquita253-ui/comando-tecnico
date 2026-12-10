@@ -877,7 +877,7 @@ let squadSearch='',squadPos='Todos';
 const TACTICS={balanced:{name:'Equilibrado',att:0,def:0,desc:'Mantém ataque e defesa em equilíbrio.'},attack:{name:'Ofensivo',att:3.2,def:-2.2,desc:'Cria mais chances, mas deixa espaços atrás.'},defend:{name:'Defensivo',att:-2,def:3.2,desc:'Protege a defesa e reduz o volume ofensivo.'}};
 
 /* ===================== PERFIL (moedas, passe, ajustes) ===================== */
-const VERSION='1.38';
+const VERSION='1.39';
 const PKEY='comando-tecnico-perfil';
 function loadProfile(){let p=null;try{p=JSON.parse(localStorage.getItem(PKEY))}catch(e){}
   const o=Object.assign({coins:100,xp:0,claimed:[],themes:['ouro'],theme:'ouro',speed:0,hard:false,som:true,edits:{},history:[],lastSlot:1},p||{});
@@ -1944,7 +1944,7 @@ function viewHub(){
     return `<div class="hub jogos">
     ${hcard('Gerenciar escalação',`<div class="hc-big">${S.formation} · ${lineupOk()?'Time completo':'Escalação incompleta'}</div><div class="hc-stats"><span>DEF <b class="num">${ls.def}</b></span><span>MEI <b class="num">${ls.mei}</b></span><span>ATA <b class="num">${ls.ata}</b></span></div><div class="hc-btns"><span class="btn" data-act="auto">Autoescalar</span></div>`,'tab:squad','a-esc')}
     <div class="hcard next a-next"><div class="hc-t"><span>Próxima partida</span></div><div class="hc-lg">${esc(S.leagueName||'Liga')}</div><small class="muted">Rodada ${S.round+1} · ${home?'Em casa':'Fora de casa'}</small>
-      <div class="next-row">${crest(opp,46)}<div><b class="hc-big">${esc(opp.name)} (${home?'C':'F'})</b><div class="hc-stats"><span>Força <b class="num">${ro.ovr}</b></span></div></div></div>
+      <div class="next-row">${crest(opp,46)}<div><b class="hc-big">${esc(opp.name)} (${home?'C':'F'})</b><div class="hc-stats"><span>Força <b class="num">${ro.ovr}</b></span><span>ATA <b class="num">${ro.att}</b></span><span>DEF <b class="num">${ro.def}</b></span></div></div></div>
       <div class="form-compare"><div><small>SUA FASE</small><div class="form">${form.length?form.map(x=>`<span class="f ${x}">${x}</span>`).join(''):'—'}</div></div><div><small>FASE DO ADVERSÁRIO</small><div class="form">${oppForm.length?oppForm.map(x=>`<span class="f ${x}">${x}</span>`).join(''):'Sem jogos'}</div></div></div>
       <div class="btn-row"><button class="btn primary" data-act="play">Jogar</button><button class="btn" data-act="sim">Simular</button></div></div>
     ${hcard('Comprar','<div class="hc-lg">Reforços ‹</div>','tab:market','a-buy')}
