@@ -9,7 +9,7 @@ const fs = require('node:fs/promises');
   try {
     await page.goto('http://127.0.0.1:4173/', { waitUntil: 'domcontentloaded' });
     await page.locator('#app').waitFor();
-    await page.getByText('Comando Técnico', { exact: false }).first().waitFor();
+    await page.locator('.mm-logo').waitFor();
     if (!(await page.locator('body').innerText()).includes('Seu clube. Suas decisões. Seu legado.')) {
       throw new Error('A tela inicial não apresentou a identidade do jogo.');
     }
@@ -57,6 +57,19 @@ const fs = require('node:fs/promises');
     await page.getByRole('heading', { name: /Rodada 1/ }).waitFor();
     await page.locator('#panel [data-act="close"]').click();
     await page.getByText('Rodada 2', { exact: false }).first().waitFor();
+
+    // Regressão: reduzir apenas lesões que já existiam antes da rodada.
+    await page.evaluate(() => {
+      const oldInjury = { id: '__qa_old_injury', name: 'QA antigo', tid: -1, inj: 2 };
+      const newInjury = { id: '__qa_new_injury', name: 'QA novo', tid: -1, inj: 3 };
+      S.players[oldInjury.id] = oldInjury;
+      S.players[newInjury.id] = newInjury;
+      healInjuries([oldInjury.id]);
+      const ok = oldInjury.inj === 1 && newInjury.inj === 3;
+      delete S.players[oldInjury.id];
+      delete S.players[newInjury.id];
+      if (!ok) throw new Error('A duração das lesões novas foi reduzida incorretamente.');
+    });
     if (errors.length) throw new Error('Erros JavaScript no navegador: ' + errors.join(' | '));
     console.log('PASS: inicialização, backup, rejeição de arquivo inválido, criação de carreira, simulação de partida e avanço de rodada.');
   } finally {
