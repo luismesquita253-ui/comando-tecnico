@@ -33,6 +33,7 @@ jobs:
           for file in /tmp/comando-script-*.js; do
             node --check "$file"
           done
+          node --check tests/smoke.spec.cjs
 
   browser-smoke:
     runs-on: ubuntu-latest
