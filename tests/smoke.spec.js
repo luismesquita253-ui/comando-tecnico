@@ -124,6 +124,39 @@ test.describe('Comando Técnico — testes de fluxo', () => {
     expect(hardRevenue).not.toBe(normalRevenue);
   });
 
+  test('contrata um jogador livre pelo fluxo de negociação', async ({ page }) => {
+    await page.goto('/');
+    await page.locator('[data-act="go:career"]').click();
+    await page.locator('[data-act="new-slot:1"]').click();
+    await page.locator('[data-act="go:newleague"]').click();
+    await page.locator('[data-act="fpais:Brasil"]').click();
+    await page.locator('[data-act="go:newteam"]').click();
+    await page.locator('[data-act^="ftid:"]').first().click();
+    await page.locator('#coachName').fill('Treinador de Teste');
+    await page.locator('[data-act="fstart"]').click();
+
+    const readCareer = () => page.evaluate(() => {
+      const key = Object.keys(localStorage).find(k => k.startsWith('comando-tecnico-v1:'));
+      const save = JSON.parse(localStorage.getItem(key));
+      return {
+        players: Object.values(save.players).filter(p => p.tid === save.tid).length,
+        money: save.money,
+      };
+    });
+    const before = await readCareer();
+
+    await page.locator('[data-act="tab:market"]').click();
+    await page.locator('[data-act="mfree"]').click();
+    await page.locator('[data-act^="mkt:"]').first().click();
+    await page.locator('[data-act^="neg:"]').click();
+    await expect(page.locator('[data-act="ng-send"]')).toBeVisible();
+    await page.locator('[data-act="ng-send"]').click();
+
+    const after = await readCareer();
+    expect(after.players).toBe(before.players + 1);
+    expect(after.money).toBeLessThan(before.money);
+  });
+
   test('não deixa a tela inicial vazia', async ({ page }) => {
     await page.goto('/');
     await expect(page.locator('body')).not.toBeEmpty();
