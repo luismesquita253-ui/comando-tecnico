@@ -643,7 +643,7 @@ const surname=p=>p.name.split(' ').slice(-1)[0];
 let S=null, tab='hub', sec='jogos', mktPos='Todos', live=null, setup={tid:null,coach:''}, pendingSale=null, screen='menu', editDraft=null;
 
 /* ===================== PERFIL (moedas, passe, ajustes) ===================== */
-const VERSION='1.20';
+const VERSION='1.21';
 const PKEY='comando-tecnico-perfil';
 function loadProfile(){let p=null;try{p=JSON.parse(localStorage.getItem(PKEY))}catch(e){}
   const o=Object.assign({coins:100,xp:0,claimed:[],themes:['ouro'],theme:'ouro',speed:0,hard:false,som:true,edits:{},history:[],lastSlot:1},p||{});
@@ -1599,6 +1599,7 @@ function viewSettings(){
     <section class="sec"><h3>Backup e segurança</h3><div class="card"><p class="muted" style="margin:0 0 10px;font-size:13px">Guarde suas carreiras em um arquivo e restaure seu progresso se trocar de celular ou limpar os dados do navegador.</p><div class="btn-row"><button class="btn primary" data-act="backup-export">Exportar backup</button><button class="btn" data-act="backup-import">Restaurar backup</button></div><input id="backupFile" type="file" accept=".json,application/json" hidden><small class="muted">O backup inclui as 4 carreiras salvas e as configurações do perfil. Guarde o arquivo fora do navegador.</small></div></section>
     <section class="sec"><h3>Dados dos elencos</h3><button class="btn wide" data-act="go:creditos">Créditos e licenças</button></section>
     <section class="sec"><h3>Novidades</h3><div class="card"><ul class="changelog">
+      <li><b style="color:var(--fg)">1.21</b> · Pré-jogo com forma recente e artilheiro do adversário; correção da duração das lesões. Testes automatizados de carreira e partidas.</li>
       <li><b style="color:var(--fg)">1.20</b> · Backup e restauração das 4 carreiras salvas e do perfil, para proteger o progresso ao trocar de celular ou limpar o navegador.</li>
       <li><b style="color:var(--fg)">1.17</b> · Data packs Real 2026/27 e Real 2006/07 com elencos reais. Alemanha, Espanha, Portugal e Argentina. Técnico no cartão do clube.</li>
       <li><b style="color:var(--fg)">1.16</b> · Acesso e rebaixamento, escudos originais, terceiro time inicial e países em ordem de estrelas.</li>
