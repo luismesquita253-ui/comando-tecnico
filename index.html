@@ -882,7 +882,7 @@ let squadSearch='',squadPos='Todos';
 const TACTICS={balanced:{name:'Equilibrado',att:0,def:0,desc:'Mantém ataque e defesa em equilíbrio.'},attack:{name:'Ofensivo',att:3.2,def:-2.2,desc:'Cria mais chances, mas deixa espaços atrás.'},defend:{name:'Defensivo',att:-2,def:3.2,desc:'Protege a defesa e reduz o volume ofensivo.'}};
 
 /* ===================== PERFIL (moedas, passe, ajustes) ===================== */
-const VERSION='1.48';
+const VERSION='1.49';
 const PKEY='comando-tecnico-perfil';
 function loadProfile(){let p=null;try{p=JSON.parse(localStorage.getItem(PKEY))}catch(e){}
   const o=Object.assign({coins:100,xp:0,claimed:[],themes:['ouro'],theme:'ouro',speed:0,hard:false,som:true,edits:{},history:[],lastSlot:1},p||{});
@@ -1846,6 +1846,7 @@ function viewSettings(){
     <section class="sec"><h3>Backup e restauração</h3><p class="muted" style="margin:0;font-size:12px">Exporte suas quatro carreiras, moedas, temas e configurações para não perder seu progresso ao trocar de aparelho ou navegador.</p><button class="btn primary wide" data-act="backup-export">Exportar backup completo</button><label class="btn wide" for="backupFile">Restaurar de um arquivo</label><input id="backupFile" type="file" accept="application/json,.json" hidden></section>
     <section class="sec"><h3>Dados dos elencos</h3><button class="btn wide" data-act="go:creditos">Créditos e licenças</button></section>
     <section class="sec"><h3>Novidades</h3><div class="card"><ul class="changelog">
+      <li><b style="color:var(--fg)">1.49</b> · Busca do elenco, estratégias, capitão, foco de treino, forma dos adversários, relatórios pós-jogo e recomendações financeiras.</li>
       <li><b style="color:var(--fg)">1.17</b> · Data packs Real 2026/27 e Real 2006/07 com elencos reais. Alemanha, Espanha, Portugal e Argentina. Técnico no cartão do clube.</li>
       <li><b style="color:var(--fg)">1.16</b> · Acesso e rebaixamento, escudos originais, terceiro time inicial e países em ordem de estrelas.</li>
       <li><b style="color:var(--fg)">1.15</b> · Inglaterra com 4 divisões, estrelas por país, novos ícones e partida animada. Phaser (MIT), ícones Lucide (ISC), arte Kenney (CC0).</li>
