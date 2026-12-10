@@ -672,6 +672,22 @@ button.hcard:hover{transform:translateY(-2px);border-color:#83aaff;box-shadow:0 
  .dp-card{flex-basis:min(78vw,290px)}
 }
 
+
+/* ---- v1.24: ações de mercado com cores semânticas ---- */
+.btn[data-act^="staff:"],.btn[data-act^="buy:"]{
+ background:linear-gradient(135deg,#16834b,#0d653b)!important;
+ border-color:#35b875!important;color:#fff!important;
+ box-shadow:0 5px 14px #0b6b3a35
+}
+.btn.sell,.btn[data-act^="sale-yes"]{
+ background:linear-gradient(135deg,#c83e49,#982b38)!important;
+ border-color:#f06b75!important;color:#fff!important;
+ box-shadow:0 5px 14px #a52e3b35
+}
+.btn[data-act^="staff:"]:hover,.btn[data-act^="buy:"]:hover{filter:brightness(1.1)}
+.btn.sell:hover,.btn[data-act^="sale-yes"]:hover{filter:brightness(1.1)}
+.btn[data-act^="staff:"]:disabled,.btn[data-act^="buy:"]:disabled{filter:grayscale(.5);opacity:.55}
+
 </style>
 
 <div id="app"></div>
@@ -786,7 +802,7 @@ const surname=p=>p.name.split(' ').slice(-1)[0];
 let S=null, tab='hub', sec='jogos', mktPos='Todos', live=null, setup={tid:null,coach:''}, pendingSale=null, screen='menu', editDraft=null;
 
 /* ===================== PERFIL (moedas, passe, ajustes) ===================== */
-const VERSION='1.23';
+const VERSION='1.24';
 const PKEY='comando-tecnico-perfil';
 function loadProfile(){let p=null;try{p=JSON.parse(localStorage.getItem(PKEY))}catch(e){}
   const o=Object.assign({coins:100,xp:0,claimed:[],themes:['ouro'],theme:'ouro',speed:0,hard:false,som:true,edits:{},history:[],lastSlot:1},p||{});
