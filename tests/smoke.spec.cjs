@@ -16,6 +16,13 @@ const fs = require('node:fs/promises');
     if (!(await page.locator('body').innerText()).includes('Seu clube. Suas decisões. Seu legado.')) {
       throw new Error('A tela inicial não apresentou a identidade do jogo.');
     }
+    const manifest = await page.locator('link[rel="manifest"]').getAttribute('href');
+    if (!manifest || !manifest.includes('manifest.webmanifest')) throw new Error('Manifesto PWA ausente.');
+    const swUrl = await page.evaluate(async () => {
+      const reg = await navigator.serviceWorker.ready;
+      return reg.active ? reg.active.scriptURL : '';
+    });
+    if (!swUrl.endsWith('/sw.js')) throw new Error('Service worker não ficou ativo.');
 
     console.log('CHECK 2: settings');
     await page.locator('[data-act="go:settings"]').click();
