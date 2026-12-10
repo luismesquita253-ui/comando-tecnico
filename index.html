@@ -1090,6 +1090,21 @@ button:active{transform:translateY(1px) scale(.985)}
   .live .live-feed-title{font-size:11px}
 }
 @media(hover:hover){.calendar-fixture:hover{transform:translateY(-1px);border-color:var(--accent)}}
+
+/* ---- v1.67 hotfix: campo e ações visíveis juntos na partida em telas largas ---- */
+@media(min-width:721px) and (orientation:landscape){
+  .live-main{overflow:hidden;justify-content:flex-start;gap:7px}
+  .live .board{padding:6px 10px}
+  .live .board .t svg,.live .board .t img{width:40px}
+  .live .board .sc div{font-size:clamp(34px,6vh,48px)}
+  .live .fd{max-height:31dvh;aspect-ratio:2.05}
+  .live .live-stat-card{padding:7px 10px;gap:4px}
+  .live .live-stat-row{padding:2px 0;gap:7px}
+  .live .live-actions .play-callout{padding:6px 9px;gap:4px}
+  .live .shot-pad{padding:4px 7px;gap:2px}
+  .live .shot-pad svg{height:42px}
+  .live .play-options .btn{min-height:34px;padding:5px}
+}
 </style>
 
 <div id="app"></div>
