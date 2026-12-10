@@ -1152,7 +1152,7 @@ let squadSearch='',squadPos='Todos';
 const TACTICS={balanced:{name:'Equilibrado',att:0,def:0,desc:'Mantém ataque e defesa em equilíbrio.'},attack:{name:'Ofensivo',att:3.2,def:-2.2,desc:'Cria mais chances, mas deixa espaços atrás.'},defend:{name:'Defensivo',att:-2,def:3.2,desc:'Protege a defesa e reduz o volume ofensivo.'}};
 
 /* ===================== PERFIL (moedas, passe, ajustes) ===================== */
-const VERSION='1.59';
+const VERSION='1.60';
 const PKEY='comando-tecnico-perfil';
 function loadProfile(){let p=null;try{p=JSON.parse(localStorage.getItem(PKEY))}catch(e){}
   const o=Object.assign({coins:100,xp:0,claimed:[],themes:['ouro'],theme:'ouro',speed:0,hard:false,som:true,edits:{},history:[],lastSlot:1},p||{});
@@ -2587,7 +2587,15 @@ const KIT_DESIGNS={
   CRU:{base:'#0871ce',a:'#ffffff',b:'#d8e9ff',pattern:'blue'},
   FLU:{base:'#7b1836',a:'#087448',b:'#ffffff',pattern:'tricolor'},
   BAH:{base:'#0871ce',a:'#d71920',b:'#ffffff',pattern:'tricolor'},
-  CAP:{base:'#111111',a:'#d71920',b:'#ffffff',pattern:'stripes'}
+  CAP:{base:'#111111',a:'#d71920',b:'#ffffff',pattern:'stripes'},
+  RBB:{base:'#f4f4f4',a:'#d71920',b:'#1b3f91',pattern:'tricolor'},
+  CAM:{base:'#111111',a:'#ffffff',b:'#d71920',pattern:'stripes'},
+  CFC:{base:'#087b43',a:'#ffffff',b:'#111111',pattern:'green'},
+  VIT:{base:'#d71920',a:'#111111',b:'#ffffff',pattern:'stripes'},
+  MIR:{base:'#e6bd22',a:'#087a45',b:'#ffffff',pattern:'tricolor'},
+  REM:{base:'#0871bb',a:'#d71920',b:'#ffffff',pattern:'tricolor'},
+  GRE:{base:'#0871bb',a:'#111111',b:'#ffffff',pattern:'hoops'},
+  SAN:{base:'#f5f5f5',a:'#111111',b:'#d8d8d8',pattern:'white'}
 };
 function kitOf(t){return KIT_DESIGNS[t.code]||{base:t.c1||'#2563eb',a:t.c2||'#ffffff',b:'#ffffff',pattern:t.pat==='stripes'?'stripes':'plain'}}
 function appearanceOf(p){
