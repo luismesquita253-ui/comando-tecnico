@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<meta name="theme-color" content="#17251c">
+<title>Valdória 1.5 — Crônicas de um Reino</title>
+<style>
+:root{--bg:#101912;--panel:#1c2b20;--gold:#e8c27a;--muted:#b8c3b3;--line:#465c46;--cream:#f5efdf}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#3b5738,#101912 65%);color:var(--cream);font-family:Georgia,serif}
+header{padding:13px 15px 10px;text-align:center;background:#17251c;border-bottom:1px solid #526449}.eyebrow{font:700 10px system-ui;letter-spacing:3px;color:var(--gold)}h1{font-size:clamp(25px,5vw,37px);margin:3px 0}.subtitle{font:11px system-ui;color:var(--muted)}
+.resources{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;max-width:1180px;margin:auto;padding:9px 12px}.resource{background:#1c2b20;border:1px solid var(--line);border-radius:9px;text-align:center;padding:7px 2px;min-width:0}.resource b{display:block;color:var(--gold);font:700 17px system-ui}.resource span{font:9px system-ui;color:var(--muted)}
+main{max-width:1180px;margin:auto;padding:2px 12px 22px;display:grid;grid-template-columns:minmax(0,1fr) 295px;gap:11px}.panel{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:10px;min-width:0}
+.worldtop{display:flex;align-items:center;justify-content:space-between;gap:7px;margin-bottom:8px}.worldtop h2,.side h2{font-size:16px;color:#f0d49a;margin:0}.mode-switch{display:flex;gap:4px}.mode{border:1px solid #65785c;background:#26382a;color:#e8e5d8;padding:8px 9px;border-radius:8px;font:600 10px system-ui;cursor:pointer}.mode.active{background:#8a6738;color:#fff4d9;border-color:#d3ac67}
+.canvaswrap{background:#829c70;border:1px solid #5e714e;border-radius:9px;overflow:hidden}.canvaswrap canvas{display:block;width:100%;height:auto;touch-action:manipulation;cursor:pointer}#hint{font:10px system-ui;color:var(--muted);margin:7px 2px 0;min-height:14px}
+.side{display:flex;flex-direction:column;gap:8px}.selection,.box{background:#142119;border:1px solid var(--line);border-radius:9px;padding:9px}.selection{min-height:54px}.selection b{color:#f1d69c}.selection p,.muted{font:11px/1.4 system-ui;color:var(--muted);margin:3px 0 0}.section{font:700 9px system-ui;letter-spacing:1.3px;color:var(--gold);margin-top:2px}
+.tools{display:grid;grid-template-columns:1fr 1fr;gap:5px}.tool{background:#2b4532;border:1px solid #5c7654;color:#f5efdf;border-radius:8px;padding:8px 4px;font:600 10px system-ui;cursor:pointer}.tool small{display:block;color:#c5d1bf;font-size:9px;font-weight:400;margin-top:2px}.tool:disabled{opacity:.32;cursor:not-allowed}.tool.primary{grid-column:1/-1;background:#78582f;border-color:#b38a4e}.tool.red{background:#633b32;border-color:#9c5b48}
+.taxrow,.statrow{display:flex;justify-content:space-between;gap:8px;font:11px system-ui}.taxbox input{width:100%;accent-color:#d9b46e;margin:7px 0 2px}.taxhint{font:9px system-ui;color:var(--muted)}
+.tabs{display:flex;gap:4px;flex-wrap:wrap}.tab{background:#25382a;border:1px solid #4e664c;color:#dce5d7;border-radius:7px;padding:6px 8px;font:10px system-ui;cursor:pointer}.tab.active{background:#816038;color:#fff0d0}
+.log{background:#142119;border:1px solid var(--line);border-radius:9px;padding:7px;max-height:108px;overflow:auto;font:10px/1.4 system-ui;color:#c8d2c4}.log div{padding:3px 0;border-bottom:1px solid #ffffff10}
+.footer{text-align:center;color:#8e9b8c;font:9px system-ui;padding:0 10px 16px}
+@media(max-width:820px){main{grid-template-columns:1fr}.side{display:grid;grid-template-columns:1fr 1fr}.side h2,.side .section,.side .log,.side .box.full,.side .selection,.side .tools.full{grid-column:1/-1}.canvaswrap canvas{min-height:290px}.resources{gap:4px;padding:7px}.resource b{font-size:15px}.resource span{font-size:8px}.worldtop{align-items:flex-start;flex-direction:column}}
+@media(max-width:390px){.resource b{font-size:13px}.resource span{font-size:7px}.tool{font-size:9px;padding:7px 2px}}
+</style></head>
+<body>
+<header><div class="eyebrow">CRÔNICAS DE UM REINO</div><h1>⚜ VALDÓRIA ⚜</h1><div class="subtitle">Reconstrua as terras antigas. Governe com sabedoria. Defenda seu povo.</div></header>
+<section class="resources">
+<div class="resource"><b id="wood">55</b><span>🪵 Madeira</span></div><div class="resource"><b id="stone">38</b><span>🪨 Pedra</span></div><div class="resource"><b id="food">65</b><span>🌾 Comida</span></div><div class="resource"><b id="gold">100</b><span>🪙 Ouro</span></div><div class="resource"><b id="iron">12</b><span>⛓ Ferro</span></div><div class="resource"><b id="people">8</b><span>👥 Povo</span></div><div class="resource"><b id="soldiers">0</b><span>🛡 Soldados</span></div>
+</section>
+<main>
+<section class="panel">
+<div class="worldtop"><h2 id="viewTitle">Vale de Valdória · Estratégico</h2><div class="mode-switch"><button class="mode active" id="strategic">🗺 Estratégico</button><button class="mode" id="immersive">🏘 Imersivo</button></div></div>
+<div class="canvaswrap"><canvas id="world" width="960" height="650" aria-label="Mundo de Valdória"></canvas></div>
+<div id="hint">Selecione um terreno no mapa para construir. Arraste o olhar pelo reino usando os dois modos.</div>
+</section>
+<aside class="panel side">
+<h2>Conselho de Valdória</h2>
+<div class="selection" id="selection"><b>Castelo de Valdória</b><p>Seu domínio começa aqui. Que seu governo seja lembrado.</p></div>
+<div class="section">CONSTRUIR E EXPANDIR</div>
+<div class="tools" id="buildTools">
+<button class="tool" data-build="house">🏠 Moradia<small>12🪵 · 4🪨</small></button>
+<button class="tool" data-build="farm">🌾 Fazenda<small>10🪵 · 5🪨</small></button>
+<button class="tool" data-build="lumber">🪓 Lenhador<small>8🪵 · 3🪨</small></button>
+<button class="tool" data-build="quarry">⛏ Pedreira<small>8🪵 · 6🪨</small></button>
+<button class="tool" data-build="market">🏪 Mercado<small>14🪵 · 8🪨</small></button>
+<button class="tool" data-build="road">🛤 Estrada<small>2🪵</small></button>
+<button class="tool" data-build="barracks">⚔ Quartel<small>20🪵 · 15🪨</small></button>
+<button class="tool" data-build="smithy">🔨 Ferraria<small>18🪵 · 12🪨</small></button>
+<button class="tool" data-build="tower">🗼 Torre<small>12🪵 · 18🪨</small></button>
+<button class="tool" data-build="wall">🧱 Muralha<small>2🪨</small></button>
+<button class="tool" id="clear">🧹 Limpar terreno<small>Bosque, rocha ou estrada</small></button>
+<button class="tool primary" id="next">⏩ Avançar estação</button>
+</div>
+<div class="section">ADMINISTRAÇÃO DO REINO</div>
+<div class="box full"><div class="taxrow"><span>Imposto sobre moradores</span><b><span id="taxValue">10</span>%</b></div><input id="tax" type="range" min="0" max="30" step="5" value="10"><div class="taxhint" id="taxHint">Impostos equilibrados.</div><div class="statrow"><span>Felicidade do povo</span><b id="happiness">78%</b></div><div class="statrow"><span>Estações governadas</span><b id="season">1</b></div></div>
+<div class="section">EXÉRCITO E EQUIPAMENTOS</div>
+<div class="box full"><div class="statrow"><span>Espadas</span><b id="swords">0</b></div><div class="statrow"><span>Arcos</span><b id="bows">0</b></div><div class="statrow"><span>Escudos</span><b id="shields">0</b></div><div class="statrow"><span>Armaduras</span><b id="armor">0</b></div><div class="tools" style="margin-top:7px"><button class="tool" id="craftSword">⚔ Forjar espada<small>3 ferro · 2 ouro</small></button><button class="tool" id="craftBow">🏹 Fazer arco<small>2 madeira · 1 ouro</small></button><button class="tool" id="craftShield">🛡 Fazer escudo<small>2 madeira · 1 ferro</small></button><button class="tool" id="craftArmor">🦺 Fazer armadura<small>4 ferro · 3 ouro</small></button><button class="tool primary" id="recruit">🪖 Recrutar soldado<small>5 comida · 4 ouro</small></button></div><p class="muted" id="armyStatus">Construa um quartel para treinar tropas. Equipamentos são necessários para fortalecer o exército.</p></div>
+<div class="section">COMÉRCIO DO MERCADO</div>
+<div class="box full"><div class="tools"><button class="tool" id="sellFood">Vender 10 comida<small>+12 ouro</small></button><button class="tool" id="buyFood">Comprar 10 comida<small>−15 ouro</small></button><button class="tool" id="sellWood">Vender 10 madeira<small>+10 ouro</small></button><button class="tool" id="buyIron">Comprar 5 ferro<small>−20 ouro</small></button></div><p class="muted" id="tradeStatus">Construa um mercado para liberar comércio regular.</p></div>
+<div class="section">CRÔNICAS DO REINO</div><div class="log" id="log"><div>O conselho entregou as terras do Vale à sua liderança. Uma nova era começa.</div></div>
+<button class="tool" id="reset">↻ Reiniciar campanha</button>
+</aside>
+</main>
+<div class="footer">Valdória 1.5 · Construção, economia, população e defesa · Salvamento local automático</div>
+<script>
+(()=>{
+const $=id=>document.getElementById(id),canvas=$('world'),ctx=canvas.getContext('2d'),N=11,KEY='val doria-save-v1.5'.replace(' ','');
+const desc={grass:['Campo aberto','Terreno livre para novas construções.'],forest:['Bosque','Árvores que podem ser cortadas para obter madeira.'],stone:['Afloramento rochoso','Veios de pedra e minério sob a superfície.'],water:['Lago','Água doce. Não é possível construir aqui.'],castle:['Castelo de Valdória','Centro do governo e símbolo do seu domínio.'],house:['Moradia','Abriga até quatro habitantes. Famílias podem crescer com o tempo.'],farm:['Fazenda','Produz alimentos a cada estação.'],lumber:['Acampamento lenhador','Produz madeira a cada estação.'],quarry:['Pedreira','Extrai pedra a cada estação.'],market:['Mercado','Abre rotas de comércio e gera renda.'],road:['Estrada','Conecta os edifícios e melhora a circulação.'],barracks:['Quartel','Permite recrutar e treinar soldados.'],smithy:['Ferraria','Produz equipamentos para o exército.'],tower:['Torre de vigia','Protege o entorno contra invasores.'],wall:['Muralha','Parte das defesas do povoado.']};
+const icons={forest:'🌲',stone:'🪨',castle:'🏰',house:'🏠',farm:'🌾',lumber:'🪓',quarry:'⛏️',market:'🏪',barracks:'⚔️',smithy:'🔨',tower:'🗼',water:'🌊'};
+const costs={house:[12,4,0],farm:[10,5,0],lumber:[8,3,0],quarry:[8,6,0],market:[14,8,0],road:[2,0,0],barracks:[20,15,0],smithy:[18,12,0],tower:[12,18,0],wall:[0,2,0]};
+const names=['Alda','Breno','Cecília','Dário','Elisa','Frederico','Gilda','Hugo','Inês','Jonas','Lia','Martim','Nara','Otávio','Rosa','Teodoro','Úrsula','Vicente'];
+let s={version:'1.5',wood:55,stone:38,food:65,gold:100,iron:12,pop:8,season:1,tax:10,happiness:78,view:'strategic',selected:60,tiles:[],swords:0,bows:0,shields:0,armor:0,soldiers:0,events:0,citizens:[],history:[]};
+let walkers=[],lastImmersive=0;
+function initMap(){s.tiles=[];for(let y=0;y<N;y++)for(let x=0;x<N;x++){let type='grass';if((x*13+y*7)%19===0)type='water';else if((x*5+y*3)%8===0)type='forest';else if((x*7+y*11)%21===0)type='stone';s.tiles.push({x,y,type})}s.tiles[60].type='castle';s.tiles[49].type='forest';s.tiles[71].type='stone';s.tiles[59].type='grass';s.tiles[61].type='grass';}
+function migrate(old){s={...s,...old};s.version='1.5';['wood','stone','food','gold','iron','pop','season','tax','happiness','swords','bows','shields','armor','soldiers'].forEach(k=>{if(!Number.isFinite(s[k]))s[k]=0});if(!Array.isArray(s.citizens))s.citizens=[];if(!Array.isArray(s.history))s.history=[];if(!s.tiles||s.tiles.length!==N*N)initMap();s.selected=Math.max(0,Math.min(N*N-1,s.selected||60));}
+function load(){try{let old=JSON.parse(localStorage.getItem(KEY));if(old){migrate(old);return true}let prior=JSON.parse(localStorage.getItem('valdoria-save-v1'));if(prior&&prior.tiles){migrate(prior);return true}}catch(e){}return false}
+function count(type){return s.tiles.filter(t=>t.type===type).length}
+function say(message){let entry='Estação '+s.season+': '+message;s.history.unshift(entry);s.history=s.history.slice(0,35);let d=document.createElement('div');d.textContent=entry;$('log').prepend(d);while($('log').children.length>12)$('log').lastChild.remove()}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(s))}catch(e){}draw()}
+function dims(){return {w:canvas.width/devicePixelRatio,h:canvas.height/devicePixelRatio}}
+function resize(){let w=canvas.parentElement.clientWidth;canvas.width=Math.max(320,Math.floor(w*devicePixelRatio));canvas.height=Math.max(360,Math.floor(Math.max(360,w*.68)*devicePixelRatio));ctx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0);draw()}
+function point(x,y){let {w}=dims(),tw=Math.min(w/(N+1),59),th=tw*.48;return{x:w/2+(x-y)*tw/2,y:30+(x+y)*th/2,tw,th}}
+function polygon(points,fill,stroke){ctx.beginPath();points.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.closePath();ctx.fillStyle=fill;ctx.fill();if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=1;ctx.stroke()}}
+function drawIso(){let {w,h}=dims();ctx.fillStyle='#91a875';ctx.fillRect(0,0,w,h);for(let y=0;y<N;y++)for(let x=0;x<N;x++){let t=s.tiles[y*N+x],p=point(x,y),hw=p.tw/2,hh=p.th/2;let fill=({water:'#4e91a0',forest:'#527c4b',stone:'#969b87',road:'#a18a68',farm:'#bd9b50'})[t.type]||'#8aa86b';polygon([{x:p.x,y:p.y},{x:p.x+hw,y:p.y+hh},{x:p.x,y:p.y+2*hh},{x:p.x-hw,y:p.y+hh}],fill,'#526b48');
+if(t.type==='road'||t.type==='wall')polygon([{x:p.x-3,y:p.y+hh-2},{x:p.x+hw-2,y:p.y+hh},{x:p.x,y:p.y+2*hh-2},{x:p.x-hw+2,y:p.y+hh}],t.type==='wall'?'#777d78':'#a58b66');
+if(t.type==='forest'||t.type==='stone'||t.type==='water'){ctx.font='20px serif';ctx.textAlign='center';ctx.fillText(icons[t.type],p.x,p.y+hh+6)}
+if(icons[t.type]&&!['forest','stone','water'].includes(t.type)){ctx.font=t.type==='castle'?'28px serif':'21px serif';ctx.textAlign='center';ctx.fillText(icons[t.type],p.x,p.y+hh+5)}
+if(t.type==='house'){ctx.fillStyle='#b85f43';ctx.fillRect(p.x-10,p.y+hh-13,20,15);polygon([{x:p.x-13,y:p.y+hh-13},{x:p.x,y:p.y+hh-25},{x:p.x+13,y:p.y+hh-13}],'#754432')}
+if(t.type==='farm'){ctx.strokeStyle='#e4cb7d';for(let j=-8;j<=8;j+=6){ctx.beginPath();ctx.moveTo(p.x+j,p.y+hh-4);ctx.lineTo(p.x+j+3,p.y+hh+4);ctx.stroke()}}
+if(t.type==='tower'||t.type==='barracks'||t.type==='smithy'||t.type==='market'){ctx.fillStyle=t.type==='market'?'#d7b65e':'#79583c';ctx.fillRect(p.x-11,p.y+hh-12,22,14);polygon([{x:p.x-14,y:p.y+hh-12},{x:p.x,y:p.y+hh-22},{x:p.x+14,y:p.y+hh-12}],t.type==='market'?'#a84d39':'#5b4935')}
+if(s.selected===y*N+x)polygon([{x:p.x,y:p.y-3},{x:p.x+hw,y:p.y+hh-3},{x:p.x,y:p.y+2*hh-3},{x:p.x-hw,y:p.y+hh-3}],'#e9c77833','#ffe2a0');
+}}
+function seedWalkers(){walkers=[];for(let i=0;i<Math.min(30,Math.max(7,s.pop));i++)walkers.push({x:Math.random(),y:Math.random(),phase:Math.random()*6.28,speed:.00045+Math.random()*.00045,color:['#9b4936','#344d71','#b48a42','#e0d3b2'][i%4],role:i<s.soldiers?'guard':'citizen'})}
+function drawImmersive(){let {w,h}=dims(),sky=ctx.createLinearGradient(0,0,0,h);sky.addColorStop(0,'#88b6c2');sky.addColorStop(.48,'#d7c99c');sky.addColorStop(.49,'#718c5c');sky.addColorStop(1,'#405b39');ctx.fillStyle=sky;ctx.fillRect(0,0,w,h);
+ctx.fillStyle='#607a55';ctx.beginPath();ctx.moveTo(0,h*.56);ctx.quadraticCurveTo(w*.3,h*.35,w*.55,h*.55);ctx.quadraticCurveTo(w*.8,h*.38,w,h*.57);ctx.lineTo(w,h);ctx.lineTo(0,h);ctx.fill();
+ctx.fillStyle='#bda477';ctx.beginPath();ctx.moveTo(w*.43,h);ctx.lineTo(w*.57,h);ctx.lineTo(w*.61,h*.58);ctx.lineTo(w*.39,h*.58);ctx.fill();
+let buildings=s.tiles.filter(t=>['castle','house','farm','market','lumber','quarry','barracks','smithy','tower'].includes(t.type)).sort((a,b)=>a.y-b.y);
+buildings.forEach(t=>{let x=w*(.1+t.x/(N-1)*.8),y=h*(.34+t.y/(N-1)*.43),sc=.52+t.y/(N-1)*.62;if(t.type==='farm'){ctx.fillStyle='#b9954e';ctx.fillRect(x-24*sc,y,48*sc,15*sc);ctx.strokeStyle='#e2c879';for(let i=0;i<5;i++){ctx.beginPath();ctx.moveTo(x-19*sc+i*9*sc,y);ctx.lineTo(x-19*sc+i*9*sc,y+15*sc);ctx.stroke()}return}
+let bw=(t.type==='castle'?52:t.type==='tower'?20:28)*sc,bh=(t.type==='castle'?49:t.type==='tower'?48:27)*sc;ctx.fillStyle=t.type==='castle'?'#858b83':t.type==='tower'?'#85877d':t.type==='market'?'#9a7146':'#a47a4f';ctx.fillRect(x-bw/2,y-bh,bw,bh);ctx.fillStyle=t.type==='castle'||t.type==='tower'?'#656b69':'#704a36';ctx.beginPath();ctx.moveTo(x-bw/2-5*sc,y-bh);ctx.lineTo(x,y-bh-18*sc);ctx.lineTo(x+bw/2+5*sc,y-bh);ctx.fill();if(t.type==='castle'){ctx.fillStyle='#b74c3e';ctx.fillRect(x+8*sc,y-bh-26*sc,13*sc,7*sc)}else{ctx.fillStyle='#302b24';ctx.fillRect(x-4*sc,y-10*sc,8*sc,10*sc)}});
+walkers.forEach((p,i)=>{p.x+=Math.sin(p.phase+=p.speed)*.0007;p.y+=Math.cos(p.phase*.8)*.00025;let x=((p.x+.5)%1)*w,y=h*(.68+((p.y+.5)%1)*.17),sc=.6+(y/h)*.65;ctx.fillStyle='#302d25';ctx.beginPath();ctx.arc(x,y-8*sc,3*sc,0,Math.PI*2);ctx.fill();ctx.fillStyle=p.role==='guard'?'#52617a':p.color;ctx.fillRect(x-3*sc,y-6*sc,6*sc,10*sc);if(p.role==='guard'){ctx.strokeStyle='#d5d7ce';ctx.beginPath();ctx.moveTo(x+4*sc,y-5*sc);ctx.lineTo(x+4*sc,y+5*sc);ctx.stroke()}ctx.strokeStyle='#302d25';ctx.beginPath();ctx.moveTo(x,y+3*sc);ctx.lineTo(x-3*sc,y+8*sc);ctx.moveTo(x,y+3*sc);ctx.lineTo(x+3*sc,y+8*sc);ctx.stroke()});
+ctx.fillStyle='#17251ccc';ctx.fillRect(10,10,215,30);ctx.fillStyle='#fff0d0';ctx.font='12px system-ui';ctx.fillText('Povoado vivo · '+s.pop+' habitantes · '+s.soldiers+' guardas',19,29);
+}
+function updateUI(){['wood','stone','food','gold','iron','people','soldiers','swords','bows','shields','armor','happiness','season'].forEach(k=>{let el=$(k);if(el)el.textContent=k==='people'?s.pop:k==='happiness'?Math.round(s.happiness)+'%':s[k]});
+$('taxValue').textContent=s.tax;$('tax').value=s.tax;$('taxHint').textContent=s.tax<=5?'Tributos leves: atraem famílias, mas rendem pouco.':s.tax<=15?'Equilíbrio entre arrecadação e satisfação.':s.tax<=20?'Tributos pesados: a felicidade tende a cair.':'Tributos extremos: risco de abandono e revolta.';
+$('armyStatus').textContent=count('barracks')?'Quartel ativo: recrute soldados e equipe-os para proteger as fronteiras.':'Construa um quartel para liberar recrutamento.';$('tradeStatus').textContent=count('market')?'Mercado ativo: compre e venda recursos para financiar o reino.':'Construa um mercado para liberar o comércio.';
+let t=s.tiles[s.selected];$('selection').innerHTML='<b>'+desc[t.type][0]+'</b><p>'+desc[t.type][1]+'</p>';
+document.querySelectorAll('[data-build]').forEach(b=>{let c=costs[b.dataset.build];b.disabled=!['grass','road'].includes(t.type)||s.wood<c[0]||s.stone<c[1]});
+$('clear').disabled=!['forest','stone','road'].includes(t.type);
+$('craftSword').disabled=!count('smithy')||s.iron<3||s.gold<2;$('craftBow').disabled=!count('smithy')||s.wood<2||s.gold<1;$('craftShield').disabled=!count('smithy')||s.wood<2||s.iron<1;$('craftArmor').disabled=!count('smithy')||s.iron<4||s.gold<3;$('recruit').disabled=!count('barracks')||s.food<5||s.gold<4;
+['sellFood','sellWood'].forEach(id=>$(id).disabled=!count('market')||(id==='sellFood'?s.food<10:s.wood<10));$('buyFood').disabled=!count('market')||s.gold<15;$('buyIron').disabled=!count('market')||s.gold<20;
+}
+function draw(){let {w,h}=dims();ctx.clearRect(0,0,w,h);if(s.view==='strategic')drawIso();else drawImmersive();updateUI();$('viewTitle').textContent=s.view==='strategic'?'Vale de Valdória · Estratégico':'Vida no povoado · Imersivo'}
+function hit(px,py){let best=-1,distance=1e9;for(let y=0;y<N;y++)for(let x=0;x<N;x++){let p=point(x,y),d=Math.abs(px-p.x)/(p.tw/2)+Math.abs(py-(p.y+p.th/2))/(p.th/2);if(d<1.85&&d<distance){distance=d;best=y*N+x}}return best}
+canvas.addEventListener('click',e=>{if(s.view!=='strategic')return;let r=canvas.getBoundingClientRect(),pX=(e.clientX-r.left)/r.width*dims().w,pY=(e.clientY-r.top)/r.height*dims().h,idx=hit(pX,pY);if(idx>=0){s.selected=idx;draw()}});
+function build(type){let t=s.tiles[s.selected],c=costs[type];if(!c||!['grass','road'].includes(t.type)||s.wood<c[0]||s.stone<c[1])return;s.wood-=c[0];s.stone-=c[1];t.type=type;if(type==='house'){s.pop+=2;s.happiness=Math.min(100,s.happiness+2);say('Uma família se instalou em Valdória. Duas novas pessoas chegaram.')}else say(desc[type][0]+' foi construída.');if(type==='barracks')say('O quartel está pronto. Agora você pode recrutar defensores.');if(type==='market')say('O mercado abriu suas portas para os comerciantes.');save();seedWalkers();draw()}
+document.querySelectorAll('[data-build]').forEach(b=>b.onclick=()=>build(b.dataset.build));
+$('clear').onclick=()=>{let t=s.tiles[s.selected];if(t.type==='forest')s.wood+=7;else if(t.type==='stone'){s.stone+=5;s.iron+=1}else if(t.type!=='road')return;t.type='grass';say('O terreno foi limpo e está pronto para uso.');save()};
+$('tax').oninput=e=>{s.tax=Number(e.target.value);save()};
+$('strategic').onclick=()=>{s.view='strategic';$('strategic').classList.add('active');$('immersive').classList.remove('active');$('hint').textContent='Toque nos losangos para selecionar terrenos. Edifícios, estradas e muralhas aparecem neste mapa.';draw()};
+$('immersive').onclick=()=>{s.view='immersive';$('immersive').classList.add('active');$('strategic').classList.remove('active');$('hint').textContent='Veja o mesmo povoado de perto: construções, habitantes e guardas aparecem neste modo.';seedWalkers();draw()};
+function craft(item){let req={sword:[3,0,0,2],bow:[0,2,0,1],shield:[1,2,0,0],armor:[4,0,0,3]}[item];if(!count('smithy')||s.iron<req[0]||s.wood<req[1]||s.gold<req[3])return;s.iron-=req[0];s.wood-=req[1];s.gold-=req[3];s[{sword:'swords',bow:'bows',shield:'shields',armor:'armor'}[item]]++;say(({sword:'Uma espada foi forjada.',bow:'Um arco foi fabricado.',shield:'Um escudo foi preparado.',armor:'Uma armadura foi concluída.'})[item]);save()}
+$('craftSword').onclick=()=>craft('sword');$('craftBow').onclick=()=>craft('bow');$('craftShield').onclick=()=>craft('shield');$('craftArmor').onclick=()=>craft('armor');
+$('recruit').onclick=()=>{if(!count('barracks')||s.food<5||s.gold<4)return;s.food-=5;s.gold-=4;s.soldiers++;s.pop=Math.max(0,s.pop-1);if(s.swords>0)s.swords--;else if(s.bows>0)s.bows--;say('Um morador entrou para a guarda do reino. Equipe-o com armas e proteção.');seedWalkers();save()};
+$('sellFood').onclick=()=>trade('food',-10,12);$('buyFood').onclick=()=>trade('food',10,-15);$('sellWood').onclick=()=>trade('wood',-10,10);$('buyIron').onclick=()=>trade('iron',5,-20);
+function trade(resource,amount,gold){if(!count('market')||s[resource]+amount<0||s.gold+gold<0)return;s[resource]+=amount;s.gold+=gold;say('Comércio realizado no mercado: '+(amount>0?'compra':'venda')+' de '+resource+'.');save()}
+function connectedRoads(){let roads=s.tiles.filter(t=>t.type==='road').length;return roads}
+function seasonEvent(){let roll=Math.random();if(roll<.16){let loss=Math.min(s.food,8);s.food-=loss;s.happiness=Math.max(0,s.happiness-3);say('Uma chuva forte danificou parte dos estoques. '+loss+' alimentos foram perdidos.')}else if(roll<.29){s.gold+=8;s.happiness=Math.min(100,s.happiness+3);say('Mercadores viajantes trouxeram prosperidade: +8 ouro.')}else if(roll<.39){s.food+=10;say('Uma boa colheita nas terras vizinhas trouxe 10 alimentos.')}else if(roll<.47&&s.soldiers>0){let strength=s.soldiers*2+count('tower')*3+count('wall');if(strength>=7){s.gold+=6;s.happiness=Math.min(100,s.happiness+2);say('Batedores inimigos foram repelidos pelas defesas. O povo celebra.')}else{s.gold=Math.max(0,s.gold-10);s.happiness=Math.max(0,s.happiness-10);say('Salteadores atacaram o povoado. Faltam defesas para proteger todos.')}}}
+$('next').onclick=()=>{s.season++;let farms=count('farm'),houses=count('house'),markets=count('market'),roads=connectedRoads();let foodGain=farms*10-Math.ceil(s.pop*.85);s.food=Math.max(0,s.food+foodGain);s.wood+=count('lumber')*6;s.stone+=count('quarry')*4;s.iron+=Math.floor(count('quarry')/2);s.gold+=Math.floor(s.pop*s.tax/100)+markets*5+houses*2;
+let roadBonus=roads>=3?2:0;s.happiness=Math.max(0,Math.min(100,s.happiness+(s.food>0?1:-8)+(s.tax>=25?-5:s.tax>=20?-2:s.tax<=10?1:0)+roadBonus));
+if(s.food===0){s.happiness=Math.max(0,s.happiness-8);say('Os estoques acabaram. O povo está passando fome.')}else say('Produção da estação: fazendas, oficinas, pedreiras e impostos foram contabilizados.');
+if(s.season%3===0&&s.food>15&&s.happiness>=45&&s.pop<Math.max(8,houses*4)){s.pop++;say('Uma criança nasceu em uma família do povoado. A população cresceu.')}
+if(s.tax>=25&&s.season%2===0&&s.pop>4){s.pop--;say('Uma família deixou o reino devido aos impostos excessivos.')}
+if(s.happiness<20&&s.season%2===0){s.gold=Math.max(0,s.gold-5);say('O descontentamento cresceu. O conselho pede impostos menores e mais alimentos.')}
+seasonEvent();save();seedWalkers()};
+$('reset').onclick=()=>{if(confirm('Apagar seu progresso e iniciar uma nova campanha em Valdória?')){localStorage.removeItem(KEY);s={version:'1.5',wood:55,stone:38,food:65,gold:100,iron:12,pop:8,season:1,tax:10,happiness:78,view:'strategic',selected:60,tiles:[],swords:0,bows:0,shields:0,armor:0,soldiers:0,events:0,citizens:[],history:[]};initMap();$('log').innerHTML='';say('Uma nova campanha começou. O destino de Valdória está em suas mãos.');seedWalkers();save()}};
+if(!load())initMap();if(!s.tiles.some(t=>t.type==='castle'))s.tiles[60].type='castle';$('tax').value=s.tax;seedWalkers();resize();window.addEventListener('resize',resize);if(s.history&&s.history.length){$('log').innerHTML='';s.history.slice(0,10).forEach(line=>{let d=document.createElement('div');d.textContent=line;$('log').append(d)})}draw();
+})();
+</script></body></html>
