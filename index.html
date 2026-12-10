@@ -1036,6 +1036,16 @@ button:active{transform:translateY(1px) scale(.985)}
   .hub.jogos .hcard{padding:6px}
   .hub.jogos .hc-t{font-size:8px}
 }
+
+/* ---- v1.62: acabamento de camisas, silhuetas e leitura dos atletas ---- */
+.player-avatar-svg{filter:drop-shadow(0 1px 1px #00170e66)}
+.tactic-player .player-avatar{width:100%;aspect-ratio:48/58}
+.tactic-player>small{max-width:clamp(34px,6vw,58px);font-size:clamp(6px,.75vw,8px);letter-spacing:.01em}
+.tactic-player.home .player-avatar-svg{filter:drop-shadow(0 2px 2px #00150eaa)}
+.tactic-player.away .player-avatar-svg{filter:drop-shadow(0 2px 2px #00150eaa) saturate(.92)}
+.pitch-team-label{padding:4px 7px;border-radius:6px;background:#04170fc9;color:#fff!important}
+.fd.tactical-pitch{border:2px solid #ffffff70;box-shadow:inset 0 0 45px #061d16aa,0 12px 30px #0005}
+@media(max-width:720px){.tactic-player>small{max-width:38px;font-size:6px}.pitch-team-label{font-size:8px}}
 </style>
 
 <div id="app"></div>
@@ -1152,7 +1162,7 @@ let squadSearch='',squadPos='Todos';
 const TACTICS={balanced:{name:'Equilibrado',att:0,def:0,desc:'Mantém ataque e defesa em equilíbrio.'},attack:{name:'Ofensivo',att:3.2,def:-2.2,desc:'Cria mais chances, mas deixa espaços atrás.'},defend:{name:'Defensivo',att:-2,def:3.2,desc:'Protege a defesa e reduz o volume ofensivo.'}};
 
 /* ===================== PERFIL (moedas, passe, ajustes) ===================== */
-const VERSION='1.61';
+const VERSION='1.62';
 const PKEY='comando-tecnico-perfil';
 function loadProfile(){let p=null;try{p=JSON.parse(localStorage.getItem(PKEY))}catch(e){}
   const o=Object.assign({coins:100,xp:0,claimed:[],themes:['ouro'],theme:'ouro',speed:0,hard:false,som:true,edits:{},history:[],lastSlot:1},p||{});
