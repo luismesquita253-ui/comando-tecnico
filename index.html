@@ -2701,7 +2701,7 @@ document.addEventListener('click',e=>{
     case'reset-all-ok':for(const k in P.edits)if(k.startsWith(P.pack+':'))delete P.edits[k];saveP();syncAll();closeSheet();render();toast('Clubes restaurados.');break;
     case'tab':tab=arg;render();window.scrollTo(0,0);break;
     case'sec':sec=arg;tab='hub';render();window.scrollTo(0,0);break;
-    case'play':startLive();break;
+    case'play':if(arg)resolveAttack(arg);else startLive();break;
     case'sim':{const res=prepMatch();finishRound(res);render();resultSheet(res);break}
     case'skip':{if(!lineupOk())autoLineup();const um=finishRound(null);render();toast(`${S.teams[um.h].short} ${um.hg} x ${um.ag} ${S.teams[um.a].short}`);break}
     case'speed':live.sp=(live.sp+1)%3;drawLive();break;
@@ -2723,7 +2723,7 @@ document.addEventListener('click',e=>{
     case'form':S.formation=arg;autoLineup();save();render();break;
     case'auto':autoLineup();save();render();toast('Time escalado com os melhores.');break;
     case'squad-all':squadAllSheet();break;
-    case'play':resolveAttack(arg);break;
+    
     case'sqpos':squadPos=arg;render();break;
     case'mpos':mf.pos=arg;render();break;
     case'neg':startNeg(+arg,false);break;
