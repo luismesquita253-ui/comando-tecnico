@@ -1065,6 +1065,31 @@ button:active{transform:translateY(1px) scale(.985)}
   .live .tactic-player,.live .tactic-ball{transition:none}
   .shot-pad.shot-invalid{animation:none}
 }
+
+/* ---- v1.67: acabamento final da agenda, campo e interface de partida ---- */
+.calendar-next{position:relative;overflow:hidden}
+.calendar-next:after{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--accent)}
+.calendar-fixture{transition:border-color .18s ease,transform .18s ease}
+.calendar-fixture.is-next{background:linear-gradient(100deg,color-mix(in srgb,var(--accent) 9%,var(--surface)),var(--surface) 58%)}
+.calendar-teaser-match b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.calendar-teaser .calendar-count{align-self:flex-start}
+.live .board{position:relative;overflow:hidden}
+.live .board:after{content:"";position:absolute;left:50%;top:12px;bottom:12px;width:1px;background:#ffffff17}
+.live .tactical-pitch .pitch-action{max-width:80%;overflow:hidden;text-overflow:ellipsis}
+.live .player-avatar-svg{transform-origin:50% 90%}
+.live .tactic-player:hover .player-avatar-svg{transform:translateY(-2px)}
+.shot-pad>span{color:#f6d365}
+.shot-pad .shot-end{filter:drop-shadow(0 0 4px #f3c34f)}
+@media(max-width:560px){
+  .calendar-screen{padding-top:4px;gap:12px}
+  .calendar-next{border-radius:14px}
+  .calendar-versus{gap:6px}
+  .calendar-side b{font-size:14px}
+  .calendar-side .crest{width:44px;height:auto}
+  .live .board{border-radius:12px}
+  .live .live-feed-title{font-size:11px}
+}
+@media(hover:hover){.calendar-fixture:hover{transform:translateY(-1px);border-color:var(--accent)}}
 </style>
 
 <div id="app"></div>
@@ -1181,7 +1206,7 @@ let squadSearch='',squadPos='Todos';
 const TACTICS={balanced:{name:'Equilibrado',att:0,def:0,desc:'Mantém ataque e defesa em equilíbrio.'},attack:{name:'Ofensivo',att:3.2,def:-2.2,desc:'Cria mais chances, mas deixa espaços atrás.'},defend:{name:'Defensivo',att:-2,def:3.2,desc:'Protege a defesa e reduz o volume ofensivo.'}};
 
 /* ===================== PERFIL (moedas, passe, ajustes) ===================== */
-const VERSION='1.66';
+const VERSION='1.67';
 const PKEY='comando-tecnico-perfil';
 function loadProfile(){let p=null;try{p=JSON.parse(localStorage.getItem(PKEY))}catch(e){}
   const o=Object.assign({coins:100,xp:0,claimed:[],themes:['ouro'],theme:'ouro',speed:0,hard:false,som:true,edits:{},history:[],lastSlot:1},p||{});
