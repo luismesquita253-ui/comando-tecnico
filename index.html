@@ -761,6 +761,7 @@ button:active{transform:translateY(1px) scale(.985)}
 
 .form-compare{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:10px;border-radius:11px;background:rgba(255,255,255,.035)}.form-compare small{display:block;color:var(--muted);font-size:10px;font-weight:800;letter-spacing:.8px;margin-bottom:6px}
 .captain-tag{background:color-mix(in srgb,var(--accent) 22%,transparent);color:var(--accent);font-weight:800}
+.match-report .attr{min-height:76px}.match-report .attr b{display:block;font-family:var(--display);font-size:25px}
 </style>
 
 <div id="app"></div>
@@ -877,7 +878,7 @@ let squadSearch='',squadPos='Todos';
 const TACTICS={balanced:{name:'Equilibrado',att:0,def:0,desc:'Mantém ataque e defesa em equilíbrio.'},attack:{name:'Ofensivo',att:3.2,def:-2.2,desc:'Cria mais chances, mas deixa espaços atrás.'},defend:{name:'Defensivo',att:-2,def:3.2,desc:'Protege a defesa e reduz o volume ofensivo.'}};
 
 /* ===================== PERFIL (moedas, passe, ajustes) ===================== */
-const VERSION='1.39';
+const VERSION='1.40';
 const PKEY='comando-tecnico-perfil';
 function loadProfile(){let p=null;try{p=JSON.parse(localStorage.getItem(PKEY))}catch(e){}
   const o=Object.assign({coins:100,xp:0,claimed:[],themes:['ouro'],theme:'ouro',speed:0,hard:false,som:true,edits:{},history:[],lastSlot:1},p||{});
@@ -2413,6 +2414,7 @@ function resultSheet(res){
   openSheet(`<h3>${mine>their?'Vitória':mine<their?'Derrota':'Empate'} · Rodada ${S.round}</h3>
   <div class="board" style="padding:14px 8px"><div class="t">${crest(H,44)}<b>${esc(H.short)}</b></div><div class="sc"><div class="num" style="font-size:44px">${res.hg}-${res.ag}</div></div><div class="t">${crest(A,44)}<b>${esc(A.short)}</b></div></div>
   <div class="grid2" style="font-size:12px"><div><b>${esc(H.short)}:</b> <span class="muted">${goals('h')}</span></div><div><b>${esc(A.short)}:</b> <span class="muted">${goals('a')}</span></div></div>
+  <div class="grid2 match-report"><div class="attr"><small>Chances / finalizações</small><b class="num">${res.ev.filter(e=>e.s==='h'&&(e.t==='goal'||e.t==='chance')).length}</b><small class="muted">${esc(H.short)}</small></div><div class="attr"><small>Chances / finalizações</small><b class="num">${res.ev.filter(e=>e.s==='a'&&(e.t==='goal'||e.t==='chance')).length}</b><small class="muted">${esc(A.short)}</small></div><div class="attr"><small>Cartões</small><b class="num">${res.ev.filter(e=>e.t==='card').length}</b></div><div class="attr"><small>Lesões</small><b class="num">${res.ev.filter(e=>e.t==='inj').length}</b></div></div>
   <h3>Outros jogos</h3><div class="res-list">${resultsList(rd)}</div>
   <button class="btn primary wide" data-act="close">Continuar</button>`);
 }
