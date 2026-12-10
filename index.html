@@ -619,6 +619,12 @@ button.hcard:hover{transform:translateY(-2px);border-color:#83aaff;box-shadow:0 
 }
 @media (prefers-reduced-motion:reduce){.hcard,.secnav button{transition:none}}
 
+
+/* ---- v1.22: entrada direta para uma nova carreira ---- */
+.career-card:has(.cc-empty){justify-content:center;max-width:440px;padding:12px}
+.cc-empty{flex:1 1 100%;max-width:420px;margin:0 auto}
+.cc-empty .btn{width:100%;min-height:54px;font-size:17px;letter-spacing:.015em}
+
 </style>
 
 <div id="app"></div>
@@ -733,7 +739,7 @@ const surname=p=>p.name.split(' ').slice(-1)[0];
 let S=null, tab='hub', sec='jogos', mktPos='Todos', live=null, setup={tid:null,coach:''}, pendingSale=null, screen='menu', editDraft=null;
 
 /* ===================== PERFIL (moedas, passe, ajustes) ===================== */
-const VERSION='1.21';
+const VERSION='1.22';
 const PKEY='comando-tecnico-perfil';
 function loadProfile(){let p=null;try{p=JSON.parse(localStorage.getItem(PKEY))}catch(e){}
   const o=Object.assign({coins:100,xp:0,claimed:[],themes:['ouro'],theme:'ouro',speed:0,hard:false,som:true,edits:{},history:[],lastSlot:1},p||{});
@@ -1516,8 +1522,7 @@ function viewMenu(){
       <div class="career-card">${t
         ?`<div class="cc-team">${crest(t,42)}<div><b>${esc(t.name)}</b><small>${esc(sv.leagueName||'Liga')} · ${sv.year} · Rodada ${Math.min(sv.round+1,(sv.schedule&&sv.schedule.length)||38)}/${(sv.schedule&&sv.schedule.length)||38}</small></div></div>
           <div class="cc-btns"><button class="btn primary" data-act="continue">Continuar ${PLAY}</button><button class="btn" data-act="go:career">Carreiras</button></div>`
-        :`<div class="cc-team"><div><b>Nenhuma carreira salva</b><small>Escolha um data pack, uma liga e um clube.</small></div></div>
-          <div class="cc-btns"><button class="btn primary" data-act="go:career">Carreiras ${PLAY}</button></div>`}</div>
+        :`<div class="cc-btns cc-empty"><button class="btn primary" data-act="go:career">Nova carreira ${PLAY}</button></div>`}</div>
       <div class="mm-btns">
         <button class="mm-btn" data-act="go:trophies">${MICONS.trophy}<span>Sala de troféus</span></button>
         <button class="mm-btn" data-act="go:editor">${MICONS.edit}<span>Editar clubes</span></button>
