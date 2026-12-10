@@ -752,6 +752,13 @@ button:active{transform:translateY(1px) scale(.985)}
 .roster-filters{overflow-x:auto;flex-wrap:nowrap;padding-bottom:3px}
 .roster-filters .chip{flex:0 0 auto}
 
+
+/* v1.35 — painel de estratégia */
+.tactic-panel{display:flex;flex-direction:column;gap:8px;padding:12px;border:1px solid var(--line);border-radius:13px;background:var(--surface)}
+.tactic-panel .row-between{align-items:flex-start;flex-wrap:wrap}
+.tactic-panel .row-between b{font-family:var(--display);font-size:17px}
+.tactic-panel small{line-height:1.45}
+
 </style>
 
 <div id="app"></div>
@@ -865,9 +872,10 @@ const surname=p=>p.name.split(' ').slice(-1)[0];
 
 let S=null, tab='hub', sec='jogos', mktPos='Todos', live=null, setup={tid:null,coach:''}, pendingSale=null, screen='menu', editDraft=null;
 let squadSearch='',squadPos='Todos';
+const TACTICS={balanced:{name:'Equilibrado',att:0,def:0,desc:'Mantém ataque e defesa em equilíbrio.'},attack:{name:'Ofensivo',att:3.2,def:-2.2,desc:'Cria mais chances, mas deixa espaços atrás.'},defend:{name:'Defensivo',att:-2,def:3.2,desc:'Protege a defesa e reduz o volume ofensivo.'}};
 
 /* ===================== PERFIL (moedas, passe, ajustes) ===================== */
-const VERSION='1.34';
+const VERSION='1.35';
 const PKEY='comando-tecnico-perfil';
 function loadProfile(){let p=null;try{p=JSON.parse(localStorage.getItem(PKEY))}catch(e){}
   const o=Object.assign({coins:100,xp:0,claimed:[],themes:['ouro'],theme:'ouro',speed:0,hard:false,som:true,edits:{},history:[],lastSlot:1},p||{});
@@ -1198,6 +1206,8 @@ function simMatch(h,a){
   const xh2=xh.length?xh:startersOf(h),xa2=xa.length?xa:startersOf(a);
   const rh=rating(xh2),ra=rating(xa2);
   {const r=h===S.tid?rh:a===S.tid?ra:null;if(r){r.att+=(S.aux||0)*.4;r.def+=(S.aux||0)*.4}}
+  const applyTactic=(r,tid)=>{if(tid!==S.tid)return;const t=TACTICS[S.tactic||'balanced']||TACTICS.balanced;r.att+=t.att;r.def+=t.def};
+  applyTactic(rh,h);applyTactic(ra,a);
   const lh=1.45*Math.exp((rh.att-ra.def)/13),la=1.1*Math.exp((ra.att-rh.def)/13);
   const ev=[],end=90+R(1,5);let hg=0,ag=0;
   for(let m=1;m<=end;m++){
@@ -2043,6 +2053,7 @@ function viewSquad(){
   <section class="sec pitch-col">
     <div class="row-between"><h2>Elenco</h2><span class="muted num">${sq.length} jogadores · folha ${money(payroll())}/mês</span></div>
     <div class="form-row"><div class="chips">${Object.keys(FORMS).map(f=>`<button class="chip ${S.formation===f?'on':''}" data-act="form:${f}">${f}</button>`).join('')}</div><button class="btn" data-act="auto">Escalar melhores</button></div>
+    <div class="tactic-panel"><div class="row-between"><b>Estratégia de jogo</b><span class="muted">Muda o comportamento em campo</span></div><div class="chips">${Object.entries(TACTICS).map(([k,t])=>`<button class="chip ${(S.tactic||'balanced')===k?'on':''}" data-act="tactic:${k}">${t.name}</button>`).join('')}</div><small class="muted">${(TACTICS[S.tactic||'balanced']||TACTICS.balanced).desc}</small></div>
     ${ok?'':'<div class="callout"><p>Escalação incompleta. Antes do jogo eu completo com os melhores disponíveis.</p></div>'}
     ${pitch(xi)}
     <p class="muted" style="margin:0;font-size:12px;text-align:center">Força do time titular: <b class="num">${xi.length?rating(xi).ovr:'-'}</b> · toque num jogador para trocar ou vender</p>
@@ -2486,6 +2497,7 @@ document.addEventListener('click',e=>{
     case'sell':sellFlow(+arg);break;
     case'sale-more':if(Math.random()<.55){pendingSale.price=Math.round(pendingSale.price*1.15/1e4)*1e4;pendingSale.haggled=true;saleSheet();toast('Eles aceitaram pagar mais.')}else{closeSheet();toast('O clube desistiu da negociação.')}break;
     case'sale-yes':{const p=S.players[pendingSale.id],c=S.teams[pendingSale.club],price=pendingSale.price;p.tid=c.id;p.st=false;S.money+=price;S.acc.inc.vendas+=price;news(`Vendido: ${p.name} para o ${c.name} por ${money(price)}.`);if(!lineupOk())autoLineup();save();closeSheet();toast(`${p.name} vendido por ${money(price)}.`);render();break}
+    case'tactic':if(TACTICS[arg]){S.tactic=arg;save();render();toast('Estratégia alterada: '+TACTICS[arg].name+'.')}break;
     case'form':S.formation=arg;autoLineup();save();render();break;
     case'auto':autoLineup();save();render();toast('Time escalado com os melhores.');break;
     case'sqpos':squadPos=arg;render();break;
