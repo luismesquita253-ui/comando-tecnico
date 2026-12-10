@@ -1152,7 +1152,7 @@ let squadSearch='',squadPos='Todos';
 const TACTICS={balanced:{name:'Equilibrado',att:0,def:0,desc:'Mantém ataque e defesa em equilíbrio.'},attack:{name:'Ofensivo',att:3.2,def:-2.2,desc:'Cria mais chances, mas deixa espaços atrás.'},defend:{name:'Defensivo',att:-2,def:3.2,desc:'Protege a defesa e reduz o volume ofensivo.'}};
 
 /* ===================== PERFIL (moedas, passe, ajustes) ===================== */
-const VERSION='1.60';
+const VERSION='1.61';
 const PKEY='comando-tecnico-perfil';
 function loadProfile(){let p=null;try{p=JSON.parse(localStorage.getItem(PKEY))}catch(e){}
   const o=Object.assign({coins:100,xp:0,claimed:[],themes:['ouro'],theme:'ouro',speed:0,hard:false,som:true,edits:{},history:[],lastSlot:1},p||{});
@@ -2601,7 +2601,7 @@ function kitOf(t){return KIT_DESIGNS[t.code]||{base:t.c1||'#2563eb',a:t.c2||'#ff
 function appearanceOf(p){
   const n=String(p.name||'').toLowerCase();
   const known=[
-    [/de bruyne/,'#f0c6a0','#d9a34f','swept'],[/messi/,'#efc7a5','#6b4935','short'],[/vin[ií]cius/,'#8b5638','#171311','curls'],[/mbapp[eé]/,'#8c593e','#151515','short'],[/neymar/,'#c78d64','#3a241b','fade'],[/cristiano ronaldo/,'#e8b990','#34251e','short'],[/salah/,'#a66b45','#171311','curls'],[/haaland/,'#f0c6a0','#d5b56b','long'],[/modri[cć]/,'#e7bd9b','#b38b55','long'],[/bellingham/,'#875338','#171311','short'],[/rodrygo/,'#a66f4e','#171311','curls'],[/endrick/,'#925a3e','#171311','fade']
+    [/de bruyne/,'#f0c6a0','#d9a34f','swept'],[/messi/,'#efc7a5','#6b4935','short'],[/vin[ií]cius/,'#8b5638','#171311','curls'],[/mbapp[eé]/,'#8c593e','#151515','short'],[/neymar/,'#c78d64','#3a241b','fade'],[/cristiano ronaldo/,'#e8b990','#34251e','short'],[/salah/,'#a66b45','#171311','curls'],[/haaland/,'#f0c6a0','#d5b56b','long'],[/modri[cć]/,'#e7bd9b','#b38b55','long'],[/bellingham/,'#875338','#171311','short'],[/rodrygo/,'#a66f4e','#171311','curls'],[/endrick/,'#925a3e','#171311','fade'],[/lamine yamal/,'#b77b59','#171311','curls'],[/raphinha/,'#a96e4b','#171311','fade'],[/harry kane/,'#eac09f','#8a633d','short'],[/son heung-min/,'#d6a27d','#171311','short'],[/bruno fernandes/,'#e0b28e','#34251e','short'],[/bukayo saka/,'#a66b48','#171311','short'],[/jude bellingham/,'#875338','#171311','short'],[/pedri/,'#e4b997','#4b3025','short'],[/gavi/,'#e0b28e','#4a3025','short'],[/lewandowski/,'#e6ba96','#70523a','short'],[/kane/,'#eac09f','#8a633d','short']
   ];
   for(const row of known)if(row[0].test(n))return{skin:row[1],hair:row[2],style:row[3]};
   let h=0;for(let i=0;i<n.length;i++)h=(h*31+n.charCodeAt(i))>>>0;
