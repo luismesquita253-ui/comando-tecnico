@@ -69,7 +69,7 @@ function load(){try{let old=JSON.parse(localStorage.getItem(stateKey));if(old&&o
 function log(msg){let d=document.createElement('div');d.textContent='Estação '+s.season+': '+msg;$('log').prepend(d);while($('log').children.length>10)$('log').lastChild.remove()}
 function count(type){return s.tiles.filter(t=>t.type===type).length}
 function save(){localStorage.setItem(stateKey,JSON.stringify(s));draw()}
-function resizeCanvas(){let w=canvas.parentElement.clientWidth;canvas.width=Math.max(320,w*devicePixelRatio);canvas.height=Math.max(260,w*.68*devicePixelRatio);ctx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0);draw()}
+function resizeCanvas(){let w=canvas.parentElement.clientWidth;canvas.width=Math.max(320,w*devicePixelRatio);canvas.height=Math.max(360*devicePixelRatio,w*.68*devicePixelRatio);ctx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0);draw()}
 function dimensions(){return {w:canvas.width/devicePixelRatio,h:canvas.height/devicePixelRatio}}
 function isoPoint(x,y){let {w}=dimensions(),tw=Math.min(w/(N+1),64),th=tw*.49;return {x:w/2+(x-y)*tw/2,y:34+(x+y)*th/2,tw,th}}
 function poly(points,fill,stroke){ctx.beginPath();points.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.closePath();ctx.fillStyle=fill;ctx.fill();if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=1;ctx.stroke()}}
@@ -103,7 +103,7 @@ document.querySelectorAll('[data-build]').forEach(b=>{let cost={house:[12,4],far
 $('clear').disabled=!['forest','stone','road'].includes(t.type);
 }
 function tileAt(px,py){let best=-1,dist=1e9;for(let y=0;y<N;y++)for(let x=0;x<N;x++){let p=isoPoint(x,y),d=Math.abs(px-p.x)/(p.tw/2)+Math.abs(py-(p.y+p.th/2))/(p.th/2);if(d<1.8&&d<dist){dist=d;best=y*N+x}}return best}
-canvas.addEventListener('click',e=>{if(s.view!=='strategic'){let {w,h}=dimensions(),r=canvas.getBoundingClientRect(),px=(e.clientX-r.left)/r.width*w,py=(e.clientY-r.top)/r.height*h;let idx=Math.floor((px/w)*N)+Math.floor((py/h)*N)*N;s.selected=Math.max(0,Math.min(80,idx));draw();return}let r=canvas.getBoundingClientRect(),pX=(e.clientX-r.left)/r.width*dimensions().w,pY=(e.clientY-r.top)/r.height*dimensions().h,idx=tileAt(pX,pY);if(idx>=0){s.selected=idx;draw()}});
+canvas.addEventListener('click',e=>{if(s.view!=='strategic'){return}let r=canvas.getBoundingClientRect(),pX=(e.clientX-r.left)/r.width*dimensions().w,pY=(e.clientY-r.top)/r.height*dimensions().h,idx=tileAt(pX,pY);if(idx>=0){s.selected=idx;draw()}});
 function build(type){let t=s.tiles[s.selected],cost={house:[12,4],farm:[10,5],lumber:[8,3],quarry:[8,6],market:[14,8],road:[2,0]}[type];if(!cost||!['grass','road'].includes(t.type)||s.wood<cost[0]||s.stone<cost[1])return;s.wood-=cost[0];s.stone-=cost[1];t.type=type;if(type==='house'){s.pop+=2;log('Uma nova família se instalou em Valdória. A população cresceu.')}else log(kinds[type][0]+' foi construído.');save()}
 document.querySelectorAll('[data-build]').forEach(b=>b.onclick=()=>build(b.dataset.build));
 $('clear').onclick=()=>{let t=s.tiles[s.selected];if(t.type==='forest')s.wood+=6;else if(t.type==='stone')s.stone+=5;else if(t.type!=='road')return;t.type='grass';log('O terreno foi preparado para novas construções.');save()};
