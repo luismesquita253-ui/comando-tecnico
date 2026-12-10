@@ -978,6 +978,18 @@ button:active{transform:translateY(1px) scale(.985)}
   .live .live-stat-row{gap:5px}
   .live .live-actions .btn{min-height:36px}
 }
+
+/* ---- v1.57: jogadores ilustrados com diversidade visual e uniformes dos clubes ---- */
+.fd.tactical-pitch{max-width:100%;aspect-ratio:1.7}
+.tactic-player{position:absolute;width:clamp(28px,4.2vw,42px);height:auto;min-height:0;border:0;border-radius:0;background:transparent;box-shadow:none;display:flex;flex-direction:column;align-items:center;gap:0;transform:translate(-50%,-50%);transition:left .45s ease,top .45s ease}
+.tactic-player.home,.tactic-player.away{background:transparent}
+.tactic-player .player-avatar{display:block;width:100%;filter:drop-shadow(0 2px 2px #00180f99)}
+.player-avatar-svg{display:block;width:100%;height:auto;overflow:visible}
+.tactic-player>small{display:block;max-width:64px;padding:1px 3px;border-radius:4px;background:#061a13c9;color:#fff;font:800 7px/1.1 system-ui;text-shadow:0 1px 2px #000;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tactic-player i{display:none}
+.tactical-pitch .pitch-players{z-index:2}
+.tactical-pitch .pitch-team-label{z-index:3}
+@media(max-width:720px){.tactic-player{width:clamp(24px,5vw,34px)}.tactic-player>small{font-size:6px;max-width:48px}}
 </style>
 
 <div id="app"></div>
@@ -1094,7 +1106,7 @@ let squadSearch='',squadPos='Todos';
 const TACTICS={balanced:{name:'Equilibrado',att:0,def:0,desc:'Mantém ataque e defesa em equilíbrio.'},attack:{name:'Ofensivo',att:3.2,def:-2.2,desc:'Cria mais chances, mas deixa espaços atrás.'},defend:{name:'Defensivo',att:-2,def:3.2,desc:'Protege a defesa e reduz o volume ofensivo.'}};
 
 /* ===================== PERFIL (moedas, passe, ajustes) ===================== */
-const VERSION='1.56';
+const VERSION='1.57';
 const PKEY='comando-tecnico-perfil';
 function loadProfile(){let p=null;try{p=JSON.parse(localStorage.getItem(PKEY))}catch(e){}
   const o=Object.assign({coins:100,xp:0,claimed:[],themes:['ouro'],theme:'ouro',speed:0,hard:false,som:true,edits:{},history:[],lastSlot:1},p||{});
@@ -2515,20 +2527,65 @@ function corDe(hex,fora){const n=parseInt(String(hex).slice(1),16),c=[n>>16&255,
   return Object.keys(CORES).filter(k=>k!==fora).sort((a,b)=>dist(c,CORES[a])-dist(c,CORES[b]))[0]}
 const dist=(a,b)=>a.reduce((s,v,i)=>s+(v-b[i])**2,0);
 const BASE_POS=[[5,50],[20,16],[17,38],[17,62],[20,84],[33,50],[40,28],[40,72],[55,18],[58,50],[55,82]];
+
+const KIT_DESIGNS={
+  SAO:{base:'#ffffff',a:'#d71920',b:'#111111',pattern:'sao'},
+  FLA:{base:'#c91e32',a:'#111111',b:'#ffffff',pattern:'stripes'},
+  PAL:{base:'#087a45',a:'#ffffff',b:'#e9f4eb',pattern:'green'},
+  COR:{base:'#f4f4f4',a:'#151515',b:'#d5d5d5',pattern:'white'},
+  SAN:{base:'#f5f5f5',a:'#111111',b:'#d8d8d8',pattern:'white'},
+  GRE:{base:'#0871bb',a:'#111111',b:'#ffffff',pattern:'hoops'},
+  INT:{base:'#d71920',a:'#ffffff',b:'#111111',pattern:'red'},
+  VAS:{base:'#111111',a:'#ffffff',b:'#c91e32',pattern:'diagonal'},
+  BOT:{base:'#111111',a:'#ffffff',b:'#d8d8d8',pattern:'stripes'},
+  CRU:{base:'#0871ce',a:'#ffffff',b:'#d8e9ff',pattern:'blue'},
+  FLU:{base:'#7b1836',a:'#087448',b:'#ffffff',pattern:'tricolor'},
+  BAH:{base:'#0871ce',a:'#d71920',b:'#ffffff',pattern:'tricolor'},
+  CAP:{base:'#111111',a:'#d71920',b:'#ffffff',pattern:'stripes'}
+};
+function kitOf(t){return KIT_DESIGNS[t.code]||{base:t.c1||'#2563eb',a:t.c2||'#ffffff',b:'#ffffff',pattern:t.pat==='stripes'?'stripes':'plain'}}
+function appearanceOf(p){
+  const n=String(p.name||'').toLowerCase();
+  const known=[
+    [/de bruyne/,'#f0c6a0','#d9a34f','swept'],[/messi/,'#efc7a5','#6b4935','short'],[/vin[ií]cius/,'#8b5638','#171311','curls'],[/mbapp[eé]/,'#8c593e','#151515','short'],[/neymar/,'#c78d64','#3a241b','fade'],[/cristiano ronaldo/,'#e8b990','#34251e','short'],[/salah/,'#a66b45','#171311','curls'],[/haaland/,'#f0c6a0','#d5b56b','long'],[/modri[cć]/,'#e7bd9b','#b38b55','long'],[/bellingham/,'#875338','#171311','short'],[/rodrygo/,'#a66f4e','#171311','curls'],[/endrick/,'#925a3e','#171311','fade']
+  ];
+  for(const row of known)if(row[0].test(n))return{skin:row[1],hair:row[2],style:row[3]};
+  let h=0;for(let i=0;i<n.length;i++)h=(h*31+n.charCodeAt(i))>>>0;
+  const skins=['#f2c9a8','#dfaa83','#bd805e','#986344','#74472f','#563522'];
+  const hairs=['#171311','#2b211b','#513526','#9a754c','#d3ad6c'];
+  return{skin:skins[h%skins.length],hair:hairs[(h>>>4)%hairs.length],style:['short','fade','curls','swept'][(h>>>8)%4]};
+}
+function playerAvatar(p,t){
+  const k=kitOf(t),a=appearanceOf(p),id='kit'+String(p.id).replace(/[^a-z0-9]/gi,'');
+  let pattern='';
+  if(k.pattern==='sao')pattern='<path d="M10 25H38V31H10Z" fill="'+k.a+'"/><path d="M10 34H38V38H10Z" fill="'+k.b+'"/>';
+  else if(k.pattern==='stripes')pattern='<path d="M14 24H19V42H14ZM27 24H32V42H27Z" fill="'+k.a+'"/>';
+  else if(k.pattern==='green')pattern='<path d="M8 31H40V35H8Z" fill="'+k.a+'" opacity=".9"/>';
+  else if(k.pattern==='hoops')pattern='<path d="M9 29H39V33H9ZM9 37H39V40H9Z" fill="'+k.a+'"/>';
+  else if(k.pattern==='diagonal')pattern='<path d="M8 38L34 22H41L15 42Z" fill="'+k.a+'"/><path d="M8 28L16 23H22L8 32Z" fill="'+k.b+'"/>';
+  else if(k.pattern==='tricolor')pattern='<path d="M9 29H39V33H9Z" fill="'+k.a+'"/><path d="M9 35H39V39H9Z" fill="'+k.b+'"/>';
+  else if(k.pattern==='red')pattern='<path d="M9 34H39V38H9Z" fill="'+k.a+'"/>';
+  else if(k.pattern==='blue')pattern='<path d="M9 34H39V38H9Z" fill="'+k.a+'"/>';
+  else if(k.pattern==='white')pattern='<path d="M9 34H39V38H9Z" fill="'+k.a+'" opacity=".8"/>';
+  const hair=a.style==='long'?'<path d="M15 10Q24 0 33 10L35 22L31 19L30 12Q24 7 18 12L17 20L13 23Z" fill="'+a.hair+'"/>':a.style==='curls'?'<path d="M14 13Q12 5 18 7Q20 1 25 6Q31 2 33 10Q38 13 33 19L30 15L17 16L14 20Z" fill="'+a.hair+'"/>':'<path d="M14 14Q13 4 24 5Q36 5 34 16L30 13Q23 9 17 15Z" fill="'+a.hair+'"/>';
+  return '<svg class="player-avatar-svg" viewBox="0 0 48 58" role="img" aria-label="Jogador '+esc(p.name)+' com uniforme do '+esc(t.name)+'"><ellipse cx="24" cy="55" rx="13" ry="2.5" fill="#00150f66"/><path d="M16 39L13 56H22L24 43L27 56H36L32 39Z" fill="#182333"/><path d="M12 24Q24 18 36 24L42 43Q33 49 24 47Q15 49 6 43Z" fill="'+k.base+'" stroke="#ffffffbb" stroke-width="1.3"/><g clip-path="url(#'+id+')">'+pattern+'</g><defs><clipPath id="'+id+'"><path d="M12 24Q24 18 36 24L42 43Q33 49 24 47Q15 49 6 43Z"/></clipPath></defs><path d="M19 21H29L31 26H17Z" fill="'+k.a+'"/><rect x="20" y="13" width="8" height="10" rx="3" fill="'+a.skin+'"/><ellipse cx="24" cy="13" rx="8" ry="9" fill="'+a.skin+'"/><path d="M16 14Q14 4 24 4Q35 4 32 15L29 11Q23 8 18 13Z" fill="'+a.hair+'"/>'+hair+'<circle cx="21" cy="14" r=".8" fill="#241c19"/><circle cx="27" cy="14" r=".8" fill="#241c19"/></svg>';
+}
+
 function criaCampo(r){
-  const el=document.createElement('div');
-  el.className='fd tactical-pitch';
-  el.setAttribute('role','img');
-  el.setAttribute('aria-label','Visualização tática da partida, com as duas equipes posicionadas em campo.');
-  const hc=corDe(S.teams[r.h].c1),ac=corDe(S.teams[r.a].c1,hc);
-  const marker=(pos,cor,fora)=>pos.map((p,i)=>{
-    const x=fora?100-p[0]:p[0],y=p[1];
-    return '<span class="tactic-player '+(fora?'away':'home')+'" style="left:'+x+'%;top:'+y+'%;--kit:'+cor+'"><i>'+(i+1)+'</i></span>';
-  }).join('');
+  const el=document.createElement('div');el.className='fd tactical-pitch';el.setAttribute('role','img');
+  el.setAttribute('aria-label','Campo de futebol com jogadores ilustrados e uniformes dos clubes.');
+  const teams=[S.teams[r.h],S.teams[r.a]],ids=[r.h,r.a];
+  const marker=(tid,fora)=>{
+    const t=S.teams[tid],xi=startersOf(tid).slice(0,11);
+    return xi.map((p,i)=>{
+      const pos=BASE_POS[i],x=fora?100-pos[0]:pos[0],y=pos[1];
+      return '<span class="tactic-player '+(fora?'away':'home')+'" style="left:'+x+'%;top:'+y+'%" title="'+esc(p.name)+'"><span class="player-avatar">'+playerAvatar(p,t)+'</span><small>'+esc(surname(p))+'</small></span>';
+    }).join('');
+  };
   el.innerHTML='<div class="pitch-lines"><i class="pitch-half"></i><i class="pitch-circle"></i><i class="pitch-box left"></i><i class="pitch-box right"></i><i class="pitch-goal left"></i><i class="pitch-goal right"></i></div>'+
-    '<div class="pitch-team-label home-label">'+esc(S.teams[r.h].short)+'</div><div class="pitch-team-label away-label">'+esc(S.teams[r.a].short)+'</div>'+
-    '<div class="pitch-players">'+marker(BASE_POS,hc,false)+marker(BASE_POS,ac,true)+'</div>'+
-    '<span class="tactic-ball"></span><div class="pitch-action" aria-live="polite"></div><div class="pitch-caption">VISÃO TÁTICA · 11 x 11</div>';
+    '<div class="pitch-team-label home-label">'+esc(teams[0].short)+'</div><div class="pitch-team-label away-label">'+esc(teams[1].short)+'</div>'+
+    '<div class="pitch-players">'+marker(ids[0],false)+marker(ids[1],true)+'</div>'+
+    '<span class="tactic-ball"></span><div class="pitch-action" aria-live="polite"></div><div class="pitch-caption">VISÃO TÁTICA · UNIFORMES DOS CLUBES</div>';
   return {el,ball:el.querySelector('.tactic-ball'),action:el.querySelector('.pitch-action'),key:''};
 }
 function moveCampo(){
