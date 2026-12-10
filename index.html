@@ -763,6 +763,7 @@ button:active{transform:translateY(1px) scale(.985)}
 .captain-tag{background:color-mix(in srgb,var(--accent) 22%,transparent);color:var(--accent);font-weight:800}
 .match-report .attr{min-height:76px}.match-report .attr b{display:block;font-family:var(--display);font-size:25px}
 .training-focus{display:flex;flex-direction:column;gap:9px}.training-focus>b{font-family:var(--display);font-size:18px}.training-focus small{line-height:1.45}
+.table-form{gap:2px}.table-form .f{width:18px;height:18px;font-size:10px;border-radius:4px}
 </style>
 
 <div id="app"></div>
@@ -879,7 +880,7 @@ let squadSearch='',squadPos='Todos';
 const TACTICS={balanced:{name:'Equilibrado',att:0,def:0,desc:'Mantém ataque e defesa em equilíbrio.'},attack:{name:'Ofensivo',att:3.2,def:-2.2,desc:'Cria mais chances, mas deixa espaços atrás.'},defend:{name:'Defensivo',att:-2,def:3.2,desc:'Protege a defesa e reduz o volume ofensivo.'}};
 
 /* ===================== PERFIL (moedas, passe, ajustes) ===================== */
-const VERSION='1.41';
+const VERSION='1.42';
 const PKEY='comando-tecnico-perfil';
 function loadProfile(){let p=null;try{p=JSON.parse(localStorage.getItem(PKEY))}catch(e){}
   const o=Object.assign({coins:100,xp:0,claimed:[],themes:['ouro'],theme:'ouro',speed:0,hard:false,som:true,edits:{},history:[],lastSlot:1},p||{});
@@ -2160,8 +2161,8 @@ function viewTable(){
   const scorers=Object.values(S.players).filter(p=>p.g>0&&p.tid>=0).sort((a,b)=>b.g-a.g).slice(0,10);
   const last=S.results[S.results.length-1];
   return `<section class="sec"><div class="row-between"><h2>${esc(S.leagueName||'Liga')} ${S.year}</h2><span class="muted">${S.results.length}/${NR()}</span></div>
-  <div class="tbl-wrap"><table><thead><tr><th></th><th>#</th><th style="text-align:left">Clube</th><th>P</th><th>J</th><th>V</th><th>E</th><th>D</th><th>SG</th></tr></thead><tbody>
-  ${tb.map((r,i)=>{const t=S.teams[r.id];return `<tr class="${r.id===S.tid?'me':''} ${i<4?'g4':i>=NT()-4&&tierDe()<nDiv()-1?'z4':''}"><td class="zone"></td><td>${i+1}</td><td class="team">${crest(t,18)}<b>${esc(t.name)}</b></td><td class="p">${r.p}</td><td>${r.j}</td><td>${r.v}</td><td>${r.e}</td><td>${r.d}</td><td>${r.gp-r.gc}</td></tr>`}).join('')}
+  <div class="tbl-wrap"><table><thead><tr><th></th><th>#</th><th style="text-align:left">Clube</th><th>P</th><th>J</th><th>V</th><th>E</th><th>D</th><th>SG</th><th>Forma</th></tr></thead><tbody>
+  ${tb.map((r,i)=>{const t=S.teams[r.id];return `<tr class="${r.id===S.tid?'me':''} ${i<4?'g4':i>=NT()-4&&tierDe()<nDiv()-1?'z4':''}"><td class="zone"></td><td>${i+1}</td><td class="team">${crest(t,18)}<b>${esc(t.name)}</b></td><td class="p">${r.p}</td><td>${r.j}</td><td>${r.v}</td><td>${r.e}</td><td>${r.d}</td><td>${r.gp-r.gc}</td><td><div class="form table-form">${teamRecentForm(r.id).map(x=>`<span class="f ${x}">${x}</span>`).join('')||'—'}</div></td></tr>`}).join('')}
   </tbody></table></div>
   <div class="legend"><span><i style="background:var(--win)"></i>${tierDe()?'Zona de acesso':/^(BRA|ARG|MIN)/.test(S.lg)?'Libertadores':'Champions League'}</span>${tierDe()<nDiv()-1?'<span><i style="background:var(--loss)"></i>Zona de rebaixamento</span>':''}</div></section>
   <div class="auto-grid">
