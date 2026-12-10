@@ -1000,6 +1000,42 @@ button:active{transform:translateY(1px) scale(.985)}
 .shot-pad .shot-path{filter:drop-shadow(0 1px 3px #0009)}
 @keyframes shotNudge{0%,100%{transform:translateX(0)}30%{transform:translateX(-3px)}70%{transform:translateX(3px)}}
 @media(orientation:landscape) and (max-height:560px){.shot-pad{padding:4px 7px}.shot-pad svg{height:clamp(36px,11vh,58px)}}
+
+/* ---- v1.59: painel inicial reorganizado para caber no celular sem cortar cartões ---- */
+@media(orientation:portrait) and (max-width:560px){
+  body:has(.game.v2){overflow:hidden}
+  .game.v2{height:100dvh;min-height:100dvh;display:flex;flex-direction:column;overflow:hidden}
+  .game.v2 .top{position:static;flex:none}
+  .game.v2 main.fit{flex:1;min-height:0;height:auto;overflow:hidden!important;padding:7px 0 5px!important;display:flex;flex-direction:column}
+  .game.v2 main.fit>.hub.jogos{flex:1;min-height:0;width:100%;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr));grid-template-areas:"esc next" "buy sell" "cal tab";gap:6px}
+  .hub.jogos .a-esc{grid-area:esc}.hub.jogos .a-next{grid-area:next}.hub.jogos .a-buy{grid-area:buy}.hub.jogos .a-sell{grid-area:sell}.hub.jogos .a-cal{grid-area:cal}.hub.jogos .a-tab{grid-area:tab}
+  .hub.jogos .hcard{min-height:0;padding:8px;gap:5px;overflow:hidden;border-radius:11px}
+  .hub.jogos .hc-t{font-size:9px;padding-left:5px}
+  .hub.jogos .hc-big{font-size:clamp(15px,4vw,21px)}
+  .hub.jogos .hc-lg{font-size:12px}
+  .hub.jogos .hc-stats{gap:6px;font-size:9px;flex-wrap:wrap}
+  .hub.jogos .hc-stats b{font-size:13px}
+  .hub.jogos .a-next .form-compare{display:none}
+  .hub.jogos .a-next .hc-stats span:nth-child(n+2){display:none}
+  .hub.jogos .a-next .next-row .crest{width:30px;height:auto}
+  .hub.jogos .a-next .btn-row{margin-top:auto;gap:5px}
+  .hub.jogos .a-next .btn-row .btn{min-height:30px;font-size:11px;padding:0 5px}
+  .hub.jogos .a-esc .hc-btns{margin-top:auto}
+  .hub.jogos .a-esc .hc-btns .btn{min-height:28px;font-size:10px}
+  .hub.jogos .a-cal .calendar-teaser-match{gap:5px}
+  .hub.jogos .a-cal .calendar-teaser-match .crest{width:23px;height:auto}
+  .hub.jogos .a-cal .calendar-teaser-match b{font-size:11px}
+  .hub.jogos .a-cal .calendar-count{font-size:8px;padding:4px 6px}
+  .hub.jogos .a-cal .calendar-teaser>small{font-size:9px}
+  .game.v2 .tabs.secnav{position:static!important;flex:none}
+  .game.v2 .tabs.secnav .wrap{padding:5px 8px!important;gap:4px}
+  .game.v2 .tabs.secnav button{min-height:36px!important;font-size:10px!important}
+}
+@media(orientation:portrait) and (max-width:380px){
+  .game.v2 main.fit>.hub.jogos{gap:4px}
+  .hub.jogos .hcard{padding:6px}
+  .hub.jogos .hc-t{font-size:8px}
+}
 </style>
 
 <div id="app"></div>
@@ -1116,7 +1152,7 @@ let squadSearch='',squadPos='Todos';
 const TACTICS={balanced:{name:'Equilibrado',att:0,def:0,desc:'Mantém ataque e defesa em equilíbrio.'},attack:{name:'Ofensivo',att:3.2,def:-2.2,desc:'Cria mais chances, mas deixa espaços atrás.'},defend:{name:'Defensivo',att:-2,def:3.2,desc:'Protege a defesa e reduz o volume ofensivo.'}};
 
 /* ===================== PERFIL (moedas, passe, ajustes) ===================== */
-const VERSION='1.58';
+const VERSION='1.59';
 const PKEY='comando-tecnico-perfil';
 function loadProfile(){let p=null;try{p=JSON.parse(localStorage.getItem(PKEY))}catch(e){}
   const o=Object.assign({coins:100,xp:0,claimed:[],themes:['ouro'],theme:'ouro',speed:0,hard:false,som:true,edits:{},history:[],lastSlot:1},p||{});
