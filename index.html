@@ -817,7 +817,7 @@ const surname=p=>p.name.split(' ').slice(-1)[0];
 let S=null, tab='hub', sec='jogos', mktPos='Todos', live=null, setup={tid:null,coach:''}, pendingSale=null, screen='menu', editDraft=null;
 
 /* ===================== PERFIL (moedas, passe, ajustes) ===================== */
-const VERSION='1.26';
+const VERSION='1.27';
 const PKEY='comando-tecnico-perfil';
 function loadProfile(){let p=null;try{p=JSON.parse(localStorage.getItem(PKEY))}catch(e){}
   const o=Object.assign({coins:100,xp:0,claimed:[],themes:['ouro'],theme:'ouro',speed:0,hard:false,som:true,edits:{},history:[],lastSlot:1},p||{});
@@ -1319,7 +1319,7 @@ function seasonEnd(){
   S.next={div:m.next,adj:m.adj};
   const fired=S.board.conf<15||(meuTier===nDiv()-1&&pos>NT()-4);
   const subiu=nova<meuTier,caiu=nova>meuTier,novaLiga=leagueOf(packOf(S),m.minha).name;
-  const par=m.mov.find(x=>x.de===S.lg),acima=m.mov[meuTier-1],nomes=cs=>cs.map(c=>S.teams.find(t=>t.code===c).name);
+  const par=m.mov.find(x=>x.de===S.lg),acima=m.mov[meuTier-1],nomesPorCodigo=new Map(allTeams(packOf(S)).map(t=>[t.code,t.name])),nomes=cs=>cs.map(c=>nomesPorCodigo.get(c)||c);
   const sobem=acima?nomes(acima.sobe):[],descem=par?nomes(par.cai):[];
   if(subiu)news(`ACESSO! O ${myTeam().name} vai disputar ${novaLiga}.`);if(caiu)news(`O ${myTeam().name} foi rebaixado para ${novaLiga}.`);
   P.coins+=pos===1?100:pos<=4?40:10;P.xp+=pos===1?600:pos<=4?300:100;
