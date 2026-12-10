@@ -990,6 +990,16 @@ button:active{transform:translateY(1px) scale(.985)}
 .tactical-pitch .pitch-players{z-index:2}
 .tactical-pitch .pitch-team-label{z-index:3}
 @media(max-width:720px){.tactic-player{width:clamp(24px,5vw,34px)}.tactic-player>small{font-size:6px;max-width:48px}}
+
+/* ---- v1.58: chute com gesto de arrastar e direção de finalização ---- */
+.shot-pad{position:relative;display:flex;flex-direction:column;gap:4px;width:100%;padding:7px 9px;border:1px solid #ffffff26;border-radius:10px;background:#0b3826;touch-action:none;user-select:none;overflow:hidden}
+.shot-pad>span,.shot-pad>small{font-size:8px;letter-spacing:.1em;font-weight:900;color:#d9f5e5;text-align:center}
+.shot-pad svg{display:block;width:100%;height:clamp(48px,9vh,78px);touch-action:none;overflow:visible}
+.shot-pad.drawing{border-color:var(--accent);box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 25%,transparent)}
+.shot-pad.shot-invalid{border-color:var(--loss);animation:shotNudge .2s ease}
+.shot-pad .shot-path{filter:drop-shadow(0 1px 3px #0009)}
+@keyframes shotNudge{0%,100%{transform:translateX(0)}30%{transform:translateX(-3px)}70%{transform:translateX(3px)}}
+@media(orientation:landscape) and (max-height:560px){.shot-pad{padding:4px 7px}.shot-pad svg{height:clamp(36px,11vh,58px)}}
 </style>
 
 <div id="app"></div>
@@ -1106,7 +1116,7 @@ let squadSearch='',squadPos='Todos';
 const TACTICS={balanced:{name:'Equilibrado',att:0,def:0,desc:'Mantém ataque e defesa em equilíbrio.'},attack:{name:'Ofensivo',att:3.2,def:-2.2,desc:'Cria mais chances, mas deixa espaços atrás.'},defend:{name:'Defensivo',att:-2,def:3.2,desc:'Protege a defesa e reduz o volume ofensivo.'}};
 
 /* ===================== PERFIL (moedas, passe, ajustes) ===================== */
-const VERSION='1.57';
+const VERSION='1.58';
 const PKEY='comando-tecnico-perfil';
 function loadProfile(){let p=null;try{p=JSON.parse(localStorage.getItem(PKEY))}catch(e){}
   const o=Object.assign({coins:100,xp:0,claimed:[],themes:['ouro'],theme:'ouro',speed:0,hard:false,som:true,edits:{},history:[],lastSlot:1},p||{});
@@ -2688,7 +2698,7 @@ function tick(){
   const wait=[300,140,50][live.sp];
   drawLive();live.timer=setTimeout(tick,wait);
 }
-function resolveAttack(choice){
+function resolveAttack(choice,aim){
   if(!live||!live.awaitAction||!live.pendingAction)return;
   const e=live.pendingAction,original=e.t,p=S.players[e.p],xi=startersOf(S.tid).filter(x=>!x.inj);
   const ovr=p?p.ovr:68,pos=p?p.pos:'ATA';
@@ -2696,6 +2706,7 @@ function resolveAttack(choice){
   if(choice==='shoot')chance+=.13+(ovr-70)*.008+(pos==='ATA'?.08:0);
   if(choice==='pass')chance+=.06+(ovr-70)*.006+(['MEI','VOL'].includes(pos)?.08:0);
   if(choice==='cross')chance+=.01+(ovr-70)*.005+(pos==='LAT'?.1:pos==='ATA'?.04:0);
+  if(Number.isFinite(aim)){chance+=(aim-.5)*.18;e.aim=aim}
   chance=clamp(chance,.08,.82);
   if(Math.random()<chance){
     e.t='goal';
@@ -2710,6 +2721,13 @@ function resolveAttack(choice){
   drawLive();live.timer=setTimeout(tick,[420,220,90][live.sp]);
 }
 
+let shotGesture=null;
+function shotPoint(e,pad){const r=pad.getBoundingClientRect();return{x:clamp((e.clientX-r.left)/r.width*100,0,100),y:clamp((e.clientY-r.top)/r.height*46,0,46)}}
+function paintShot(pad,points){const path=pad.querySelector('.shot-path');if(path)path.setAttribute('d',points.map((p,i)=>(i?'L':'M')+p.x.toFixed(1)+' '+p.y.toFixed(1)).join(' '));const end=pad.querySelector('.shot-end');if(end&&points.length){end.setAttribute('cx',points[points.length-1].x);end.setAttribute('cy',points[points.length-1].y);end.setAttribute('opacity','1')}}
+liveEl.addEventListener('pointerdown',e=>{const pad=e.target.closest('.shot-pad');if(!pad||!live||!live.awaitAction)return;shotGesture={pad,id:e.pointerId,points:[shotPoint(e,pad)]};pad.setPointerCapture?.(e.pointerId);pad.classList.add('drawing');e.preventDefault()});
+liveEl.addEventListener('pointermove',e=>{if(!shotGesture||shotGesture.id!==e.pointerId)return;const p=shotPoint(e,shotGesture.pad);const last=shotGesture.points[shotGesture.points.length-1];if(Math.hypot(p.x-last.x,p.y-last.y)>1.2)shotGesture.points.push(p);paintShot(shotGesture.pad,shotGesture.points);e.preventDefault()});
+function finishShotGesture(e){if(!shotGesture||shotGesture.id!==e.pointerId)return;const g=shotGesture;shotGesture=null;g.pad.classList.remove('drawing');const p=shotPoint(e,g.pad);g.points.push(p);paintShot(g.pad,g.points);const first=g.points[0],last=g.points[g.points.length-1],dx=last.x-first.x,dy=last.y-first.y;if(dx>18){const accuracy=clamp(1-Math.abs(dy/dx)*.9,.25,1);resolveAttack('shoot',accuracy)}else{g.pad.classList.add('shot-invalid');setTimeout(()=>g.pad.classList.remove('shot-invalid'),350)}}
+liveEl.addEventListener('pointerup',finishShotGesture);liveEl.addEventListener('pointercancel',finishShotGesture);
 function drawLive(){
   cid=0;const r=live.res,H=S.teams[r.h],A=S.teams[r.a];
   const evs=r.ev.filter(e=>(live.done||e.m<=live.min)&&!(live.awaitAction&&e===live.pendingAction));
@@ -2725,7 +2743,7 @@ function drawLive(){
       <div class="live-stat-teams"><span>${esc(H.short)}</span><span>${esc(A.short)}</span></div>
       ${statRow('Finalizações','shots')}${statRow('Cartões amarelos','cards')}${statRow('Lesões','inj')}
     </section>
-    <div class="live-actions">${live.awaitAction?'<div class="play-callout"><b>ATAQUE PERIGOSO!</b><small>Escolha a jogada tocando em uma opção.</small><div class="play-options"><button class="btn" data-act="play:pass">Tocar</button><button class="btn primary" data-act="play:shoot">Chutar</button><button class="btn" data-act="play:cross">Cruzar</button></div></div>':live.done?'<button class="btn primary" data-act="live-done">Ver resultado da rodada</button>':live.paused?'<button class="btn" data-act="subs">Substituir</button><button class="btn primary" data-act="half2">Começar 2º tempo</button>':live.half2?'<button class="btn" data-act="live-end">Ir para o fim do jogo</button>':'<button class="btn" data-act="live-half">Ir para o intervalo</button>'}</div>
+    <div class="live-actions">${live.awaitAction?'<div class="play-callout"><b>ATAQUE PERIGOSO!</b><small>Desenhe uma linha até o gol ou escolha uma jogada.</small><div class="shot-pad" aria-label="Arraste o dedo da bola em direção ao gol"><span>DESENHE A TRAJETÓRIA</span><svg viewBox="0 0 100 46" preserveAspectRatio="none"><rect x="1" y="1" width="98" height="44" rx="5" fill="#17633f" stroke="#ffffff88"/><path d="M50 1V45M50 14A9 9 0 0 0 50 32" fill="none" stroke="#ffffff66"/><rect x="84" y="12" width="14" height="22" fill="none" stroke="#ffffffcc" stroke-width="1.2"/><circle cx="11" cy="23" r="3.2" fill="#fff" stroke="#172033" stroke-width="1.4"/><path class="shot-path" d="" fill="none" stroke="#f3c34f" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><circle class="shot-end" cx="11" cy="23" r="2" fill="#f3c34f" opacity="0"/></svg><small>ARRASTE DA BOLA ATÉ UM CANTO DO GOL</small></div><div class="play-options"><button class="btn" data-act="play:pass">Tocar</button><button class="btn primary" data-act="play:shoot">Chutar</button><button class="btn" data-act="play:cross">Cruzar</button></div></div>':live.done?'<button class="btn primary" data-act="live-done">Ver resultado da rodada</button>':live.paused?'<button class="btn" data-act="subs">Substituir</button><button class="btn primary" data-act="half2">Começar 2º tempo</button>':live.half2?'<button class="btn" data-act="live-end">Ir para o fim do jogo</button>':'<button class="btn" data-act="live-half">Ir para o intervalo</button>'}</div>
     </div>
     <div class="live-feed-wrap"><div class="live-feed-title"><b>MOMENTOS DA PARTIDA</b><span>${live.feed.length} eventos</span></div>
     <ol class="feed">${live.feed.length?live.feed.map(e=>e.t==='ht'?'<li class="ht"><b class="m"></b><span>'+esc(e.txt)+'</span></li>':'<li class="'+e.t+'"><b class="m num">'+e.m+"'</b><span>"+evText(e,r)+'</span></li>').join(''):'<li class="ht"><b class="m"></b><span>Bola rolando…</span></li>'}</ol></div>
