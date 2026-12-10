@@ -963,6 +963,7 @@ function myPos(){if(!S.results.length)return expRank(S.tid);return table().findI
 function myRow(){return table().find(x=>x.id===S.tid)}
 function myFixture(){return S.schedule[S.round].find(([h,a])=>h===S.tid||a===S.tid)}
 function myForm(){const out=[];for(let r=S.results.length-1;r>=0&&out.length<5;r--){const m=S.results[r].find(x=>x.h===S.tid||x.a===S.tid);const mine=m.h===S.tid?m.hg:m.ag,their=m.h===S.tid?m.ag:m.hg;out.unshift(mine>their?'V':mine<their?'D':'E')}return out}
+function formFor(tid){const out=[];for(let r=S.results.length-1;r>=0&&out.length<5;r--){const rd=S.results[r]||[],m=rd.find(x=>x.h===tid||x.a===tid);if(!m)continue;const mine=m.h===tid?m.hg:m.ag,their=m.h===tid?m.ag:m.hg;out.unshift(mine>their?'V':mine<their?'D':'E')}return out}
 
 /* ===================== MOTOR DE PARTIDA ===================== */
 const WA={GOL:0,ZAG:.15,LAT:.35,VOL:.4,MEI:.9,ATA:1},WD={GOL:1.3,ZAG:1,LAT:.7,VOL:.8,MEI:.25,ATA:.05};
@@ -1702,12 +1703,12 @@ function viewHub(){
   const me=myTeam(),row=myRow(),pos=myPos(),ls=lineStats(S.tid),sq=squad(S.tid),needSp=!S.sponsors.master||!S.sponsors.sec;
   if(sec==='jogos'){
     if(S.round>=NR()&&S.summary)return viewSummary();
-    const [h,a]=myFixture(),H=S.teams[h],A=S.teams[a],home=h===S.tid,opp=home?A:H,ro=rating(startersOf(opp.id)),form=myForm();
+    const [h,a]=myFixture(),H=S.teams[h],A=S.teams[a],home=h===S.tid,opp=home?A:H,ro=rating(startersOf(opp.id)),form=myForm(),oppForm=formFor(opp.id),threat=squad(opp.id).filter(p=>p.g>0).sort((x,y)=>y.g-x.g)[0];
     return `<div class="hub jogos">
     ${hcard('Gerenciar escalação',`<div class="hc-big">${S.formation} · ${lineupOk()?'Time completo':'Escalação incompleta'}</div><div class="hc-stats"><span>DEF <b class="num">${ls.def}</b></span><span>MEI <b class="num">${ls.mei}</b></span><span>ATA <b class="num">${ls.ata}</b></span></div><div class="hc-btns"><span class="btn" data-act="auto">Autoescalar</span></div>`,'tab:squad','a-esc')}
     <div class="hcard next a-next"><div class="hc-t"><span>Próxima partida</span></div><div class="hc-lg">${esc(S.leagueName||'Liga')}</div><small class="muted">Rodada ${S.round+1} · ${home?'Em casa':'Fora de casa'}</small>
-      <div class="next-row">${crest(opp,46)}<div><b class="hc-big">${esc(opp.name)} (${home?'C':'F'})</b><div class="hc-stats"><span>Força <b class="num">${ro.ovr}</b></span></div></div></div>
-      ${form.length?`<div class="form">${form.map(x=>`<span class="f ${x}">${x}</span>`).join('')}</div>`:''}
+      <div class="next-row">${crest(opp,46)}<div><b class="hc-big">${esc(opp.name)} (${home?'C':'F'})</b><div class="hc-stats"><span>Força <b class="num">${ro.ovr}</b></span><span>Últimos jogos</span></div>${oppForm.length?`<div class="form">${oppForm.map(x=>`<span class="f ${x}">${x}</span>`).join('')}</div>`:'<small class="muted">Sem resultados anteriores nesta temporada</small>'}${threat?`<small class="muted" style="display:block;margin-top:5px">Artilheiro: ${esc(threat.name)} · ${threat.g} gol(s)</small>`:''}</div></div>
+      ${form.length?`<div class="hc-stats"><span>Sua forma recente</span></div><div class="form">${form.map(x=>`<span class="f ${x}">${x}</span>`).join('')}</div>`:''}
       <div class="btn-row"><button class="btn primary" data-act="play">Jogar</button><button class="btn" data-act="sim">Simular</button></div></div>
     ${hcard('Comprar','<div class="hc-lg">Reforços ‹</div>','tab:market','a-buy')}
     ${hcard('Vender',`<div class="hc-big">${S.bids.length} proposta${S.bids.length===1?'':'s'}</div>`,'tab:out','a-sell')}
