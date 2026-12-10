@@ -762,6 +762,7 @@ button:active{transform:translateY(1px) scale(.985)}
 .form-compare{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:10px;border-radius:11px;background:rgba(255,255,255,.035)}.form-compare small{display:block;color:var(--muted);font-size:10px;font-weight:800;letter-spacing:.8px;margin-bottom:6px}
 .captain-tag{background:color-mix(in srgb,var(--accent) 22%,transparent);color:var(--accent);font-weight:800}
 .match-report .attr{min-height:76px}.match-report .attr b{display:block;font-family:var(--display);font-size:25px}
+.training-focus{display:flex;flex-direction:column;gap:9px}.training-focus>b{font-family:var(--display);font-size:18px}.training-focus small{line-height:1.45}
 </style>
 
 <div id="app"></div>
@@ -878,7 +879,7 @@ let squadSearch='',squadPos='Todos';
 const TACTICS={balanced:{name:'Equilibrado',att:0,def:0,desc:'Mantém ataque e defesa em equilíbrio.'},attack:{name:'Ofensivo',att:3.2,def:-2.2,desc:'Cria mais chances, mas deixa espaços atrás.'},defend:{name:'Defensivo',att:-2,def:3.2,desc:'Protege a defesa e reduz o volume ofensivo.'}};
 
 /* ===================== PERFIL (moedas, passe, ajustes) ===================== */
-const VERSION='1.40';
+const VERSION='1.41';
 const PKEY='comando-tecnico-perfil';
 function loadProfile(){let p=null;try{p=JSON.parse(localStorage.getItem(PKEY))}catch(e){}
   const o=Object.assign({coins:100,xp:0,claimed:[],themes:['ouro'],theme:'ouro',speed:0,hard:false,som:true,edits:{},history:[],lastSlot:1},p||{});
@@ -1437,9 +1438,12 @@ function upgrade(kind){
   news(`${kind==='ct'?'Centro de treinamento':'Base'} melhorado para o nível ${kind==='ct'?S.ct:S.base}.`);save();render();toast('Instalação melhorada.');
 }
 function rhythm(p){return p.ovr>=p.pot?0:clamp(1+Math.round(S.ct/6+(p.pot-p.ovr)/5+(p.age<=21?1:0)),1,5)}
+const TRAINING={balanced:'Evolução equilibrada em todas as posições.',attack:'Prioriza atacantes e pontas.',midfield:'Prioriza meio-campistas e volantes.',defense:'Prioriza zagueiros, laterais e goleiros.'};
+function trainingGroup(pos){return pos==='ATA'?'attack':['MEI','VOL'].includes(pos)?'midfield':'defense'}
 function weekly(um,won,draw){
   ensure();
-  squad(S.tid).forEach(p=>{if(p.ovr>=p.pot||p.age>31)return;const af=p.age<=21?1.5:p.age<=25?1:.5;if(Math.random()<(.012+S.ct*.0035)*af){p.ovr++;p.val=valueOf(p)}});
+  const focus=TRAINING[S.trainingFocus]?S.trainingFocus:'balanced';
+  squad(S.tid).forEach(p=>{if(p.ovr>=p.pot||p.age>31)return;const af=p.age<=21?1.5:p.age<=25?1:.5,boost=focus==='balanced'?1:trainingGroup(p.pos)===focus?1.8:.55;if(Math.random()<(.012+S.ct*.0035)*af*boost){p.ovr++;p.val=valueOf(p)}});
   const home=um.h===S.tid;
   S.fans.ap=clamp(S.fans.ap+(won?(home?3:2):draw?0:(home?-4:-2)),10,100);
   S.fans.conf=clamp(S.fans.conf+(won?3:draw?0:-3),10,100);
@@ -1491,6 +1495,7 @@ function viewCT(){
   const rows=all.slice(ctPage*per,ctPage*per+per);
   return `<div class="det"><div class="card ctbox"><div class="row-between"><div><b style="font-family:var(--display);font-size:22px">Nível do centro de treinamento</b><div style="display:flex;gap:10px;align-items:center;margin-top:4px">${starsHtml(Math.max(.5,Math.round(S.ct/4*2)/2))}<span class="num"><b>${S.ct}</b> / 20</span></div><small class="muted">Quanto mais alto o nível, mais rápido seus jogadores evoluem. Treina toda semana.</small></div>
     <button class="btn primary" data-act="up:ct" ${S.ct>=20||S.money<ctCost()?'disabled':''}>${S.ct>=20?'Nível máximo':'Melhorar · '+money(ctCost())}</button></div></div>
+  <div class="card training-focus"><b>Foco semanal do treino</b><div class="chips">${Object.entries({balanced:'Equilibrado',attack:'Ataque',midfield:'Meio-campo',defense:'Defesa'}).map(([k,v])=>`<button class="chip ${(S.trainingFocus||'balanced')===k?'on':''}" data-act="training:${k}">${v}</button>`).join('')}</div><small class="muted">${TRAINING[S.trainingFocus||'balanced']||TRAINING.balanced} A escolha altera as chances de evolução por posição.</small></div>
   <div class="card" style="padding:6px 0"><div class="trow head"><span>Jogador</span><span>Ida.</span><span>Ger</span><span>Potencial</span><span>Ritmo</span></div>
   ${rows.length?rows.map(p=>`<button class="trow" data-act="player:${p.id}"><span><span class="pos ${p.pos}">${p.pos}</span> <b>${esc(p.name)}</b></span><span class="num">${p.age}</span><span class="num">${p.ovr}</span><span class="num" style="color:var(--accent)">${potRange(p)}</span>${arrows(rhythm(p))}</button>`).join(''):'<p class="muted" style="padding:14px;margin:0">Todo o elenco já atingiu o potencial.</p>'}
   <div class="row-between" style="padding:8px 14px"><span class="muted num" style="font-size:12px">${all.length?`${ctPage*per+1}–${Math.min(all.length,ctPage*per+per)} de ${all.length}`:''}</span><div style="display:flex;gap:6px"><button class="btn" data-act="ctp:-1" ${ctPage<=0?'disabled':''}>‹</button><button class="btn" data-act="ctp:1" ${ctPage>=pages-1?'disabled':''}>›</button></div></div></div>
@@ -2506,6 +2511,7 @@ document.addEventListener('click',e=>{
     case'sell':sellFlow(+arg);break;
     case'sale-more':if(Math.random()<.55){pendingSale.price=Math.round(pendingSale.price*1.15/1e4)*1e4;pendingSale.haggled=true;saleSheet();toast('Eles aceitaram pagar mais.')}else{closeSheet();toast('O clube desistiu da negociação.')}break;
     case'sale-yes':{const p=S.players[pendingSale.id],c=S.teams[pendingSale.club],price=pendingSale.price;p.tid=c.id;p.st=false;S.money+=price;S.acc.inc.vendas+=price;news(`Vendido: ${p.name} para o ${c.name} por ${money(price)}.`);if(!lineupOk())autoLineup();save();closeSheet();toast(`${p.name} vendido por ${money(price)}.`);render();break}
+    case'training':if(TRAINING[arg]){S.trainingFocus=arg;save();render();toast('Foco de treino atualizado.')}break;
     case'tactic':if(TACTICS[arg]){S.tactic=arg;save();render();toast('Estratégia alterada: '+TACTICS[arg].name+'.')}break;
     case'form':S.formation=arg;autoLineup();save();render();break;
     case'auto':autoLineup();save();render();toast('Time escalado com os melhores.');break;
