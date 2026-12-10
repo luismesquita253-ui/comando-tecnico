@@ -211,4 +211,57 @@ test.describe('Comando Técnico — testes de fluxo', () => {
     expect(pageErrors, 'erros JavaScript durante um lance controlado').toEqual([]);
   });
 
+
+  test('abre o calendário com a próxima partida em cinco dias', async ({ page }) => {
+    const pageErrors = [];
+    page.on('pageerror', error => pageErrors.push(error.message));
+    await page.goto('/');
+    await page.locator('[data-act="go:career"]').click();
+    await page.locator('[data-act="new-slot:1"]').click();
+    await page.locator('[data-act="go:newleague"]').click();
+    await page.locator('[data-act="fpais:Brasil"]').click();
+    await page.locator('[data-act="go:newteam"]').click();
+    await page.locator('[data-act^="ftid:"]').first().click();
+    await page.locator('#coachName').fill('Treinador do Calendário');
+    await page.locator('[data-act="fstart"]').click();
+    await page.locator('[data-act="sec:calendar"]').click();
+    await expect(page.locator('.calendar-screen')).toBeVisible();
+    await expect(page.locator('.calendar-count').first()).toContainText(/5 DIAS/);
+    await expect(page.locator('.calendar-versus')).toBeVisible();
+    await expect(page.locator('.calendar-fixture')).toHaveCount(8);
+    await expect(page.locator('.calendar-screen')).not.toContainText(/classificação da liga/i);
+    expect(pageErrors, 'erros JavaScript na agenda').toEqual([]);
+  });
+
+  test('exibe avatares com uniformes e permite desenhar o chute', async ({ page }) => {
+    const pageErrors = [];
+    page.on('pageerror', error => pageErrors.push(error.message));
+    await page.goto('/');
+    await page.evaluate(() => {
+      const profile = JSON.parse(localStorage.getItem('comando-tecnico-perfil') || '{}');
+      profile.speed = 2;
+      localStorage.setItem('comando-tecnico-perfil', JSON.stringify(profile));
+    });
+    await page.locator('[data-act="go:career"]').click();
+    await page.locator('[data-act="new-slot:1"]').click();
+    await page.locator('[data-act="go:newleague"]').click();
+    await page.locator('[data-act="fpais:Brasil"]').click();
+    await page.locator('[data-act="go:newteam"]').click();
+    await page.locator('[data-act^="ftid:"]').first().click();
+    await page.locator('#coachName').fill('Treinador de Teste');
+    await page.locator('[data-act="fstart"]').click();
+    await page.locator('[data-act="play"]').click();
+    await expect(page.locator('#live')).toBeVisible();
+    await expect(page.locator('.player-avatar-svg')).toHaveCount(22);
+    await expect(page.locator('.shot-pad')).toBeVisible({ timeout: 25000 });
+    const pad = await page.locator('.shot-pad').boundingBox();
+    expect(pad).toBeTruthy();
+    const y = pad.y + pad.height * 0.5;
+    await page.mouse.move(pad.x + pad.width * 0.12, y);
+    await page.mouse.down();
+    await page.mouse.move(pad.x + pad.width * 0.9, y, { steps: 8 });
+    await page.mouse.up();
+    await expect(page.locator('.play-options')).toHaveCount(0);
+    expect(pageErrors, 'erros JavaScript durante o chute por gesto').toEqual([]);
+  });
 });
