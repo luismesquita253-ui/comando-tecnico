@@ -55,7 +55,7 @@ const fs = require('node:fs/promises');
     await page.locator('[data-act="go:newleague"]').click();
     await page.locator('[data-act="fpais:Brasil"]').click();
     await page.locator('[data-act="go:newteam"]').click();
-    await page.locator('[data-act="fmore:1"]').click();
+    // Selecionar um dos clubes iniciais gratuitos, sem abrir a lista de clubes bloqueados.
     await page.locator('[data-act^="ftid:"]').first().click();
     console.log('CHECK 6: create career');
     await page.locator('[data-act="fstart"]').click();
