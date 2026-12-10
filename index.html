@@ -2667,7 +2667,7 @@ document.addEventListener('click',e=>{
     case'go':tryLandscape();screen=b.dataset.act.slice(3);if(arg!=='edit')editDraft=null;render();window.scrollTo(0,0);break;
     case'continue':{tryLandscape();const sv=savedCareer();if(!sv){toast('Nenhuma carreira salva.');break}S=sv;tab='hub';screen='game';render();window.scrollTo(0,0);break}
     case'load':{tryLandscape();const sv=loadSlot(+arg);if(!sv){toast('Não foi possível abrir o jogo salvo.');break}S=sv;P.lastSlot=+arg;saveP();tab='hub';screen='game';render();window.scrollTo(0,0);break}
-    case'new-slot':flow={slot:+arg,pack:P.pack,lg:null,tid:null,built:null};S=null;screen='newpack';render();window.scrollTo(0,0);break;
+    case'new-slot':tryLandscape();flow={slot:+arg,pack:P.pack,lg:null,tid:null,built:null};S=null;screen='newpack';render();window.scrollTo(0,0);break;
     case'del-slot':confirmSheet('Apagar carreira?','Todo o progresso deste espaço será perdido. Suas moedas continuam.','del-slot-ok:'+arg,'Sim, apagar');break;
     case'del-slot-ok':delSlot(+arg);closeSheet();render();break;
     case'fpack':flow.pack=arg;flow.lg=null;flow.tid=null;flow.built=null;flow.country=null;flow.more=false;P.pack=arg;saveP();render();break;
