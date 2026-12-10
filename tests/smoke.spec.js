@@ -35,6 +35,9 @@ test.describe('Comando Técnico — testes de fluxo', () => {
     await expect(page.locator('#sheet')).toBeVisible();
     await page.locator('[data-act="close"]').click();
     await expect(page.locator('.hdr-mid')).toContainText(/Rodada 2/i);
+    await page.reload();
+    await expect(page.locator('.game.v2')).toBeVisible();
+    await expect(page.locator('.hdr-mid')).toContainText(/Rodada 2/i);
     expect(pageErrors, 'erros JavaScript durante a carreira').toEqual([]);
   });
 
