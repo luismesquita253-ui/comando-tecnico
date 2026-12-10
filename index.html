@@ -40,6 +40,19 @@
 .live-feed-wrap{display:flex;flex-direction:column;gap:9px;min-width:0}
 .live-feed-title{padding:0 2px}
 @media(max-width:560px){.live-stat-card{padding:10px}.live-stat-row{gap:6px}}
+
+/* ---- v1.53: acabamento visual e leitura das estatísticas ---- */
+.live-stat-row i b{background:var(--home-kit,var(--accent))}
+.live-stat-row i u{background:var(--away-kit,#8b93a7)}
+.fd.tactical-pitch{isolation:isolate}
+.fd.tactical-pitch:after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 42%,#03170f35 100%);z-index:1}
+.tactic-player{z-index:2}
+.tactic-ball{z-index:4;animation:ballPulse 1.8s ease-in-out infinite}
+.tactical-pitch.is-paused .tactic-ball{animation-play-state:paused}
+.tactical-pitch.has-goal .tactic-ball{box-shadow:0 0 0 6px #f6d36555,0 0 18px #f6d365}
+.pitch-action{z-index:5}
+@keyframes ballPulse{0%,100%{box-shadow:0 0 0 3px #ffffff2b,0 2px 5px #0008}50%{box-shadow:0 0 0 6px #ffffff35,0 2px 8px #0009}}
+@media(prefers-reduced-motion:reduce){.tactic-ball{animation:none;transition:none}.tactical-pitch.has-goal .pitch-action{animation:none}}
 </style></head><body>
 <title>Comando Técnico</title>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -925,7 +938,7 @@ let squadSearch='',squadPos='Todos';
 const TACTICS={balanced:{name:'Equilibrado',att:0,def:0,desc:'Mantém ataque e defesa em equilíbrio.'},attack:{name:'Ofensivo',att:3.2,def:-2.2,desc:'Cria mais chances, mas deixa espaços atrás.'},defend:{name:'Defensivo',att:-2,def:3.2,desc:'Protege a defesa e reduz o volume ofensivo.'}};
 
 /* ===================== PERFIL (moedas, passe, ajustes) ===================== */
-const VERSION='1.52';
+const VERSION='1.53';
 const PKEY='comando-tecnico-perfil';
 function loadProfile(){let p=null;try{p=JSON.parse(localStorage.getItem(PKEY))}catch(e){}
   const o=Object.assign({coins:100,xp:0,claimed:[],themes:['ouro'],theme:'ouro',speed:0,hard:false,som:true,edits:{},history:[],lastSlot:1},p||{});
@@ -2441,14 +2454,13 @@ function drawLive(){
   const evs=r.ev.filter(e=>live.done||e.m<=live.min);
   const stats={h:{shots:0,cards:0,inj:0},a:{shots:0,cards:0,inj:0}};
   evs.forEach(e=>{const t=stats[e.s];if(!t)return;if(e.t==='goal'||e.t==='chance')t.shots++;if(e.t==='card')t.cards++;if(e.t==='inj')t.inj++});
-  const maxShots=Math.max(1,stats.h.shots,stats.a.shots);
-  const statRow=(label,key)=>'<div class="live-stat-row"><span class="num">'+stats.h[key]+'</span><div><small>'+label+'</small><i><b style="width:'+(stats.h[key]/maxShots*100)+'%"></b><u style="width:'+(stats.a[key]/maxShots*100)+'%"></u></i></div><span class="num">'+stats.a[key]+'</span></div>';
+  const statRow=(label,key)=>{const max=Math.max(1,stats.h[key],stats.a[key]);return '<div class="live-stat-row"><span class="num">'+stats.h[key]+'</span><div><small>'+label+'</small><i><b style="width:'+(stats.h[key]/max*100)+'%"></b><u style="width:'+(stats.a[key]/max*100)+'%"></u></i></div><span class="num">'+stats.a[key]+'</span></div>'};
   liveEl.innerHTML=`<div class="live"><div class="live-main">
     <div class="live-top"><span>Rodada ${S.round+1} · ${esc(S.leagueName||'Liga')}</span>${live.done?'':`<button class="chip" data-act="speed">Velocidade ${['1x','2x','4x'][live.sp]}</button>`}</div>
     <div class="board"><div class="t">${crest(H,58)}<b>${esc(H.name)}</b></div><div class="sc"><div class="num">${live.hg}-${live.ag}</div><em class="num">${live.done?'FIM':Math.min(live.min,90)+(live.min>90?'+'+(live.min-90):'')+"'"}</em></div><div class="t">${crest(A,58)}<b>${esc(A.name)}</b></div></div>
     <div class="clockbar"><i style="width:${Math.min(100,live.min/r.end*100)}%"></i></div>
     <div id="fdHost"></div>
-    <section class="live-stat-card"><div class="live-stat-head"><b>ESTATÍSTICAS DA PARTIDA</b><span>${Math.min(live.min,90)}'</span></div>
+    <section class="live-stat-card" style="--home-kit:${corDe(H.c1)};--away-kit:${corDe(A.c1,corDe(H.c1))}"><div class="live-stat-head"><b>ESTATÍSTICAS DA PARTIDA</b><span>${Math.min(live.min,90)}'</span></div>
       <div class="live-stat-teams"><span>${esc(H.short)}</span><span>${esc(A.short)}</span></div>
       ${statRow('Finalizações','shots')}${statRow('Cartões amarelos','cards')}${statRow('Lesões','inj')}
     </section>
