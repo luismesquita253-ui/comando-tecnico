@@ -53,6 +53,89 @@
 .pitch-action{z-index:5}
 @keyframes ballPulse{0%,100%{box-shadow:0 0 0 3px #ffffff2b,0 2px 5px #0008}50%{box-shadow:0 0 0 6px #ffffff35,0 2px 8px #0009}}
 @media(prefers-reduced-motion:reduce){.tactic-ball{animation:none;transition:none}.tactical-pitch.has-goal .pitch-action{animation:none}}
+
+/* ---- v1.54: formação horizontal, banco 3x3 e lances controlados por toque ---- */
+.squad-screen{display:flex;flex-direction:column;gap:10px;min-width:0}
+.squad-heading,.bench-heading,.squad-pitch-foot{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.squad-heading h2{margin:2px 0 0;font-family:var(--display);font-size:clamp(20px,3vh,28px)}
+.squad-heading .eyebrow{font-size:9px;font-weight:900;letter-spacing:.16em;color:var(--accent)}
+.squad-payroll{text-align:right;display:flex;flex-direction:column;gap:1px}
+.squad-payroll b{font:800 17px var(--display)}
+.squad-payroll small,.bench-heading small{font-size:10px;color:var(--muted)}
+.squad-grid{display:grid;grid-template-columns:minmax(0,2.1fr) minmax(205px,.9fr);gap:12px;align-items:stretch}
+.squad-grid>.sec{min-width:0;margin:0}
+.squad-screen .pitch-col{display:flex;flex-direction:column;gap:8px;padding:10px}
+.squad-form-row{margin:0;align-items:center;flex-wrap:nowrap}
+.squad-form-row .chips{gap:5px;flex-wrap:nowrap;min-width:0}
+.squad-form-row .chip{padding:7px 10px;font-size:11px}
+.squad-form-row .btn{white-space:nowrap;padding:8px 10px;font-size:11px}
+.squad-screen .formation-pitch{position:relative;width:100%;max-width:none;margin:0;aspect-ratio:16/9;min-height:220px;max-height:48vh;border:2px solid #b7d8b866;border-radius:10px;overflow:hidden;background:repeating-linear-gradient(90deg,#17643e 0 10%,#1d7047 10% 20%);box-shadow:inset 0 0 28px #001d1180}
+.formation-pitch:before{content:"";position:absolute;inset:3%;border:2px solid #ffffff9a;pointer-events:none}
+.formation-pitch:after{content:"";position:absolute;left:50%;top:3%;bottom:3%;border-left:2px solid #ffffff9a;pointer-events:none}
+.formation-pitch .formation-half{position:absolute;left:50%;top:50%;width:18%;aspect-ratio:1;border:2px solid #ffffff9a;border-radius:50%;transform:translate(-50%,-50%)}
+.formation-pitch .formation-circle{position:absolute;left:50%;top:50%;width:5px;height:5px;background:#fff;border-radius:50%;transform:translate(-50%,-50%)}
+.formation-pitch .formation-box{position:absolute;top:27%;height:46%;width:12%;border:2px solid #ffffff9a}
+.formation-pitch .formation-box.left{left:3%}.formation-pitch .formation-box.right{right:3%}
+.formation-pitch .formation-goal{position:absolute;top:39%;height:22%;width:3%;border:2px solid #ffffff9a}
+.formation-pitch .formation-goal.left{left:0}.formation-pitch .formation-goal.right{right:0}
+.squad-screen .dot{position:absolute;z-index:2;left:auto;top:auto;width:clamp(44px,7vw,68px);transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:2px;padding:0;background:transparent;touch-action:manipulation}
+.squad-screen .dot i{font-style:normal;width:clamp(25px,4.3vh,36px);height:clamp(25px,4.3vh,36px);border:2px solid #fff;border-radius:50%;display:grid;place-items:center;background:var(--accent);color:#122033;font:900 12px var(--display);box-shadow:0 2px 6px #001b14aa}
+.squad-screen .dot.gk i{background:#f2c34e}
+.squad-screen .dot span{max-width:100%;padding:1px 4px;border-radius:4px;background:#071b16d9;color:#fff;font-size:9px;font-weight:800;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pitch-direction{position:absolute;right:9px;bottom:7px;color:#ffffffa8;font:800 8px system-ui;letter-spacing:.12em;pointer-events:none}
+.squad-pitch-foot{font-size:10px;color:var(--muted)}
+.squad-pitch-foot b{color:var(--accent);font-size:12px}
+.squad-warning{padding:7px 10px;font-size:11px}
+.squad-screen .banco{display:flex;flex-direction:column;gap:9px;padding:10px}
+.bench-heading h3{margin:0;font-family:var(--display);font-size:18px}
+.bench-count{display:grid;place-items:center;width:27px;height:27px;border-radius:8px;background:var(--surface-2);color:var(--accent);font:900 14px var(--display)}
+.squad-screen .bench{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr));gap:7px;max-width:none;width:100%;flex:1;margin:0;padding:0;border:0;background:transparent}
+.squad-screen .bq{position:relative;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:2px;min-width:0;min-height:52px;max-height:none;aspect-ratio:auto;padding:5px 6px;border:1px solid var(--line);border-radius:9px;background:linear-gradient(145deg,var(--surface-2),var(--surface));text-align:left;overflow:hidden}
+.squad-screen .bench-player:active{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,var(--surface))}
+.bench-role{font-size:8px;font-weight:900;letter-spacing:.08em;color:var(--muted)}
+.bench-player>b{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:clamp(9px,1.5vh,12px)}
+.bench-player>strong{position:absolute;right:5px;bottom:4px;color:var(--accent);font:900 14px var(--display)}
+.bench-empty{align-items:center!important;justify-content:center!important;color:var(--muted);opacity:.5}
+.bench-all{margin-top:auto;padding:8px 6px;font-size:11px}
+.squad-tactics{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:5px 14px;padding:9px 12px}
+.tactic-title{display:flex;flex-direction:column;gap:2px}
+.tactic-title b{font-family:var(--display);font-size:14px}
+.tactic-title small{font-size:9px;color:var(--muted)}
+.squad-tactics .chips{gap:5px}
+.squad-tactics .chip{padding:6px 10px;font-size:10px}
+.squad-tactics>small{grid-column:2;font-size:10px}
+.squad-all-list{max-height:52vh;overflow:auto}
+.play-callout{display:flex;flex-direction:column;gap:7px;width:100%;padding:9px 11px;border:1px solid color-mix(in srgb,var(--accent) 50%,var(--line));border-radius:12px;background:linear-gradient(145deg,color-mix(in srgb,var(--accent) 12%,var(--surface)),var(--surface))}
+.play-callout>b{font:900 12px var(--display);letter-spacing:.12em;color:var(--accent)}
+.play-callout>small{font-size:10px;color:var(--muted)}
+.play-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.play-options .btn{min-width:0;padding:10px 5px;font-size:12px}
+.fd.ph{aspect-ratio:16/10;max-height:46vh;border-radius:12px;overflow:hidden;border:1px solid #ffffff44;box-shadow:0 8px 22px #0004}
+.fd.ph canvas{display:block;width:100%!important;height:100%!important;object-fit:contain}
+.live-actions{position:static;background:none;padding-top:0}
+@media (orientation:landscape) and (max-height:560px){
+  .squad-screen{gap:7px}.squad-grid{grid-template-columns:minmax(0,2.2fr) minmax(190px,.85fr);gap:8px}
+  .squad-screen .pitch-col{padding:7px;gap:5px}.squad-screen .formation-pitch{min-height:0;max-height:43vh}
+  .squad-screen .banco{padding:7px;gap:5px}.squad-screen .bench{gap:5px}
+  .squad-screen .bq{min-height:0;padding:4px}
+  .squad-tactics{padding:6px 9px}
+  .live{grid-template-columns:minmax(0,1.3fr) minmax(0,.8fr);gap:10px;padding:10px}
+  .live-stat-card{padding:8px;gap:5px}
+  .live-feed-wrap{max-height:calc(100dvh - 24px);overflow:auto}
+}
+@media (orientation:portrait) and (max-width:700px){
+  .squad-grid{grid-template-columns:minmax(0,1.7fr) minmax(145px,.9fr);gap:7px}
+  .squad-screen .pitch-col,.squad-screen .banco{padding:7px}
+  .squad-screen .formation-pitch{min-height:190px}
+  .squad-screen .dot{width:42px}
+  .squad-screen .dot i{width:25px;height:25px;font-size:10px}
+  .squad-screen .dot span{font-size:8px}
+  .squad-screen .bench{gap:4px}
+  .squad-screen .bq{min-height:44px;padding:4px}
+  .bench-player>b{font-size:9px}
+  .squad-tactics{grid-template-columns:1fr;gap:6px}
+  .squad-tactics>small{grid-column:1}
+}
 </style></head><body>
 <title>Comando Técnico</title>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -938,7 +1021,7 @@ let squadSearch='',squadPos='Todos';
 const TACTICS={balanced:{name:'Equilibrado',att:0,def:0,desc:'Mantém ataque e defesa em equilíbrio.'},attack:{name:'Ofensivo',att:3.2,def:-2.2,desc:'Cria mais chances, mas deixa espaços atrás.'},defend:{name:'Defensivo',att:-2,def:3.2,desc:'Protege a defesa e reduz o volume ofensivo.'}};
 
 /* ===================== PERFIL (moedas, passe, ajustes) ===================== */
-const VERSION='1.53';
+const VERSION='1.54';
 const PKEY='comando-tecnico-perfil';
 function loadProfile(){let p=null;try{p=JSON.parse(localStorage.getItem(PKEY))}catch(e){}
   const o=Object.assign({coins:100,xp:0,claimed:[],themes:['ouro'],theme:'ouro',speed:0,hard:false,som:true,edits:{},history:[],lastSlot:1},p||{});
@@ -2122,22 +2205,28 @@ function squadRosterRows(){
   return rows.length?rows.map(p=>prow(p,`<span class="tag">${p.st?'Titular':p.inj?'Lesionado':'Reserva'}</span>`)).join(''):'<p class="muted" style="padding:14px">Nenhum jogador encontrado com esses filtros.</p>';
 }
 function viewSquad(){
-  const sq=squad(S.tid),xi=sq.filter(p=>p.st),ok=lineupOk();
-  return `<div class="squad-grid">
-  <section class="sec pitch-col">
-    <div class="row-between"><h2>Elenco</h2><span class="muted num">${sq.length} jogadores · folha ${money(payroll())}/mês</span></div>
-    <div class="form-row"><div class="chips">${Object.keys(FORMS).map(f=>`<button class="chip ${S.formation===f?'on':''}" data-act="form:${f}">${f}</button>`).join('')}</div><button class="btn" data-act="auto">Escalar melhores</button></div>
-    <div class="tactic-panel"><div class="row-between"><b>Estratégia de jogo</b><span class="muted">Muda o comportamento em campo</span></div><div class="chips">${Object.entries(TACTICS).map(([k,t])=>`<button class="chip ${(S.tactic||'balanced')===k?'on':''}" data-act="tactic:${k}">${t.name}</button>`).join('')}</div><small class="muted">${(TACTICS[S.tactic||'balanced']||TACTICS.balanced).desc}</small></div>
-    ${ok?'':'<div class="callout"><p>Escalação incompleta. Antes do jogo eu completo com os melhores disponíveis.</p></div>'}
-    ${pitch(xi)}
-    <p class="muted" style="margin:0;font-size:12px;text-align:center">Força do time titular: <b class="num">${xi.length?rating(xi).ovr:'-'}</b> · toque num jogador para trocar ou vender</p>
-  </section>
-  <section class="sec banco"><h3>Banco · 9</h3><div class="bench">${bench9().map(p=>`<button class="bq" data-act="player:${p.id}" aria-label="${esc(p.name)}, ${POSNAME[p.pos]}"><i class="num">${p.ovr}</i></button>`).join('')}</div></section></div>
-  <section class="sec roster-tools"><div class="row-between"><h3>Elenco completo</h3><span class="muted num">${sq.length} atletas</span></div>
-    <input id="squadSearch" class="search-input" placeholder="Buscar jogador pelo nome..." value="${esc(squadSearch)}" autocomplete="off">
-    <div class="chips roster-filters">${['Todos',...POS].map(p=>`<button class="chip ${squadPos===p?'on':''}" data-act="sqpos:${p}">${p}</button>`).join('')}</div>
-    <div class="list" id="squadRosterList">${squadRosterRows()}</div>
-  </section>`;
+  const sq=squad(S.tid),xi=sq.filter(p=>p.st&&!p.inj),ok=lineupOk(),banco=bench9();
+  return `<div class="squad-screen">
+    <div class="squad-heading"><div><span class="eyebrow">GESTÃO DO CLUBE</span><h2>Formação titular</h2></div><div class="squad-payroll"><b class="num">${money(payroll())}</b><small>folha mensal</small></div></div>
+    <div class="squad-grid">
+      <section class="sec pitch-col">
+        <div class="form-row squad-form-row"><div class="chips">${Object.keys(FORMS).map(f=>`<button class="chip ${S.formation===f?'on':''}" data-act="form:${f}">${f}</button>`).join('')}</div><button class="btn" data-act="auto">Melhor time</button></div>
+        ${pitch(xi)}
+        <div class="squad-pitch-foot"><span>${S.formation} · ${xi.length}/11 titulares</span><b class="num">FORÇA ${xi.length?rating(xi).ovr:'—'}</b></div>
+        ${ok?'':'<div class="callout squad-warning">Escalação incompleta. Toque em um jogador para ajustar.</div>'}
+      </section>
+      <section class="sec banco">
+        <div class="bench-heading"><div><h3>Banco de reservas</h3><small>Toque para ver ou trocar</small></div><b class="bench-count">9</b></div>
+        <div class="bench">${Array.from({length:9},(_,i)=>{const p=banco[i];return p?`<button class="bq bench-player" data-act="player:${p.id}" aria-label="${esc(p.name)}, ${POSNAME[p.pos]}"><span class="bench-role">${POSSHORT[p.pos]||p.pos}</span><b>${esc(surname(p))}</b><strong class="num">${p.ovr}</strong></button>`:'<div class="bq bench-empty"><span>—</span></div>'}).join('')}</div>
+        <button class="btn wide bench-all" data-act="squad-all">Ver elenco completo · ${sq.length}</button>
+      </section>
+    </div>
+    <section class="tactic-panel squad-tactics"><div class="tactic-title"><b>Estilo de jogo</b><small>Define o comportamento da equipe</small></div><div class="chips">${Object.entries(TACTICS).map(([k,t])=>`<button class="chip ${(S.tactic||'balanced')===k?'on':''}" data-act="tactic:${k}">${t.name}</button>`).join('')}</div><small class="muted">${(TACTICS[S.tactic||'balanced']||TACTICS.balanced).desc}</small></section>
+  </div>`;
+}
+function squadAllSheet(){
+  const rows=squad(S.tid).slice().sort((a,b)=>b.st-a.st||POS.indexOf(a.pos)-POS.indexOf(b.pos)||b.ovr-a.ovr);
+  openSheet(`<div class="row-between"><div><h2>Elenco completo</h2><small class="muted">${rows.length} jogadores · toque em um nome</small></div><button class="chip" data-act="close">Fechar</button></div><div class="list squad-all-list">${rows.map(p=>prow(p,`<span class="tag">${p.st?'Titular':p.inj?'Lesionado':'Reserva'}</span>`)).join('')}</div>`);
 }
 function bench9(){const r=squad(S.tid).filter(p=>!p.st).sort((a,b)=>b.ovr-a.ovr),g=r.find(p=>p.pos==='GOL');return (g?[g]:[]).concat(r.filter(p=>p!==g)).slice(0,9)}
 function prow(p,extra){
@@ -2145,13 +2234,20 @@ function prow(p,extra){
   return `<button class="prow" data-act="player:${p.id}"><span class="pos ${p.pos}">${POSSHORT[p.pos]||p.pos}</span><div class="nm"><b>${flagEmo(p)} ${esc(p.name)}</b><small>${p.st?'<span class="tag st">Titular</span>':''}${S&&S.captain===p.id?'<span class="tag captain-tag">CAP</span>':''}${inj}${p.age} anos · ${p.g} gols · ${money(p.sal)}/mês</small></div>${extra||''}<span class="ovr num">${p.ovr}</span></button>`;
 }
 function pitch(xi){
-  const rows=[['ATA',14],['MEI',36],['VOL',56],['DEF',76],['GOL',91]];
   const dots=[];
-  rows.forEach(([k,y])=>{
-    let ps=k==='DEF'?(()=>{const l=xi.filter(p=>p.pos==='LAT'),z=xi.filter(p=>p.pos==='ZAG');const o=[];if(l[0])o.push(l[0]);o.push(...z);if(l[1])o.push(l[1]);o.push(...l.slice(2));return o})():xi.filter(p=>p.pos===k);
-    ps.forEach((p,i)=>{const x=(i+1)/(ps.length+1)*100;dots.push(`<button class="dot ${p.pos==='GOL'?'gk':''}" style="--x:${x}%;--y:${y}%" data-act="player:${p.id}"><i>${p.ovr}</i><span>${esc(surname(p))}</span></button>`)});
-  });
-  return `<div class="pitch"><div class="circle"></div>${dots.join('')}</div>`;
+  const spread=n=>n===1?[50]:Array.from({length:n},(_,i)=>14+i*(72/(n-1)));
+  const lines=[
+    {key:'GOL',x:8,players:xi.filter(p=>p.pos==='GOL')},
+    {key:'DEF',x:25,players:(()=>{const l=xi.filter(p=>p.pos==='LAT'),z=xi.filter(p=>p.pos==='ZAG');return [...l.slice(0,1),...z,...l.slice(1)]})()},
+    {key:'VOL',x:43,players:xi.filter(p=>p.pos==='VOL')},
+    {key:'MEI',x:60,players:xi.filter(p=>p.pos==='MEI')},
+    {key:'ATA',x:81,players:xi.filter(p=>p.pos==='ATA')}
+  ];
+  lines.forEach(line=>line.players.forEach((p,i)=>{
+    const y=spread(line.players.length)[i];
+    dots.push(`<button class="dot ${p.pos==='GOL'?'gk':''}" style="left:${line.x}%;top:${y}%" data-act="player:${p.id}" aria-label="${esc(p.name)}, nota ${p.ovr}"><i>${p.ovr}</i><span>${esc(surname(p))}</span></button>`);
+  }));
+  return `<div class="pitch formation-pitch" role="group" aria-label="Formação ${S.formation}"><i class="formation-half"></i><i class="formation-circle"></i><i class="formation-box left"></i><i class="formation-box right"></i><i class="formation-goal left"></i><i class="formation-goal right"></i>${dots.join('')}<span class="pitch-direction">ATAQUE →</span></div>`;
 }
 
 function viewMarket(){
@@ -2355,27 +2451,22 @@ function moveCampo(){
   const f=live.campo,host=document.getElementById('fdHost');
   if(!f||!host)return;
   if(f.el.parentNode!==host)host.replaceWith(f.el);
-  const ev=live.done?null:live.res.ev.filter(e=>e.m===live.min).sort((a,b)=>(b.t==='goal')-(a.t==='goal'))[0];
-  const key=live.min+':'+live.done+':'+live.paused+':'+(ev?ev.t+ev.s:'');
+  const ev=live.pendingAction|| (live.done?null:live.res.ev.filter(e=>e.m===live.min).sort((a,b)=>(b.t==='goal')-(a.t==='goal'))[0]);
+  const key=live.min+':'+live.done+':'+live.paused+':'+live.awaitAction+':'+(ev?ev.t+ev.s+ev.p:'');
   if(f.key===key)return;f.key=key;
+  if(typeof f.lance==='function'){
+    f.lance(ev,!!live.paused||!!live.done,!(live.paused||live.done),live.awaitAction?520:260);
+    return;
+  }
   let x=50,y=50,label='';
-  if(ev&&(ev.t==='goal'||ev.t==='chance')){
-    const home=ev.s==='h';
-    x=ev.t==='goal'?(home?96:4):(home?88:12);
-    y=ev.t==='goal'?50:ev.m%2?28:72;
-    label=ev.t==='goal'?'⚽ GOL!': 'CHANCE DE GOL';
-  }else if(ev&&ev.t==='card'){
-    x=ev.s==='h'?38:62;y=ev.m%2?34:66;label='CARTÃO AMARELO';
-  }else if(ev&&ev.t==='inj'){
-    x=ev.s==='h'?42:58;y=50;label='ATENDIMENTO MÉDICO';
-  }else if(live.done){x=50;y=50;label='FIM DE JOGO'}
-  else if(live.paused){x=50;y=50;label='INTERVALO'}
-  else if(live.min){x=live.min%2?36:64;y=live.min%3?38:62}
-  f.ball.style.left=x+'%';f.ball.style.top=y+'%';
-  f.action.textContent=label;
-  f.el.classList.toggle('has-goal',!!(ev&&ev.t==='goal'));
-  f.el.classList.toggle('is-paused',!!live.paused||!!live.done);
+  if(ev&&(ev.t==='goal'||ev.t==='chance')){const home=ev.s==='h';x=ev.t==='goal'?(home?96:4):(home?88:12);y=ev.t==='goal'?50:ev.m%2?28:72;label=ev.t==='goal'?'⚽ GOL!':'CHANCE DE GOL'}
+  else if(ev&&ev.t==='card'){x=ev.s==='h'?38:62;y=ev.m%2?34:66;label='CARTÃO AMARELO'}
+  else if(ev&&ev.t==='inj'){x=ev.s==='h'?42:58;y=50;label='ATENDIMENTO MÉDICO'}
+  else if(live.done){x=50;y=50;label='FIM DE JOGO'}else if(live.paused){x=50;y=50;label='INTERVALO'}else if(live.min){x=live.min%2?36:64;y=live.min%3?38:62}
+  f.ball.style.left=x+'%';f.ball.style.top=y+'%';f.action.textContent=label;
+  f.el.classList.toggle('has-goal',!!(ev&&ev.t==='goal'));f.el.classList.toggle('is-paused',!!live.paused||!!live.done);
 }
+
 /* ===================== PARTIDA COM PHASER (MIT, phaser.io) ===================== */
 const IMG={};
 [...Object.entries(SPR).flatMap(([c,a])=>a.map((s,i)=>[c+i,s])),['bola',BOLA]].forEach(([k,s])=>{const im=new Image();im.src=s;IMG[k]=im});
@@ -2436,22 +2527,50 @@ function evText(e,res){
 }
 function prepMatch(){if(!lineupOk()){autoLineup();toast('Escalação completada com os melhores disponíveis.')}const [h,a]=myFixture();return simMatch(h,a)}
 function startLive(){
-  const res=prepMatch();const orig=squad(S.tid).filter(p=>p.st).map(p=>p.id),banco=bench9().map(p=>p.id);live={orig,banco,subs:0,saiu:[],out:null,half2:false,paused:false,res,min:0,hg:0,ag:0,sp:P.speed||0,feed:[],done:false,timer:null};live.campo=criaCampo(res);
+  const res=prepMatch();const orig=squad(S.tid).filter(p=>p.st).map(p=>p.id),banco=bench9().map(p=>p.id);live={orig,banco,subs:0,saiu:[],out:null,half2:false,paused:false,res,min:0,hg:0,ag:0,sp:P.speed||0,feed:[],done:false,timer:null};live.campo=campoPhaser(res)||criaCampo(res);
   liveEl.hidden=false;document.body.style.overflow='hidden';drawLive();tick();
 }
 function tick(){
   clearTimeout(live.timer);
   if(live.min>=live.res.end){live.done=true;live.feed.unshift({t:'ht',txt:'Fim de jogo'});drawLive();return}
   live.min++;
-  live.res.ev.filter(e=>e.m===live.min).forEach(e=>{if(e.t==='goal')e.s==='h'?live.hg++:live.ag++;live.feed.unshift(e)});
-  let wait=[300,140,50][live.sp];
-  if(live.res.ev.some(e=>e.m===live.min&&e.t==='goal'))wait+=[1600,1000,500][live.sp];
+  const now=live.res.ev.filter(e=>e.m===live.min);
+  const mySide=live.res.h===S.tid?'h':'a';
+  const keyMoment=now.find(e=>e.s===mySide&&(e.t==='goal'||e.t==='chance'));
+  now.filter(e=>e!==keyMoment).forEach(e=>{if(e.t==='goal')e.s==='h'?live.hg++:live.ag++;live.feed.unshift(e)});
+  if(keyMoment){
+    live.pendingAction=keyMoment;live.awaitAction=true;
+    drawLive();return;
+  }
   if(live.min===45&&!live.half2){live.feed.unshift({t:'ht',txt:'Intervalo'});live.paused=true;drawLive();return}
+  const wait=[300,140,50][live.sp];
   drawLive();live.timer=setTimeout(tick,wait);
 }
+function resolveAttack(choice){
+  if(!live||!live.awaitAction||!live.pendingAction)return;
+  const e=live.pendingAction,original=e.t,p=S.players[e.p],xi=startersOf(S.tid).filter(x=>!x.inj);
+  const ovr=p?p.ovr:68,pos=p?p.pos:'ATA';
+  let chance=original==='goal'?.43:.25;
+  if(choice==='shoot')chance+=.13+(ovr-70)*.008+(pos==='ATA'?.08:0);
+  if(choice==='pass')chance+=.06+(ovr-70)*.006+(['MEI','VOL'].includes(pos)?.08:0);
+  if(choice==='cross')chance+=.01+(ovr-70)*.005+(pos==='LAT'?.1:pos==='ATA'?.04:0);
+  chance=clamp(chance,.08,.82);
+  if(Math.random()<chance){
+    e.t='goal';
+    if(choice!=='shoot'&&xi.length){const target=choice==='cross'?(xi.filter(x=>x.pos==='ATA').sort((a,b)=>b.ovr-a.ovr)[0]||scorer(xi)):scorer(xi);if(target&&target.id!==p?.id){e.a=p?.id||null;e.p=target.id}}
+  }else{e.t='chance';e.x=R(0,4)}
+  e.action=choice;
+  live.res.hg=live.res.ev.filter(x=>x.t==='goal'&&x.s==='h').length;
+  live.res.ag=live.res.ev.filter(x=>x.t==='goal'&&x.s==='a').length;
+  live.hg=live.res.hg;live.ag=live.res.ag;
+  live.feed.unshift(e);live.pendingAction=null;live.awaitAction=false;
+  if(live.min===45&&!live.half2){live.feed.unshift({t:'ht',txt:'Intervalo'});live.paused=true;drawLive();return}
+  drawLive();live.timer=setTimeout(tick,[420,220,90][live.sp]);
+}
+
 function drawLive(){
   cid=0;const r=live.res,H=S.teams[r.h],A=S.teams[r.a];
-  const evs=r.ev.filter(e=>live.done||e.m<=live.min);
+  const evs=r.ev.filter(e=>(live.done||e.m<=live.min)&&!(live.awaitAction&&e===live.pendingAction));
   const stats={h:{shots:0,cards:0,inj:0},a:{shots:0,cards:0,inj:0}};
   evs.forEach(e=>{const t=stats[e.s];if(!t)return;if(e.t==='goal'||e.t==='chance')t.shots++;if(e.t==='card')t.cards++;if(e.t==='inj')t.inj++});
   const statRow=(label,key)=>{const max=Math.max(1,stats.h[key],stats.a[key]);return '<div class="live-stat-row"><span class="num">'+stats.h[key]+'</span><div><small>'+label+'</small><i><b style="width:'+(stats.h[key]/max*100)+'%"></b><u style="width:'+(stats.a[key]/max*100)+'%"></u></i></div><span class="num">'+stats.a[key]+'</span></div>'};
@@ -2464,7 +2583,7 @@ function drawLive(){
       <div class="live-stat-teams"><span>${esc(H.short)}</span><span>${esc(A.short)}</span></div>
       ${statRow('Finalizações','shots')}${statRow('Cartões amarelos','cards')}${statRow('Lesões','inj')}
     </section>
-    <div class="live-actions">${live.done?'<button class="btn primary" data-act="live-done">Ver resultado da rodada</button>':live.paused?'<button class="btn" data-act="subs">Substituir</button><button class="btn primary" data-act="half2">Começar 2º tempo</button>':live.half2?'<button class="btn" data-act="live-end">Ir para o fim do jogo</button>':'<button class="btn" data-act="live-half">Ir para o intervalo</button>'}</div>
+    <div class="live-actions">${live.awaitAction?'<div class="play-callout"><b>ATAQUE PERIGOSO!</b><small>Escolha a jogada tocando em uma opção.</small><div class="play-options"><button class="btn" data-act="play:pass">Tocar</button><button class="btn primary" data-act="play:shoot">Chutar</button><button class="btn" data-act="play:cross">Cruzar</button></div></div>':live.done?'<button class="btn primary" data-act="live-done">Ver resultado da rodada</button>':live.paused?'<button class="btn" data-act="subs">Substituir</button><button class="btn primary" data-act="half2">Começar 2º tempo</button>':live.half2?'<button class="btn" data-act="live-end">Ir para o fim do jogo</button>':'<button class="btn" data-act="live-half">Ir para o intervalo</button>'}</div>
     </div>
     <div class="live-feed-wrap"><div class="live-feed-title"><b>MOMENTOS DA PARTIDA</b><span>${live.feed.length} eventos</span></div>
     <ol class="feed">${live.feed.length?live.feed.map(e=>e.t==='ht'?'<li class="ht"><b class="m"></b><span>'+esc(e.txt)+'</span></li>':'<li class="'+e.t+'"><b class="m num">'+e.m+"'</b><span>"+evText(e,r)+'</span></li>').join(''):'<li class="ht"><b class="m"></b><span>Bola rolando…</span></li>'}</ol></div>
@@ -2603,6 +2722,8 @@ document.addEventListener('click',e=>{
     case'tactic':if(TACTICS[arg]){S.tactic=arg;save();render();toast('Estratégia alterada: '+TACTICS[arg].name+'.')}break;
     case'form':S.formation=arg;autoLineup();save();render();break;
     case'auto':autoLineup();save();render();toast('Time escalado com os melhores.');break;
+    case'squad-all':squadAllSheet();break;
+    case'play':resolveAttack(arg);break;
     case'sqpos':squadPos=arg;render();break;
     case'mpos':mf.pos=arg;render();break;
     case'neg':startNeg(+arg,false);break;
