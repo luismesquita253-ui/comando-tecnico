@@ -1,0 +1,19 @@
+{
+  "name": "Comando Técnico",
+  "short_name": "Comando Técnico",
+  "description": "Gerencie seu clube, monte seu elenco e construa sua história no futebol.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0c1524",
+  "theme_color": "#0c1524",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
