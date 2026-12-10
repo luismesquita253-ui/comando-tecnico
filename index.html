@@ -643,7 +643,7 @@ const surname=p=>p.name.split(' ').slice(-1)[0];
 let S=null, tab='hub', sec='jogos', mktPos='Todos', live=null, setup={tid:null,coach:''}, pendingSale=null, screen='menu', editDraft=null;
 
 /* ===================== PERFIL (moedas, passe, ajustes) ===================== */
-const VERSION='1.19';
+const VERSION='1.20';
 const PKEY='comando-tecnico-perfil';
 function loadProfile(){let p=null;try{p=JSON.parse(localStorage.getItem(PKEY))}catch(e){}
   const o=Object.assign({coins:100,xp:0,claimed:[],themes:['ouro'],theme:'ouro',speed:0,hard:false,som:true,edits:{},history:[],lastSlot:1},p||{});
@@ -1206,7 +1206,7 @@ function weekly(um,won,draw){
   S.fans.conf=clamp(S.fans.conf+(won?3:draw?0:-3),10,100);
   if(S.round>=3)S.board.conf=clamp(S.board.conf+(myPos()<=boardGoal()?1:-2)+(won?1:draw?0:-1),0,100);
   genBids();
-  if(S.round>=S.youthAt&&S.round<38)genYouth();
+  if(S.round>=S.youthAt&&S.round<NR())genYouth();
 }
 function genBids(){
   S.bids=S.bids.filter(b=>S.players[b.pid]&&S.players[b.pid].tid===S.tid&&S.round-b.r<=6);
@@ -1423,7 +1423,7 @@ function viewMenu(){
       <div class="logo mm-logo"><span>Comando</span><span>Técnico</span></div>
       <p class="tagline">Seu clube. Suas decisões. Seu legado.</p>
       <div class="career-card">${t
-        ?`<div class="cc-team">${crest(t,42)}<div><b>${esc(t.name)}</b><small>${esc(sv.leagueName||'Liga')} · ${sv.year} · Rodada ${Math.min(sv.round+1,38)}/38</small></div></div>
+        ?`<div class="cc-team">${crest(t,42)}<div><b>${esc(t.name)}</b><small>${esc(sv.leagueName||'Liga')} · ${sv.year} · Rodada ${Math.min(sv.round+1,(sv.schedule&&sv.schedule.length)||38)}/${(sv.schedule&&sv.schedule.length)||38}</small></div></div>
           <div class="cc-btns"><button class="btn primary" data-act="continue">Continuar ${PLAY}</button><button class="btn" data-act="go:career">Carreiras</button></div>`
         :`<div class="cc-team"><div><b>Nenhuma carreira salva</b><small>Escolha um data pack, uma liga e um clube.</small></div></div>
           <div class="cc-btns"><button class="btn primary" data-act="go:career">Carreiras ${PLAY}</button></div>`}</div>
@@ -1707,11 +1707,11 @@ function viewHub(){
 function renderGame(){
   ensure();const me=myTeam(),needSp=!S.sponsors.master||!S.sponsors.sec,detail=tab!=='hub';
   const body=detail?{home:viewHome,squad:viewSquad,market:viewMarket,spons:viewSpons,fin:viewFin,table:viewTable,ct:viewCT,base:viewBase,fans:viewFans,board:viewBoard,out:viewOut,mfeed:viewMfeed,neg:viewNeg,aux:viewAux,scout:viewScout}[tab]():viewHub();
-  const date=S.round>=38?'Fim de temporada':`${MONTHS[monthOf(S.round)]} ${S.year}`,ano=S.start?Math.max(1,S.year-S.start+1):1;
+  const date=S.round>=NR()?'Fim de temporada':`${MONTHS[monthOf(S.round)]} ${S.year}`,ano=S.start?Math.max(1,S.year-S.start+1):1;
   app.innerHTML=`<div class="game v2">
   <header class="top hdr" style="--c1:${me.c1}"><div class="wrap">
     <div class="club">${crest(me,36)}<div style="min-width:0"><b>${esc(me.name)}</b><small>${esc(S.leagueName||'Liga')} · ${esc(S.coach)}</small></div></div>
-    <div class="hdr-mid"><b>${detail?TABNAME[tab]:date+' · Temporada '+ano}</b><small>Rodada ${Math.min(S.round+1,38)}/38</small></div>
+    <div class="hdr-mid"><b>${detail?TABNAME[tab]:date+' · Temporada '+ano}</b><small>Rodada ${Math.min(S.round+1,NR())}/${NR()}</small></div>
     <div class="hdr-r"><span class="cash num ${S.money<0?'neg':''}">${money(S.money)}</span><span class="pill"><span class="coin"></span><span class="num">${P.coins}</span></span></div>
     ${detail?'<button class="hdr-btn" data-act="sec:'+sec+'">Voltar</button>':'<button class="hdr-btn" data-act="mainmenu">Voltar</button>'}
     <button class="icon-btn" data-act="menu" aria-label="Menu"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button>
@@ -1820,7 +1820,7 @@ function viewSpons(){
       <div class="row-between muted" style="font-size:12px"><span>${g.txt}</span><span>${g.ok?'No caminho certo':'Abaixo da meta'}</span></div>
       <div class="kv"><div><small>Por mês</small><b class="num">${money(c.monthly)}</b></div><div><small>Bônus da meta</small><b class="num">${money(c.bonus)}</b></div><div><small>Multa se falhar</small><b class="num">${c.fine?money(c.fine):'Nenhuma'}</b></div></div>
     </div></section>`}
-    if(S.round>=38)return '';
+    if(S.round>=NR())return '';
     return `<section class="sec"><h3>${title}</h3><p class="muted" style="margin:0;font-size:13px">${desc}</p>${S.offers[k].map((o,i)=>`<div class="card offer">
       <div class="row-between"><span class="brandmark">${esc(o.brand)}</span><span class="tier t${o.tier}">${tierName[o.tier]}</span></div>
       <div class="goal">Meta: ${esc(o.goal.text)}</div>
