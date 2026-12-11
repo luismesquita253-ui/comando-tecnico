@@ -2504,7 +2504,7 @@ function viewSquad(){
       </section>
       <section class="sec banco">
         <div class="bench-heading"><div><h3>Banco de reservas</h3><small>Toque para ver ou trocar</small></div><b class="bench-count">9</b></div>
-        <div class="bench-layout"><div class="bench">\${Array.from({length:9},(_,i)=>{const p=banco[i];return p?'<button class="bq bench-player" data-act="player:'+p.id+'" aria-label="'+esc(p.name)+', '+POSNAME[p.pos]+'"><span class="bench-role">'+(POSSHORT[p.pos]||p.pos)+'</span><b>'+esc(surname(p))+'</b><strong class="num">'+p.ovr+'</strong></button>':'<div class="bq bench-empty"><span>—</span></div>'}).join('')}</div><div class="bench-overflow">\${sq.filter(p=>!p.st&&!banco.some(b=>b.id===p.id)).map(p=>'<button class="bench-extra" data-act="player:'+p.id+'" aria-label="'+esc(p.name)+', '+POSNAME[p.pos]+'"><span class="bench-extra-role">'+(POSSHORT[p.pos]||p.pos)+'</span><i class="num">'+p.ovr+'</i><b>'+esc(surname(p))+'</b></button>').join('')||'<small class="bench-overflow-empty">Sem outros reservas</small>'}</div></div>
+        <div class="bench-layout"><div class="bench">${Array.from({length:9},(_,i)=>{const p=banco[i];return p?'<button class="bq bench-player" data-act="player:'+p.id+'" aria-label="'+esc(p.name)+', '+POSNAME[p.pos]+'"><span class="bench-role">'+(POSSHORT[p.pos]||p.pos)+'</span><b>'+esc(surname(p))+'</b><strong class="num">'+p.ovr+'</strong></button>':'<div class="bq bench-empty"><span>—</span></div>'}).join('')}</div><div class="bench-overflow">${sq.filter(p=>!p.st&&!banco.some(b=>b.id===p.id)).map(p=>'<button class="bench-extra" data-act="player:'+p.id+'" aria-label="'+esc(p.name)+', '+POSNAME[p.pos]+'"><span class="bench-extra-role">'+(POSSHORT[p.pos]||p.pos)+'</span><i class="num">'+p.ovr+'</i><b>'+esc(surname(p))+'</b></button>').join('')||'<small class="bench-overflow-empty">Sem outros reservas</small>'}</div></div>
         <button class="btn wide bench-all" data-act="squad-all">Ver elenco completo · ${sq.length}</button>
       </section>
     </div>
@@ -2800,7 +2800,7 @@ function moveCampo(){
     return;
   }
   if(!f)return;
-  if(f.el.parentNode!==host)host.replaceWith(f.el);
+  if(f.el.parentNode!==host)host.replaceChildren(f.el);
   const ev=live.pendingAction|| (live.done?null:live.res.ev.filter(e=>e.m===live.min).sort((a,b)=>(b.t==='goal')-(a.t==='goal'))[0]);
   const key=live.min+':'+live.done+':'+live.paused+':'+live.awaitAction+':'+(ev?ev.t+ev.s+ev.p:'');
   if(f.key===key)return;f.key=key;
@@ -3064,7 +3064,7 @@ document.addEventListener('click',e=>{
     case'play':if(arg)resolveAttack(arg);else startLive();break;
     case'sim':{const res=prepMatch();finishRound(res);render();resultSheet(res);break}
     case'skip':{if(!lineupOk())autoLineup();const um=finishRound(null);render();toast(`${S.teams[um.h].short} ${um.hg} x ${um.ag} ${S.teams[um.a].short}`);break}
-    case'sspeed':live.sp=1;drawLive();break;
+    case'speed':live.sp=1;drawLive();break;
     case'live-end':endLive();break;
     case'live-half':intervalo();break;
     case'subs':live.out=null;subSheet();break;
