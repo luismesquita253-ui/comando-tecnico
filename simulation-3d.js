@@ -1,4 +1,4 @@
-/* Comando Técnico 1.68 — partida 3D procedural */
+/* Comando Técnico 1.71 — simulação 3D com close-ups, lances e cenas */
 let THREE=null, state=null, pending=null, raf=0, lastData=null, lastEventKey='';
 const CDN='https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js';
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -61,7 +61,7 @@ function makePlayer(teamColor,trim,id){
   const legs=[];
   for(const side of [-1,1]){const pivot=new THREE.Group();pivot.position.set(side*.16,.62,0);body.add(pivot);const leg=new THREE.Mesh(new THREE.CylinderGeometry(.115,.09,.5,8),skin);leg.position.y=-.25;pivot.add(leg);const sock=new THREE.Mesh(new THREE.CylinderGeometry(.105,.105,.28,8),socks);sock.position.y=-.52;pivot.add(sock);const boot=new THREE.Mesh(new THREE.BoxGeometry(.17,.12,.32),boots);boot.position.set(0,-.68,.07);pivot.add(boot);legs.push(pivot)}
   const shadow=new THREE.Mesh(new THREE.CircleGeometry(.42,16),new THREE.MeshBasicMaterial({color:0x06140d,transparent:true,opacity:.28}));shadow.rotation.x=-Math.PI/2;shadow.position.y=.025;root.add(shadow);
-  root.userData={body,legs,arms,phase:(id%11)*.57,baseY:0};return root;
+  root.userData={body,legs,arms,phase:(id%11)*.57,baseY:0,injured:false,expelled:false};return root;
 }
 function buildScene(){
   const scene=new THREE.Scene();scene.background=new THREE.Color(0x07111d);scene.fog=new THREE.Fog(0x07111d,105,190);
@@ -82,7 +82,7 @@ function buildScene(){
   const hud=document.createElement('div');hud.className='ct3d-hud';hud.innerHTML='<span class="ct3d-live-dot"></span><b>SIMULAÇÃO 3D</b><span class="ct3d-hud-time">PRÉ-JOGO</span><button type="button" class="ct3d-camera-btn">CÂMERA TV</button>';
   const goal=document.createElement('div');goal.className='ct3d-goal-call';
   root.appendChild(renderer.domElement);root.appendChild(hud);root.appendChild(goal);
-  state={scene,camera,renderer,ball,teams,clock,root,hud,goal,players:[],lastEvent:'',host:null,resizeObserver:null,raf:0,cameraMode:0,ballFrom:new THREE.Vector3(0,.55,0),ballTarget:new THREE.Vector3(0,.55,0),ballElapsed:1,ballDuration:.7,ballArc:0};
+  state={scene,camera,renderer,ball,teams,clock,root,hud,goal,players:[],lastEvent:'',host:null,resizeObserver:null,raf:0,cameraMode:0,cameraFocus:new THREE.Vector3(0,0,0),closeup:false,referee:null,redCardMesh:null,ballFrom:new THREE.Vector3(0,.55,0),ballTarget:new THREE.Vector3(0,.55,0),ballElapsed:1,ballDuration:.7,ballArc:0};
   return state;
 }
 function playerData(team,index,side){
@@ -102,6 +102,8 @@ function updateMatch(host,data){
       for(let i=0;i<11;i++){const pd=playerData(team,i,side),model=makePlayer(color,trim,side*11+i);model.position.set((pd.x/100-.5)*96,.04,(pd.z/100-.5)*58);if(side)model.rotation.y=Math.PI;s.scene.add(model);s.teams[side].push({model,pd,side,index:i})}
     });
     s.players=s.teams.flat();
+    s.referee=makePlayer(0x252525,0xe8e8e8,39);s.referee.scale.setScalar(.9);s.referee.visible=false;s.scene.add(s.referee);
+    s.redCardMesh=new THREE.Mesh(new THREE.BoxGeometry(.2,.3,.025),mat(0xe32636));s.redCardMesh.position.set(0,-.1,.15);s.referee.userData.arms[0].add(s.redCardMesh);
   }
   const ev=data.event||null,eventKey=ev?(ev.t+':'+ev.m+':'+ev.s):'';
   if(eventKey&&eventKey!==s.lastEvent){
@@ -109,24 +111,36 @@ function updateMatch(host,data){
     if(ev.t==='goal'){s.goal.textContent='⚽  G O L !';s.goal.classList.add('show');setTimeout(()=>s.goal.classList.remove('show'),1900)}
     else if(ev.t==='chance'){s.goal.textContent='CHANCE DE GOL';s.goal.classList.add('show');setTimeout(()=>s.goal.classList.remove('show'),1300)}
     else if(ev.t==='card'){s.goal.textContent='CARTÃO AMARELO';s.goal.classList.add('show');setTimeout(()=>s.goal.classList.remove('show'),1200)}
+    else if(ev.t==='red'){s.goal.textContent='🟥 CARTÃO VERMELHO';s.goal.classList.add('show');setTimeout(()=>s.goal.classList.remove('show'),2100)}
+    else if(ev.t==='inj'){s.goal.textContent='ATENDIMENTO MÉDICO';s.goal.classList.add('show');setTimeout(()=>s.goal.classList.remove('show'),1700)}
   }
   const minute=data.minute||0;s.hud.querySelector('.ct3d-hud-time').textContent=data.done?'FIM DE JOGO':data.paused?'INTERVALO':String(minute).padStart(2,'0')+"'";s.hud.style.opacity=data.done||data.paused?'.72':'1';
   let bx=0,bz=0;
-  if(ev&&(ev.t==='goal'||ev.t==='chance')){bx=(ev.s==='h'?1:-1)*(ev.t==='goal'?49:40);bz=(minute%2? -9:9)}
+  const attackingEvent=!!(ev&&(ev.t==='goal'||ev.t==='chance'));
+  const direction=ev&&ev.s==='a'?-1:1;
+  if(attackingEvent){bx=direction*(ev.t==='goal'?55:43);bz=minute%2?-7:7}
+  else if(ev&&(ev.t==='inj'||ev.t==='red')){bx=direction*8;bz=0}
   else{bx=Math.sin(minute*.43)*20;bz=Math.cos(minute*.31)*15}
-  s.ballFrom.copy(s.ball.position);s.ballTarget.set(bx,.55,bz);s.ballElapsed=0;s.ballDuration=ev&&ev.t==='goal'?1.35:ev&&ev.t==='chance'?1.05:.82;s.ballArc=ev&&ev.t==='goal'?5.2:ev&&ev.t==='chance'?2.2:.45;
+  s.ballFrom.copy(s.ball.position);s.ballTarget.set(bx,.55,bz);s.ballElapsed=0;s.ballDuration=ev&&ev.t==='goal'?1.05:ev&&ev.t==='chance'?.72:.82;s.ballArc=ev&&ev.t==='goal'?2.8:ev&&ev.t==='chance'?1.2:.45;
+  s.closeup=!!(ev&&(ev.t==='goal'||ev.t==='chance'||ev.t==='inj'||ev.t==='red'));s.cameraFocus.set(bx,0,bz);
+  const eventPlayer=ev&&(ev.t==='inj'||ev.t==='red')?s.players.find(entry=>entry.pd.id===ev.p&&entry.side===(ev.s==='a'?1:0)):null;
+  if(s.referee){s.referee.visible=!!(ev&&ev.t==='red');if(ev&&ev.t==='red'){s.referee.position.set(bx-direction*4,.04,bz+3);s.referee.rotation.y=ev.s==='a'?Math.PI:0;s.referee.userData.arms[0].rotation.z=-1.15}}
   s.players.forEach((entry)=>{
-    const {model,pd,side,index}=entry,attacking=ev&&(ev.t==='goal'||ev.t==='chance')&&((ev.s==='a')===(side===1));
+    const {model,pd,side,index}=entry,attacking=attackingEvent&&((ev.s==='a')===(side===1));
     let tx=(pd.x/100-.5)*96*(side?-1:1),tz=(pd.z/100-.5)*58;
-    if(attacking){tx=clamp(tx+(side?-8:8),-49,49);tz=clamp(tz+(index%2? -4:4),-31,31)}
-    if(ev&&ev.t==='goal'&&attacking){tz*=.86}
-    const nearby=Math.abs(tx-bx)<24&&Math.abs(tz-bz)<18&&index%3===0;if(nearby&&!data.paused&&!data.done){tx+=Math.sign(bx-tx)*4;tz+=(bz-tz)*.35}model.userData.targetX=tx;model.userData.targetZ=tz;model.userData.running=!!((attacking||nearby)&&!data.paused&&!data.done);model.userData.celebrating=!!(ev&&ev.t==='goal'&&((ev.s==='h'&&side===0)||(ev.s==='a'&&side===1)));
+    if(attacking){const runner=index%4===0||index===9;tx=runner?bx-direction*(5+(index%3)*4):clamp(tx+direction*7,-49,49);tz=runner?clamp(bz+(index%3-1)*6,-30,30):clamp(tz+(index%2?-3:3),-31,31)}
+    const nearby=Math.abs(tx-bx)<24&&Math.abs(tz-bz)<18&&index%3===0;
+    if(nearby&&!data.paused&&!data.done){tx+=Math.sign(bx-tx)*4;tz+=(bz-tz)*.35}
+    if(eventPlayer&&entry===eventPlayer){tx=model.position.x;tz=model.position.z;model.userData.injured=ev.t==='inj';model.userData.expelled=ev.t==='red'}
+    if(model.userData.expelled){tx=side===0?-49:49;tz=clamp(tz+(index%2?2:-2),-32,32)}
+    model.userData.targetX=tx;model.userData.targetZ=tz;model.userData.running=!!((attacking||nearby)&&!data.paused&&!data.done&&!model.userData.injured&&!model.userData.expelled);
+    model.userData.celebrating=!!(ev&&ev.t==='goal'&&((ev.s==='h'&&side===0)||(ev.s==='a'&&side===1)));
   });
   lastData=data;
   if(!s.raf){const animate=()=>{if(!state)return;s.raf=requestAnimationFrame(animate);const dt=Math.min(s.clock.getDelta(),.05),t=s.clock.elapsedTime;
-    s.players.forEach(({model})=>{const u=model.userData;model.position.x+=(u.targetX-model.position.x)*Math.min(1,dt*2.8);model.position.z+=(u.targetZ-model.position.z)*Math.min(1,dt*2.8);const run=u.running&&!lastData?.paused&&!lastData?.done;const swing=run?Math.sin(t*10+u.phase)*.58:Math.sin(t*2+u.phase)*.035;u.legs[0].rotation.x=swing;u.legs[1].rotation.x=-swing;u.arms[0].rotation.x=u.celebrating?-.95:-swing*.48;u.arms[1].rotation.x=u.celebrating?.95:swing*.48;u.body.position.y=(run?Math.abs(Math.sin(t*10+u.phase))*.045:Math.sin(t*2+u.phase)*.012)+(u.celebrating?Math.abs(Math.sin(t*8+u.phase))*.12:0)});
+    s.players.forEach(({model})=>{const u=model.userData;model.position.x+=(u.targetX-model.position.x)*Math.min(1,dt*(u.injured?1.5:3.4));model.position.z+=(u.targetZ-model.position.z)*Math.min(1,dt*(u.injured?1.5:3.4));const run=u.running&&!lastData?.paused&&!lastData?.done;const swing=run?Math.sin(t*10+u.phase)*.58:Math.sin(t*2+u.phase)*.035;u.legs[0].rotation.x=u.injured?0:swing;u.legs[1].rotation.x=u.injured?0:-swing;u.arms[0].rotation.x=u.celebrating?-.95:-swing*.48;u.arms[1].rotation.x=u.celebrating?.95:swing*.48;u.body.rotation.z+=((u.injured?1.38:0)-u.body.rotation.z)*Math.min(1,dt*3);u.body.position.y=(u.injured?-.32:(run?Math.abs(Math.sin(t*10+u.phase))*.045:Math.sin(t*2+u.phase)*.012))+(u.celebrating?Math.abs(Math.sin(t*8+u.phase))*.12:0)});
     s.ballElapsed=Math.min(s.ballDuration,s.ballElapsed+dt);const progress=clamp(s.ballElapsed/s.ballDuration,0,1),ease=progress*progress*(3-2*progress);s.ball.position.lerpVectors(s.ballFrom,s.ballTarget,ease);s.ball.position.y+=Math.sin(progress*Math.PI)*s.ballArc;s.ball.rotation.z+=dt*2.2;
-    if(s.cameraMode===0){const portrait=s.camera.aspect<.82;if(portrait){s.camera.position.x+=(0-s.camera.position.x)*dt*1.5;s.camera.position.y+=(118-s.camera.position.y)*dt*1.5;s.camera.position.z+=(24-s.camera.position.z)*dt*1.5;s.camera.up.set(1,0,0);s.camera.lookAt(0,0,0)}else{s.camera.position.x+=(s.ball.position.x*.12-s.camera.position.x)*dt*1.2;s.camera.position.y+=(72-s.camera.position.y)*dt*1.2;s.camera.position.z+=(84-s.camera.position.z)*dt*1.2;s.camera.up.set(0,1,0);s.camera.lookAt(s.ball.position.x*.08,0,s.ball.position.z*.08)}}
+    if(s.cameraMode===0){const portrait=s.camera.aspect<.82;if(s.closeup){const f=s.cameraFocus,d=new THREE.Vector3(f.x-(f.x>0?1:-1)*17,portrait?32:24,f.z+(portrait?12:18));s.camera.position.lerp(d,Math.min(1,dt*2.8));s.camera.fov+=((portrait?37:29)-s.camera.fov)*Math.min(1,dt*3);s.camera.up.set(0,1,0);s.camera.lookAt(f.x,0,f.z)}else{const d=portrait?new THREE.Vector3(0,118,24):new THREE.Vector3(s.ball.position.x*.12,72,84);s.camera.position.lerp(d,Math.min(1,dt*1.5));s.camera.fov+=(42-s.camera.fov)*Math.min(1,dt*2);s.camera.up.set(0,1,0);s.camera.lookAt(s.ball.position.x*.08,0,s.ball.position.z*.08)}}
     s.renderer.render(s.scene,s.camera);
   };animate()}
   resize();
