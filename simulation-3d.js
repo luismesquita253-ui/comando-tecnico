@@ -30,11 +30,28 @@ function makeField(s){
   const flood=mat(0x233a50);
   for(const x of [-47,47])for(const z of [-39,39]){addBox(s,.45,12,.45,x,6,z,flood);const lamp=new THREE.Mesh(new THREE.BoxGeometry(3,.25,1.1),mat(0xd9e8f2,.4,.2));lamp.position.set(x,12.2,z);s.add(lamp)}
 }
+function addCrowd(scene){
+  const geometry=new THREE.BoxGeometry(.34,.48,.34),material=new THREE.MeshStandardMaterial({color:0xffffff,roughness:1});
+  const total=720,people=new THREE.InstancedMesh(geometry,material,total),dummy=new THREE.Object3D();
+  let n=0;
+  for(const side of [-1,1])for(let row=0;row<3;row++)for(let i=0;i<120;i++){
+    const x=-52+i*(104/119),z=side*(37.8+row*1.45),y=4.45+row*1.12;
+    dummy.position.set(x,y,z);dummy.rotation.y=(i%7)*.08;dummy.scale.set(.85+(i%3)*.08,.8+(i%4)*.08,.85);dummy.updateMatrix();people.setMatrixAt(n,dummy.matrix);
+    const color=new THREE.Color().setHSL(((i*17+row*31+(side>0?40:0))%360)/360,.28,.35+(i%4)*.08);people.setColorAt(n,color);n++;
+  }
+  for(const side of [-1,1])for(let row=0;row<3;row++)for(let i=0;i<120;i++){
+    const z=-31+i*(62/119),x=side*(55.8+row*1.45),y=4.4+row*1.1;
+    dummy.position.set(x,y,z);dummy.rotation.y=side*Math.PI/2;dummy.scale.set(.85,.9,.85);dummy.updateMatrix();people.setMatrixAt(n,dummy.matrix);
+    const color=new THREE.Color().setHSL(((i*13+row*29+(side>0?120:0))%360)/360,.3,.34+(i%4)*.08);people.setColorAt(n,color);n++;
+  }
+  people.instanceMatrix.needsUpdate=true;if(people.instanceColor)people.instanceColor.needsUpdate=true;scene.add(people);
+}
 function makePlayer(teamColor,trim,id){
   const root=new THREE.Group(),body=new THREE.Group();root.add(body);
   const skinColors=[0x8b563d,0xb87955,0xd49a73,0x70432f,0xe0b08a,0x9a654d];
   const skin=mat(skinColors[id%skinColors.length]),shirt=mat(teamColor),shorts=mat(trim),socks=mat(0xe9edf2),boots=mat(0x18202a),hair=mat([0x211a16,0x4a3021,0x17191c][id%3]);
   const torso=new THREE.Mesh(new THREE.CylinderGeometry(.32,.39,.72,9),shirt);torso.position.y=1.24;body.add(torso);
+  for(const side of [-1,1]){const stripe=new THREE.Mesh(new THREE.BoxGeometry(.055,.48,.025),trim);stripe.position.set(side*.13,1.25,.337);body.add(stripe)}
   const collar=new THREE.Mesh(new THREE.TorusGeometry(.16,.035,6,16),mat(0xf1f4f7));collar.rotation.x=Math.PI/2;collar.position.y=1.59;body.add(collar);
   const head=new THREE.Mesh(new THREE.SphereGeometry(.205,12,10),skin);head.position.y=1.82;body.add(head);
   const hairCap=new THREE.Mesh(new THREE.SphereGeometry(.211,12,7,0,Math.PI*2,0,Math.PI*.48),hair);hairCap.position.y=1.88;body.add(hairCap);
@@ -52,13 +69,13 @@ function buildScene(){
   const hemi=new THREE.HemisphereLight(0xdcecff,0x173c2b,2.15);scene.add(hemi);
   const key=new THREE.DirectionalLight(0xfff1d8,2.2);key.position.set(-28,55,22);scene.add(key);
   const rim=new THREE.DirectionalLight(0x6aa9ff,1.1);rim.position.set(28,28,-42);scene.add(rim);
-  makeField(scene);
+  makeField(scene);addCrowd(scene);
   const ball=new THREE.Group();const ballMesh=new THREE.Mesh(new THREE.SphereGeometry(.48,18,14),mat(0xf3f5f4,.45));ball.add(ballMesh);
   for(let i=0;i<5;i++){const patch=new THREE.Mesh(new THREE.CircleGeometry(.13,5),mat(0x18232c));patch.position.set(Math.cos(i*1.256)*.32,Math.sin(i*1.256)*.32,.34);patch.lookAt(new THREE.Vector3(0,0,1));ball.add(patch)}
   scene.add(ball);
   const renderer=new THREE.WebGLRenderer({antialias:true,alpha:false,powerPreference:'high-performance'});
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.6));renderer.setSize(900,500,false);renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;
-  renderer.domElement.className='ct3d-canvas';renderer.domElement.setAttribute('aria-label','Simulação de futebol em três dimensões');
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,window.innerWidth<700?1.2:1.6));renderer.setSize(900,500,false);renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;
+  renderer.domElement.className='ct3d-canvas';renderer.domElement.setAttribute('aria-label','Simulação de futebol em três dimensões');renderer.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();delete window.CT3D;window.dispatchEvent(new Event('ct3d-ready'))});
   const teams=[[],[]];
   const clock=new THREE.Clock();
   const root=document.createElement('div');root.className='ct3d-stage';
@@ -116,7 +133,7 @@ function updateMatch(host,data){
 }
 function resize(){
   if(!state)return;const s=state,host=s.root.parentElement;if(!host)return;
-  const w=Math.max(1,host.clientWidth),h=Math.max(1,host.clientHeight),portrait=w/h<.82;s.camera.aspect=w/h;
+  const w=Math.max(1,host.clientWidth),h=Math.max(1,host.clientHeight),portrait=w/h<.82;s.camera.aspect=w/h;const ratio=Math.min(window.devicePixelRatio||1,w<700?1.2:1.6);if(s.renderer.getPixelRatio()!==ratio)s.renderer.setPixelRatio(ratio);
   if(portrait){s.camera.fov=s.cameraMode?48:52;s.camera.position.set(0,s.cameraMode?145:118,s.cameraMode?8:24);s.camera.up.set(1,0,0)}
   else{s.camera.fov=s.cameraMode?35:42;s.camera.position.set(0,s.cameraMode?105:72,s.cameraMode?8:84);s.camera.up.set(0,1,0)}
   s.camera.lookAt(0,0,0);s.camera.updateProjectionMatrix();s.renderer.setSize(w,h,false);
@@ -125,6 +142,6 @@ function destroy(){
   if(!state)return;cancelAnimationFrame(state.raf);if(state.resizeObserver)state.resizeObserver.disconnect();
   state.renderer.dispose();state.root.remove();state=null;lastData=null;lastEventKey='';
 }
-const api={render(host,data){if(!THREE){pending={host,data};return}updateMatch(host,data)},destroy};
+const api={render(host,data){if(!THREE){pending={host,data};return}try{updateMatch(host,data)}catch(e){console.warn('Falha ao iniciar a simulação 3D; usando campo alternativo.',e);delete window.CT3D;window.dispatchEvent(new Event('ct3d-ready'))}},destroy};
 import(CDN).then(m=>{THREE=m;window.CT3D=api;window.dispatchEvent(new Event('ct3d-ready'));if(pending){const p=pending;pending=null;updateMatch(p.host,p.data)}}).catch(e=>{delete window.CT3D;console.warn('Three.js indisponível; mantendo campo alternativo.',e)});
 window.addEventListener('resize',()=>resize());
