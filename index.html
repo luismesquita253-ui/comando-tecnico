@@ -1105,6 +1105,42 @@ button:active{transform:translateY(1px) scale(.985)}
   .live .shot-pad svg{height:42px}
   .live .play-options .btn{min-height:34px;padding:5px}
 }
+
+/* ---- v1.68: transmissão 3D responsiva em tela ampla ---- */
+.ct3d-stage{position:relative;width:100%;height:clamp(300px,53vh,650px);min-height:0;overflow:hidden;border:1px solid #ffffff35;border-radius:16px;background:radial-gradient(ellipse at 50% 65%,#183a32,#07111d 75%);box-shadow:0 18px 42px #0007;isolation:isolate}
+.ct3d-canvas{position:absolute;inset:0;width:100%;height:100%;display:block;outline:0}
+.ct3d-hud{position:absolute;left:12px;top:12px;display:flex;align-items:center;gap:7px;padding:7px 10px;border:1px solid #ffffff2c;border-radius:999px;background:#07111dcc;color:#f5f7fb;font:800 9px/1 system-ui;letter-spacing:.12em;pointer-events:none;backdrop-filter:blur(8px)}
+.ct3d-live-dot{width:7px;height:7px;border-radius:50%;background:#ff514d;box-shadow:0 0 0 4px #ff514d30}
+.ct3d-hud-time{margin-left:4px;color:#f3c34f}
+.ct3d-goal-call{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%) scale(.8);padding:10px 22px;border:1px solid #ffffff55;border-radius:12px;background:#07111de8;color:#fff;font:900 clamp(25px,6vw,52px)/1 var(--display);letter-spacing:.12em;text-shadow:0 4px 18px #000;opacity:0;pointer-events:none;transition:opacity .16s,transform .22s}
+.ct3d-goal-call.show{opacity:1;transform:translate(-50%,-50%) scale(1)}
+#live.ct3d-active{overflow:auto}
+#live.ct3d-active .live{width:100%;max-width:none;min-height:100dvh;margin:0;display:grid;grid-template-columns:minmax(0,1.5fr) minmax(260px,.72fr);grid-template-rows:auto auto auto minmax(260px,1fr) auto auto;align-content:stretch;gap:10px;padding:calc(10px + env(safe-area-inset-top,0px)) max(12px,env(safe-area-inset-right,0px)) calc(12px + env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-left,0px))}
+#live.ct3d-active .live-top{grid-column:1;grid-row:1}
+#live.ct3d-active .board{grid-column:1;grid-row:2;padding:10px}
+#live.ct3d-active .clockbar{grid-column:1;grid-row:3}
+#live.ct3d-active #fdHost{grid-column:1;grid-row:4;min-width:0;min-height:0;height:100%}
+#live.ct3d-active .live-stat-card{grid-column:1;grid-row:5}
+#live.ct3d-active .live-actions{grid-column:1;grid-row:6}
+#live.ct3d-active .live-feed-wrap{grid-column:2;grid-row:1 / span 6;align-self:stretch;min-height:0;max-height:calc(100dvh - 24px);overflow:auto;padding:12px;border:1px solid var(--line);border-radius:14px;background:#101d30}
+#live.ct3d-active .ct3d-stage{height:100%;min-height:280px}
+@media (orientation:portrait),(max-width:700px){
+ #live.ct3d-active .live{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto minmax(260px,44vh) auto auto auto;gap:8px;padding:calc(8px + env(safe-area-inset-top,0px)) 9px calc(12px + env(safe-area-inset-bottom,0px))}
+ #live.ct3d-active .live-top{grid-column:1;grid-row:1}
+ #live.ct3d-active .board{grid-column:1;grid-row:2}
+ #live.ct3d-active .clockbar{grid-column:1;grid-row:3}
+ #live.ct3d-active #fdHost{grid-column:1;grid-row:4;height:clamp(260px,44vh,460px)}
+ #live.ct3d-active .live-stat-card{grid-column:1;grid-row:5}
+ #live.ct3d-active .live-actions{grid-column:1;grid-row:6}
+ #live.ct3d-active .live-feed-wrap{grid-column:1;grid-row:7;max-height:190px;padding:9px}
+ #live.ct3d-active .ct3d-stage{height:100%;min-height:260px}
+}
+@media (orientation:landscape) and (min-width:701px){
+ #live.ct3d-active .live{grid-template-columns:minmax(0,1.55fr) minmax(260px,.72fr);grid-template-rows:auto auto auto minmax(250px,1fr) auto auto}
+ #live.ct3d-active #fdHost{height:min(52vh,620px)}
+ #live.ct3d-active .ct3d-stage{min-height:260px}
+}
+
 </style>
 
 <div id="app"></div>
@@ -1221,7 +1257,7 @@ let squadSearch='',squadPos='Todos';
 const TACTICS={balanced:{name:'Equilibrado',att:0,def:0,desc:'Mantém ataque e defesa em equilíbrio.'},attack:{name:'Ofensivo',att:3.2,def:-2.2,desc:'Cria mais chances, mas deixa espaços atrás.'},defend:{name:'Defensivo',att:-2,def:3.2,desc:'Protege a defesa e reduz o volume ofensivo.'}};
 
 /* ===================== PERFIL (moedas, passe, ajustes) ===================== */
-const VERSION='1.67';
+const VERSION='1.68';
 const PKEY='comando-tecnico-perfil';
 function loadProfile(){let p=null;try{p=JSON.parse(localStorage.getItem(PKEY))}catch(e){}
   const o=Object.assign({coins:100,xp:0,claimed:[],themes:['ouro'],theme:'ouro',speed:0,hard:false,som:true,edits:{},history:[],lastSlot:1},p||{});
@@ -2714,7 +2750,15 @@ function criaCampo(r){
 }
 function moveCampo(){
   const f=live.campo,host=document.getElementById('fdHost');
-  if(!f||!host)return;
+  if(!host)return;
+  if(window.CT3D&&live){
+    const r=live.res,ev=live.pendingAction||(live.done?null:r.ev.filter(e=>e.m===live.min).sort((a,b)=>(b.t==='goal')-(a.t==='goal'))[0]);
+    const teamData=(tid,side)=>{const t=S.teams[tid];return {name:t.name,color:t.c1,trim:t.c2,players:startersOf(tid).slice(0,11).map((p,i)=>({name:p.name,number:i+1,x:BASE_POS[i][0],y:BASE_POS[i][1]}))}};
+    liveEl.classList.add('ct3d-active');
+    window.CT3D.render(host,{minute:live.min,paused:!!live.paused||!!live.awaitAction,done:!!live.done,event:ev,home:teamData(r.h,0),away:teamData(r.a,1)});
+    return;
+  }
+  if(!f)return;
   if(f.el.parentNode!==host)host.replaceWith(f.el);
   const ev=live.pendingAction|| (live.done?null:live.res.ev.filter(e=>e.m===live.min).sort((a,b)=>(b.t==='goal')-(a.t==='goal'))[0]);
   const key=live.min+':'+live.done+':'+live.paused+':'+live.awaitAction+':'+(ev?ev.t+ev.s+ev.p:'');
@@ -2778,7 +2822,7 @@ function campoPhaser(r){
   try{c.game=new Phaser.Game({type:Phaser.CANVAS,width:W,height:H,parent:el,banner:false,audio:{noAudio:true},input:{mouse:false,touch:false,keyboard:false},scene:{create}})}catch(e){return null}
   return c;
 }
-function fechaCampo(){if(live&&live.campo&&live.campo.game)live.campo.game.destroy(true)}
+function fechaCampo(){if(window.CT3D)window.CT3D.destroy();liveEl?.classList.remove('ct3d-active');if(live&&live.campo&&live.campo.game)live.campo.game.destroy(true)}
 
 /* ===================== PARTIDA ===================== */
 const liveEl=document.getElementById('live');
@@ -3037,7 +3081,6 @@ function boot(d){
 window.claude?.hot?.snapshot?.(()=>({S,screen,tab}));
 window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
 </script>
-
-
+<script type="module" src="./simulation-3d.js"></script>
 
 </body></html>
