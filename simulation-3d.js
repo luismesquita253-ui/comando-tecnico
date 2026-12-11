@@ -62,17 +62,17 @@ function buildScene(){
   const teams=[[],[]];
   const clock=new THREE.Clock();
   const root=document.createElement('div');root.className='ct3d-stage';
-  const hud=document.createElement('div');hud.className='ct3d-hud';hud.innerHTML='<span class="ct3d-live-dot"></span><b>SIMULAÇÃO 3D</b><span class="ct3d-hud-time">PRÉ-JOGO</span>';
+  const hud=document.createElement('div');hud.className='ct3d-hud';hud.innerHTML='<span class="ct3d-live-dot"></span><b>SIMULAÇÃO 3D</b><span class="ct3d-hud-time">PRÉ-JOGO</span><button type="button" class="ct3d-camera-btn">CÂMERA TV</button>';
   const goal=document.createElement('div');goal.className='ct3d-goal-call';
   root.appendChild(renderer.domElement);root.appendChild(hud);root.appendChild(goal);
-  state={scene,camera,renderer,ball,teams,clock,root,hud,goal,players:[],lastEvent:'',host:null,resizeObserver:null,raf:0};
+  state={scene,camera,renderer,ball,teams,clock,root,hud,goal,players:[],lastEvent:'',host:null,resizeObserver:null,raf:0,cameraMode:0,ballFrom:new THREE.Vector3(0,.55,0),ballTarget:new THREE.Vector3(0,.55,0),ballElapsed:1,ballDuration:.7,ballArc:0};
   return state;
 }
 function playerData(team,index,side){
   const p=team.players&&team.players[index]||{};
   const x=Number.isFinite(p.x)?p.x:(index%11===0?5:18+index*5);
   const z=Number.isFinite(p.y)?p.y:50;
-  return {name:p.name||'Jogador',number:p.number||index+1,x,z,side};
+  return {id:p.id,name:p.name||'Jogador',number:p.number||index+1,x,z,side};
 }
 function updateMatch(host,data){
   if(!state)buildScene();
@@ -96,25 +96,29 @@ function updateMatch(host,data){
   let bx=0,bz=0;
   if(ev&&(ev.t==='goal'||ev.t==='chance')){bx=(ev.s==='h'?1:-1)*(ev.t==='goal'?49:40);bz=(minute%2? -9:9)}
   else{bx=Math.sin(minute*.43)*20;bz=Math.cos(minute*.31)*15}
-  s.ball.position.set(bx,.55,bz);
+  s.ballFrom.copy(s.ball.position);s.ballTarget.set(bx,.55,bz);s.ballElapsed=0;s.ballDuration=ev&&ev.t==='goal'?1.35:ev&&ev.t==='chance'?1.05:.82;s.ballArc=ev&&ev.t==='goal'?5.2:ev&&ev.t==='chance'?2.2:.45;
   s.players.forEach((entry)=>{
     const {model,pd,side,index}=entry,attacking=ev&&(ev.t==='goal'||ev.t==='chance')&&((ev.s==='a')===(side===1));
     let tx=(pd.x/100-.5)*96*(side?-1:1),tz=(pd.z/100-.5)*58;
     if(attacking){tx=clamp(tx+(side?-8:8),-49,49);tz=clamp(tz+(index%2? -4:4),-31,31)}
     if(ev&&ev.t==='goal'&&attacking){tz*=.86}
-    model.userData.targetX=tx;model.userData.targetZ=tz;model.userData.running=!!(attacking&&!data.paused&&!data.done);
+    const nearby=Math.abs(tx-bx)<24&&Math.abs(tz-bz)<18&&index%3===0;if(nearby&&!data.paused&&!data.done){tx+=Math.sign(bx-tx)*4;tz+=(bz-tz)*.35}model.userData.targetX=tx;model.userData.targetZ=tz;model.userData.running=!!((attacking||nearby)&&!data.paused&&!data.done);model.userData.celebrating=!!(ev&&ev.t==='goal'&&((ev.s==='h'&&side===0)||(ev.s==='a'&&side===1)));
   });
   lastData=data;
   if(!s.raf){const animate=()=>{if(!state)return;s.raf=requestAnimationFrame(animate);const dt=Math.min(s.clock.getDelta(),.05),t=s.clock.elapsedTime;
-    s.players.forEach(({model})=>{const u=model.userData;model.position.x+=(u.targetX-model.position.x)*Math.min(1,dt*2.8);model.position.z+=(u.targetZ-model.position.z)*Math.min(1,dt*2.8);const run=u.running&&!lastData?.paused&&!lastData?.done;const swing=run?Math.sin(t*10+u.phase)*.58:Math.sin(t*2+u.phase)*.035;u.legs[0].rotation.x=swing;u.legs[1].rotation.x=-swing;u.arms[0].rotation.x=-swing*.48;u.arms[1].rotation.x=swing*.48;u.body.position.y=run?Math.abs(Math.sin(t*10+u.phase))*.045:Math.sin(t*2+u.phase)*.012});
-    if(lastData&&lastData.event&&(lastData.event.t==='goal'||lastData.event.t==='chance')){s.ball.rotation.z+=dt*2.2}
+    s.players.forEach(({model})=>{const u=model.userData;model.position.x+=(u.targetX-model.position.x)*Math.min(1,dt*2.8);model.position.z+=(u.targetZ-model.position.z)*Math.min(1,dt*2.8);const run=u.running&&!lastData?.paused&&!lastData?.done;const swing=run?Math.sin(t*10+u.phase)*.58:Math.sin(t*2+u.phase)*.035;u.legs[0].rotation.x=swing;u.legs[1].rotation.x=-swing;u.arms[0].rotation.x=u.celebrating?-.95:-swing*.48;u.arms[1].rotation.x=u.celebrating?.95:swing*.48;u.body.position.y=(run?Math.abs(Math.sin(t*10+u.phase))*.045:Math.sin(t*2+u.phase)*.012)+(u.celebrating?Math.abs(Math.sin(t*8+u.phase))*.12:0)});
+    s.ballElapsed=Math.min(s.ballDuration,s.ballElapsed+dt);const progress=clamp(s.ballElapsed/s.ballDuration,0,1),ease=progress*progress*(3-2*progress);s.ball.position.lerpVectors(s.ballFrom,s.ballTarget,ease);s.ball.position.y+=Math.sin(progress*Math.PI)*s.ballArc;s.ball.rotation.z+=dt*2.2;
+    if(s.cameraMode===0){const portrait=s.camera.aspect<.82;if(portrait){s.camera.position.x+=(0-s.camera.position.x)*dt*1.5;s.camera.position.y+=(118-s.camera.position.y)*dt*1.5;s.camera.position.z+=(24-s.camera.position.z)*dt*1.5;s.camera.up.set(1,0,0);s.camera.lookAt(0,0,0)}else{s.camera.position.x+=(s.ball.position.x*.12-s.camera.position.x)*dt*1.2;s.camera.position.y+=(72-s.camera.position.y)*dt*1.2;s.camera.position.z+=(84-s.camera.position.z)*dt*1.2;s.camera.up.set(0,1,0);s.camera.lookAt(s.ball.position.x*.08,0,s.ball.position.z*.08)}}
     s.renderer.render(s.scene,s.camera);
   };animate()}
   resize();
 }
 function resize(){
   if(!state)return;const s=state,host=s.root.parentElement;if(!host)return;
-  const w=Math.max(1,host.clientWidth),h=Math.max(1,host.clientHeight);s.camera.aspect=w/h;s.camera.position.set(0,Math.max(62,72*(w/h<1.1?1.12:1)),Math.max(68,84*(w/h<1.1?1.1:1)));s.camera.lookAt(0,0,0);s.camera.updateProjectionMatrix();s.renderer.setSize(w,h,false);
+  const w=Math.max(1,host.clientWidth),h=Math.max(1,host.clientHeight),portrait=w/h<.82;s.camera.aspect=w/h;
+  if(portrait){s.camera.fov=s.cameraMode?48:52;s.camera.position.set(0,s.cameraMode?145:118,s.cameraMode?8:24);s.camera.up.set(1,0,0)}
+  else{s.camera.fov=s.cameraMode?35:42;s.camera.position.set(0,s.cameraMode?105:72,s.cameraMode?8:84);s.camera.up.set(0,1,0)}
+  s.camera.lookAt(0,0,0);s.camera.updateProjectionMatrix();s.renderer.setSize(w,h,false);
 }
 function destroy(){
   if(!state)return;cancelAnimationFrame(state.raf);if(state.resizeObserver)state.resizeObserver.disconnect();
