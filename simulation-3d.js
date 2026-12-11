@@ -94,8 +94,6 @@ function playerData(team,index,side){
 function updateMatch(host,data){
   if(!state)buildScene();
   if(host&&state.root.parentNode!==host){host.replaceChildren(state.root);state.host=host}
-  if(host&&state.resizeObserver&&state.resizeObservedHost!==host){if(state.resizeObservedHost)state.resizeObserver.unobserve(state.resizeObservedHost);state.resizeObserver.observe(host);state.resizeObservedHost=host}
-  else if(host&&!state.resizeObserver&&typeof ResizeObserver!=='undefined'){state.resizeObserver=new ResizeObserver(()=>resize());state.resizeObserver.observe(host);state.resizeObservedHost=host}
   const s=state,teams=[data.home||{},data.away||{}];
   if(!s.cameraButtonBound){const cameraButton=s.hud.querySelector('.ct3d-camera-btn');cameraButton.addEventListener('click',()=>{s.cameraMode=(s.cameraMode+1)%2;cameraButton.textContent=s.cameraMode?'CÂMERA TÁTICA':'CÂMERA TV';resize()});s.cameraButtonBound=true;}
   if(!s.players.length){
@@ -161,8 +159,4 @@ function destroy(){
 }
 const api={render(host,data){if(!THREE){pending={host,data};return}try{updateMatch(host,data)}catch(e){console.warn('Falha ao iniciar a simulação 3D; usando campo alternativo.',e);delete window.CT3D;window.dispatchEvent(new Event('ct3d-ready'))}},destroy};
 import(CDN).then(m=>{THREE=m;window.CT3D=api;window.dispatchEvent(new Event('ct3d-ready'));if(pending){const p=pending;pending=null;updateMatch(p.host,p.data)}}).catch(e=>{delete window.CT3D;console.warn('Three.js indisponível; mantendo campo alternativo.',e)});
-const refreshViewport=()=>{if(state)resize()};
-window.addEventListener('resize',refreshViewport,{passive:true});
-window.addEventListener('orientationchange',refreshViewport,{passive:true});
-document.addEventListener('fullscreenchange',refreshViewport);
-if(window.visualViewport)window.visualViewport.addEventListener('resize',refreshViewport,{passive:true});
+window.addEventListener('resize',()=>resize());
