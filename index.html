@@ -170,6 +170,24 @@
 .squad-screen .bench-extra b{grid-column:2;grid-row:2;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:8px}
 .squad-screen .bench-overflow-empty{font-size:8px;color:var(--muted);text-align:center}
 @media(max-width:700px){.squad-screen .bench-layout{grid-template-columns:minmax(0,1.05fr) minmax(68px,.95fr);gap:4px}.squad-screen .bench-extra{padding:3px 2px}.squad-screen .bench-extra b{font-size:7px}}
+</style><style>
+/* v1.72 — proporções da formação e bancos de reservas */
+.squad-grid{grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:9px}
+.squad-screen .banco{min-width:0;min-height:0}
+.squad-screen .bench-layout{grid-template-columns:minmax(0,1.3fr) minmax(0,.8fr);min-height:0}
+.squad-screen .bench-overflow{height:100%;min-height:0;max-height:clamp(150px,42vh,360px);overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;scrollbar-width:thin;-webkit-overflow-scrolling:touch}
+.squad-screen .bench-player>b{font-size:clamp(8px,1.25vh,11px);padding-right:22px}
+.squad-screen .bench-player>strong{font-size:15px}
+.squad-screen .bench-extra b{font-size:9px}
+@media (orientation:landscape) and (max-height:560px){
+  .squad-grid{grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:8px}
+  .squad-screen .bench-overflow{max-height:42vh}
+}
+@media (orientation:portrait) and (max-width:700px){
+  .squad-grid{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:6px}
+  .squad-screen .bench-layout{grid-template-columns:minmax(0,1.25fr) minmax(0,.75fr);gap:5px}
+  .squad-screen .bench-overflow{max-height:38vh}
+}
 </style></head><body>
 <title>Comando Técnico</title>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -1289,13 +1307,14 @@ const sumObj=o=>Object.values(o).reduce((s,v)=>s+v,0);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function money(v){const s=v<0?'-':'';v=Math.abs(v);if(v>=1e6)return s+'R$ '+(v/1e6).toFixed(v>=1e7?1:2).replace('.',',')+' mi';if(v>=1e3)return s+'R$ '+Math.round(v/1e3)+' mil';return s+'R$ '+Math.round(v)}
 const surname=p=>p.name.split(' ').slice(-1)[0];
+const firstName=p=>p.name.trim().split(/\\s+/)[0]||p.name;
 
 let S=null, tab='hub', sec='jogos', mktPos='Todos', live=null, setup={tid:null,coach:''}, pendingSale=null, screen='menu', editDraft=null;
 let squadSearch='',squadPos='Todos';
 const TACTICS={balanced:{name:'Equilibrado',att:0,def:0,desc:'Mantém ataque e defesa em equilíbrio.'},attack:{name:'Ofensivo',att:3.2,def:-2.2,desc:'Cria mais chances, mas deixa espaços atrás.'},defend:{name:'Defensivo',att:-2,def:3.2,desc:'Protege a defesa e reduz o volume ofensivo.'}};
 
 /* ===================== PERFIL (moedas, passe, ajustes) ===================== */
-const VERSION='1.71';
+const VERSION='1.72';
 const PKEY='comando-tecnico-perfil';
 function loadProfile(){let p=null;try{p=JSON.parse(localStorage.getItem(PKEY))}catch(e){}
   const o=Object.assign({coins:100,xp:0,claimed:[],themes:['ouro'],theme:'ouro',speed:0,hard:false,som:true,edits:{},history:[],lastSlot:1},p||{});
@@ -1731,8 +1750,8 @@ function startCareer(){
   news(`${S.coach} é apresentado como novo técnico do ${myTeam().name} para a disputa do ${S.leagueName}.`);
   P.lastSlot=S.slot;saveP();save();flow.built=null;tab='hub';screen='game';render();window.scrollTo(0,0);
 }
-function lineStats(tid){const xi=bestXI(tid,'4-3-3'),avg=ps=>ps.length?Math.round(ps.reduce((s,p)=>s+p.ovr,0)/ps.length):0;
-  return{ata:avg(xi.filter(p=>p.pos==='ATA')),mei:avg(xi.filter(p=>p.pos==='MEI'||p.pos==='VOL')),def:avg(xi.filter(p=>['GOL','ZAG','LAT'].includes(p.pos))),ovr:avg(xi)}}
+function lineStats(tid){const xi=bestXI(tid,'4-3-3'),avg=ps=>ps.length?Math.ceil(ps.reduce((s,p)=>s+p.ovr,0)/ps.length):0;
+  return{ata:avg(xi.filter(p=>p.pos==='ATA')),mei:avg(xi.filter(p=>['MEI','VOL'].includes(p.pos))),def:avg(xi.filter(p=>p.pos==='ZAG')),ovr:avg(xi)}}
 const starsVal=ovr=>clamp(Math.round(((ovr-56)/4.6)*2)/2,.5,5);
 function starsHtml(v){return `<span class="stars" style="--v:${v/5*100}%" aria-label="${String(v).replace('.',',')} de 5 estrelas">★★★★★</span>`}
 const FLAGS={de:'<rect width="28" height="20" fill="#000"/><rect y="6.7" width="28" height="6.7" fill="#d00"/><rect y="13.4" width="28" height="6.6" fill="#ffce00"/>',
@@ -2504,7 +2523,7 @@ function viewSquad(){
       </section>
       <section class="sec banco">
         <div class="bench-heading"><div><h3>Banco de reservas</h3><small>Toque para ver ou trocar</small></div><b class="bench-count">9</b></div>
-        <div class="bench-layout"><div class="bench">${Array.from({length:9},(_,i)=>{const p=banco[i];return p?'<button class="bq bench-player" data-act="player:'+p.id+'" aria-label="'+esc(p.name)+', '+POSNAME[p.pos]+'"><span class="bench-role">'+(POSSHORT[p.pos]||p.pos)+'</span><b>'+esc(surname(p))+'</b><strong class="num">'+p.ovr+'</strong></button>':'<div class="bq bench-empty"><span>—</span></div>'}).join('')}</div><div class="bench-overflow">${sq.filter(p=>!p.st&&!banco.some(b=>b.id===p.id)).map(p=>'<button class="bench-extra" data-act="player:'+p.id+'" aria-label="'+esc(p.name)+', '+POSNAME[p.pos]+'"><span class="bench-extra-role">'+(POSSHORT[p.pos]||p.pos)+'</span><i class="num">'+p.ovr+'</i><b>'+esc(surname(p))+'</b></button>').join('')||'<small class="bench-overflow-empty">Sem outros reservas</small>'}</div></div>
+        <div class="bench-layout"><div class="bench">${Array.from({length:9},(_,i)=>{const p=banco[i];return p?'<button class="bq bench-player" data-act="player:'+p.id+'" aria-label="'+esc(p.name)+', '+POSNAME[p.pos]+'"><span class="bench-role">'+(POSSHORT[p.pos]||p.pos)+'</span><b>'+esc(firstName(p))+'</b><strong class="num">'+p.ovr+'</strong></button>':'<div class="bq bench-empty"><span>—</span></div>'}).join('')}</div><div class="bench-overflow">${sq.filter(p=>!p.st&&!banco.some(b=>b.id===p.id)).map(p=>'<button class="bench-extra" data-act="player:'+p.id+'" aria-label="'+esc(p.name)+', '+POSNAME[p.pos]+'"><span class="bench-extra-role">'+(POSSHORT[p.pos]||p.pos)+'</span><i class="num">'+p.ovr+'</i><b>'+esc(firstName(p))+'</b></button>').join('')||'<small class="bench-overflow-empty">Sem outros reservas</small>'}</div></div>
         <button class="btn wide bench-all" data-act="squad-all">Ver elenco completo · ${sq.length}</button>
       </section>
     </div>
