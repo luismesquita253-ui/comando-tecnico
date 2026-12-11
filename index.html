@@ -1307,7 +1307,7 @@ const sumObj=o=>Object.values(o).reduce((s,v)=>s+v,0);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function money(v){const s=v<0?'-':'';v=Math.abs(v);if(v>=1e6)return s+'R$ '+(v/1e6).toFixed(v>=1e7?1:2).replace('.',',')+' mi';if(v>=1e3)return s+'R$ '+Math.round(v/1e3)+' mil';return s+'R$ '+Math.round(v)}
 const surname=p=>p.name.split(' ').slice(-1)[0];
-const firstName=p=>p.name.trim().split(/\\s+/)[0]||p.name;
+const firstName=p=>p.name.trim().split(/\s+/)[0]||p.name;
 
 let S=null, tab='hub', sec='jogos', mktPos='Todos', live=null, setup={tid:null,coach:''}, pendingSale=null, screen='menu', editDraft=null;
 let squadSearch='',squadPos='Todos';
