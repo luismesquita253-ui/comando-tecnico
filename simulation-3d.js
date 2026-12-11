@@ -78,6 +78,7 @@ function updateMatch(host,data){
   if(!state)buildScene();
   if(host&&state.root.parentNode!==host){host.replaceChildren(state.root);state.host=host}
   const s=state,teams=[data.home||{},data.away||{}];
+  if(!s.cameraButtonBound){const cameraButton=s.hud.querySelector('.ct3d-camera-btn');cameraButton.addEventListener('click',()=>{s.cameraMode=(s.cameraMode+1)%2;cameraButton.textContent=s.cameraMode?'CÂMERA TÁTICA':'CÂMERA TV';resize()});s.cameraButtonBound=true;}
   if(!s.players.length){
     teams.forEach((team,side)=>{
       const color=hex(team.color,side?'#e8e8e8':'#1768c4'),trim=hex(team.trim,side?'#202a36':'#f4f4f4');
