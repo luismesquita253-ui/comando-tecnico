@@ -209,7 +209,31 @@
   #live.ct3d-active .live-actions{width:min(78%,520px);bottom:calc(7px + env(safe-area-inset-bottom))}
   #live.ct3d-active .ct3d-hud{display:none}
 }
-</style><meta name="theme-color" content="#0c1524"><link rel="manifest" href="./manifest.webmanifest"></head><body>
+</style><meta name="theme-color" content="#0c1524"><link rel="manifest" href="./manifest.webmanifest"><style>
+/* v1.75: reserva secundária, campo compacto e comandos sempre visíveis */
+@media (orientation:landscape) and (max-height:760px){
+.squad-grid{grid-template-columns:minmax(0,1.85fr) minmax(205px,1fr);gap:9px}
+.squad-screen .formation-pitch{aspect-ratio:2.25/1;min-height:0;height:auto;max-height:30vh}
+.squad-screen .bench-layout{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(76px,.88fr);gap:7px;min-height:0;flex:1}
+.squad-screen .bench{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr));gap:5px;height:100%;min-height:0}
+.squad-screen .bench-overflow{display:flex!important;flex-direction:column;gap:5px;min-width:0;max-height:100%;overflow-y:auto;overflow-x:hidden;padding:2px}
+.squad-screen .bq{min-height:0;height:100%;padding:4px 5px;justify-content:center}
+.squad-screen .bench-extra{padding:4px 3px}
+}
+@media (max-width:700px) and (orientation:landscape){
+.squad-screen{gap:6px}.squad-screen .squad-heading h2{font-size:19px}.squad-screen .pitch-col,.squad-screen .banco{padding:7px}
+.squad-screen .formation-pitch{max-height:28vh}.squad-screen .bench-layout{grid-template-columns:minmax(0,1.08fr) minmax(70px,.92fr);gap:5px}.squad-screen .bench{gap:4px}.squad-screen .bq{border-radius:6px}.squad-screen .bench-extra{padding:3px 2px}.squad-screen .bench-extra b{font-size:7px}
+}
+#live.ct3d-active .live-actions{position:fixed!important;z-index:30!important;left:50%!important;right:auto!important;bottom:calc(6px + env(safe-area-inset-bottom))!important;transform:translateX(-50%)!important;width:min(94vw,560px)!important;max-height:none!important;overflow:visible!important;display:flex!important;flex-wrap:nowrap;align-items:stretch;padding:7px!important;gap:8px!important;border:1px solid #ffffff45;background:#071522f2!important;box-shadow:0 5px 24px #0008}
+#live.ct3d-active .live-actions>.btn{display:flex!important;visibility:visible!important;opacity:1!important;position:relative;z-index:31;min-width:0;min-height:44px;flex:1 1 0;align-items:center;justify-content:center;padding:7px 10px;font-size:13px;line-height:1.15;white-space:normal}
+#live.ct3d-active .live-actions:has(>[data-act="half2"]){max-height:none!important;overflow:visible!important}
+#live.ct3d-active .live-actions:has(>[data-act="half2"])>.btn{min-height:48px}
+#live.ct3d-active .live-actions .play-callout{width:100%;padding:4px}#live.ct3d-active .live-actions .shot-pad{height:clamp(58px,11dvh,90px)}#live.ct3d-active .live-actions .play-options .btn{min-height:42px}
+@media (max-width:700px) and (orientation:landscape){#live.ct3d-active .board{top:calc(5px + env(safe-area-inset-top));width:min(78%,440px)}#live.ct3d-active .live-top{top:calc(72px + env(safe-area-inset-top));font-size:9px}#live.ct3d-active .live-actions{width:min(78vw,540px)!important;bottom:calc(5px + env(safe-area-inset-bottom))!important}#live.ct3d-active .live-actions>.btn{min-height:42px;font-size:12px}#live.ct3d-active .ct3d-hud{display:none!important}}
+.match-result-head .eyebrow{font-size:9px;font-weight:900;letter-spacing:.15em;color:var(--accent)}.match-result-head h2{margin:2px 0 0;font:800 28px var(--display)}.match-result-board{padding:10px 8px;gap:4px}.match-result-board .t{gap:4px}.match-result-board .t b{font-size:13px}.match-result-board .sc .num{font-size:42px}
+.match-scorers{display:grid;grid-template-columns:1fr 1fr;gap:8px}.match-scorers>div{display:flex;flex-direction:column;gap:4px;padding:9px;background:var(--surface-2);border-radius:9px;min-width:0}.match-scorers b{font-size:11px;color:var(--accent)}.match-scorers span{font-size:11px;overflow-wrap:anywhere}
+.match-report{display:flex;flex-direction:column;gap:0;border:1px solid var(--line);border-radius:10px;overflow:hidden}.report-stat-head,.report-stat-row{display:grid;grid-template-columns:minmax(0,1fr) 48px 48px;gap:8px;align-items:center;padding:8px 10px}.report-stat-head{background:var(--surface-2);font-size:9px;color:var(--muted);letter-spacing:.08em}.report-stat-head b,.report-stat-row b{text-align:center}.report-stat-row{border-top:1px solid var(--line);font-size:12px}.report-stat-row b{font:800 15px var(--display)}
+</style></head><body>
 <title>Comando Técnico</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -1334,7 +1358,7 @@ let squadSearch='',squadPos='Todos';
 const TACTICS={balanced:{name:'Equilibrado',att:0,def:0,desc:'Mantém ataque e defesa em equilíbrio.'},attack:{name:'Ofensivo',att:3.2,def:-2.2,desc:'Cria mais chances, mas deixa espaços atrás.'},defend:{name:'Defensivo',att:-2,def:3.2,desc:'Protege a defesa e reduz o volume ofensivo.'}};
 
 /* ===================== PERFIL (moedas, passe, ajustes) ===================== */
-const VERSION='1.74';
+const VERSION='1.75';
 const PKEY='comando-tecnico-perfil';
 function loadProfile(){let p=null;try{p=JSON.parse(localStorage.getItem(PKEY))}catch(e){}
   const o=Object.assign({coins:100,xp:0,claimed:[],themes:['ouro'],theme:'ouro',speed:0,hard:false,som:true,edits:{},history:[],lastSlot:1},p||{});
@@ -2102,7 +2126,7 @@ const backBtn=(to='menu')=>`<button class="back" data-act="go:${to}"><svg width=
 const coinPill=()=>`<span class="pill"><span class="coin"></span><span class="num">${P.coins}</span></span>`;
 function savedCareer(){const s=loadSlot(P.lastSlot||1);if(s&&s.teams&&s.tid!=null)return s;for(let n=1;n<=SLOTS;n++){const x=loadSlot(n);if(x&&x.teams&&x.tid!=null)return x}return null}
 
-function tryLandscape(){try{if(!matchMedia('(pointer:coarse)').matches)return;const d=document.documentElement,go=()=>{try{const r=screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape');if(r&&r.catch)r.catch(()=>{})}catch(e){}};const fs=d.requestFullscreen&&!document.fullscreenElement?d.requestFullscreen():null;if(fs&&fs.then)fs.then(go,go);else go()}catch(e){}}
+function tryLandscape(){try{if(!matchMedia('(pointer:coarse)').matches)return;const d=document.documentElement,lock=()=>{try{if(screen.orientation&&screen.orientation.lock){const p=screen.orientation.lock('landscape');if(p&&p.catch)p.catch(()=>{})}}catch(e){}};if(document.fullscreenElement){lock();return}if(d.requestFullscreen){const p=d.requestFullscreen({navigationUI:'hide'});if(p&&p.then)p.then(lock,lock);else lock()}else lock()}catch(e){}}
 function render(){
   cid=0;
   if(screen==='game'&&S&&S.tid!=null){renderGame();return}
@@ -2918,7 +2942,7 @@ function evText(e,res){
 }
 function prepMatch(){if(!lineupOk()){autoLineup();toast('Escalação completada com os melhores disponíveis.')}const [h,a]=myFixture();return simMatch(h,a)}
 function startLive(){
-  const res=prepMatch();const orig=squad(S.tid).filter(p=>p.st).map(p=>p.id),banco=bench9().map(p=>p.id);live={orig,banco,subs:0,saiu:[],out:null,half2:false,paused:false,res,min:0,hg:0,ag:0,sp:1,feed:[],done:false,timer:null};tryLandscape();live.campo=criaCampo(res);
+  tryLandscape();const res=prepMatch();const orig=squad(S.tid).filter(p=>p.st).map(p=>p.id),banco=bench9().map(p=>p.id);live={orig,banco,subs:0,saiu:[],out:null,half2:false,paused:false,res,min:0,hg:0,ag:0,sp:1,feed:[],done:false,timer:null};tryLandscape();live.campo=criaCampo(res);
   liveEl.hidden=false;document.body.style.overflow='hidden';drawLive();tick();
 }
 function leaveMatchFullscreen(){try{if(document.fullscreenElement&&document.exitFullscreen){const p=document.exitFullscreen();if(p&&p.catch)p.catch(()=>{})}}catch(e){}}
@@ -3019,13 +3043,16 @@ function fazSub(id){
 function endLive(){clearTimeout(live.timer);live.min=live.res.end;live.hg=live.res.hg;live.ag=live.res.ag;live.feed=live.res.ev.slice().reverse();live.done=true;live.feed.unshift({t:'ht',txt:'Fim de jogo'});drawLive()}
 function resultSheet(res){
   const H=S.teams[res.h],A=S.teams[res.a],mine=res.h===S.tid?res.hg:res.ag,their=res.h===S.tid?res.ag:res.hg;
-  const goals=s=>res.ev.filter(e=>e.t==='goal'&&e.s===s).map(e=>`${esc(surname(S.players[e.p]||{name:'?'}))} ${e.m}'`).join(', ')||'—';
-  const rd=S.results[S.round-1];
-  openSheet(`<h3>${mine>their?'Vitória':mine<their?'Derrota':'Empate'} · Rodada ${S.round}</h3>
-  <div class="board" style="padding:14px 8px"><div class="t">${crest(H,44)}<b>${esc(H.short)}</b></div><div class="sc"><div class="num" style="font-size:44px">${res.hg}-${res.ag}</div></div><div class="t">${crest(A,44)}<b>${esc(A.short)}</b></div></div>
-  <div class="grid2" style="font-size:12px"><div><b>${esc(H.short)}:</b> <span class="muted">${goals('h')}</span></div><div><b>${esc(A.short)}:</b> <span class="muted">${goals('a')}</span></div></div>
-  <div class="grid2 match-report"><div class="attr"><small>Chances / finalizações</small><b class="num">${res.ev.filter(e=>e.s==='h'&&(e.t==='goal'||e.t==='chance')).length}</b><small class="muted">${esc(H.short)}</small></div><div class="attr"><small>Chances / finalizações</small><b class="num">${res.ev.filter(e=>e.s==='a'&&(e.t==='goal'||e.t==='chance')).length}</b><small class="muted">${esc(A.short)}</small></div><div class="attr"><small>Cartões</small><b class="num">${res.ev.filter(e=>e.t==='card').length}</b></div><div class="attr"><small>Lesões</small><b class="num">${res.ev.filter(e=>e.t==='inj').length}</b></div></div>
-  <h3>Outros jogos</h3><div class="res-list">${resultsList(rd)}</div>
+  const goals=side=>res.ev.filter(e=>e.t==='goal'&&e.s===side).map(e=>`${esc(surname(S.players[e.p]||{name:'?'}))} ${e.m}'`).join(', ')||'—';
+  const count=(side,types)=>res.ev.filter(e=>e.s===side&&types.includes(e.t)).length;
+  const row=(label,types)=>`<div class="report-stat-row"><span>${label}</span><b class="num">${count('h',types)}</b><b class="num">${count('a',types)}</b></div>`;
+  const rd=S.results[S.round-1]||[],title=mine>their?'Vitória':mine<their?'Derrota':'Empate';
+  openSheet(`<div class="match-result-head"><span class="eyebrow">APITO FINAL · RODADA ${S.round}</span><h2>${title}</h2></div>
+  <div class="board match-result-board"><div class="t">${crest(H,42)}<b>${esc(H.name)}</b></div><div class="sc"><div class="num">${res.hg}–${res.ag}</div></div><div class="t">${crest(A,42)}<b>${esc(A.name)}</b></div></div>
+  <h3>Gols da partida</h3><div class="match-scorers"><div><b>${esc(H.short)}</b><span>${goals('h')}</span></div><div><b>${esc(A.short)}</b><span>${goals('a')}</span></div></div>
+  <h3>Estatísticas</h3><div class="match-report"><div class="report-stat-head"><span>INDICADOR</span><b>${esc(H.short)}</b><b>${esc(A.short)}</b></div>
+    ${row('Finalizações',['goal','chance'])}${row('Cartões amarelos',['card'])}${row('Cartões vermelhos',['red'])}${row('Lesões',['inj'])}</div>
+  <h3>Resultados dos outros jogos</h3><div class="res-list">${resultsList(rd)}</div>
   <button class="btn primary wide" data-act="close">Continuar</button>`);
 }
 
@@ -3035,6 +3062,7 @@ const AUD={};
 function tocar(n){if(!P.som)return;try{const a=AUD[n]||(AUD[n]=new Audio(SONS[n]));a.currentTime=0;const r=a.play();if(r&&r.catch)r.catch(()=>{})}catch(e){}}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act.split(':')[0];
   tocar(b.classList.contains('chip')?'troca':(a==='sec'||a==='tab')?'toque':'click')},true);
+document.addEventListener('pointerdown',()=>{if(screen==='game'||live)tryLandscape()},true);
 
 /* ===================== EVENTOS ===================== */
 document.addEventListener('input',e=>{const id=e.target.id;if(id==='squadSearch'){squadSearch=e.target.value;const l=document.getElementById('squadRosterList');if(l)l.innerHTML=squadRosterRows();return}if(id==='mfName'){mf.name=e.target.value;const l=document.getElementById('mlist');if(l)l.innerHTML=mktRows();return}if(id==='coachName')setup.coach=e.target.value;
