@@ -2748,6 +2748,7 @@ function criaCampo(r){
     '<span class="tactic-ball"></span><div class="pitch-action" aria-live="polite"></div><div class="pitch-caption">VISÃO TÁTICA · UNIFORMES DOS CLUBES</div>';
   return {el,ball:el.querySelector('.tactic-ball'),action:el.querySelector('.pitch-action'),players:Array.from(el.querySelectorAll('.tactic-player')),key:''};
 }
+window.addEventListener('ct3d-ready',()=>{if(live){const host=document.getElementById('fdHost');if(host)moveCampo()}});
 function moveCampo(){
   const f=live.campo,host=document.getElementById('fdHost');
   if(!host)return;
