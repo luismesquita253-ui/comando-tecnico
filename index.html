@@ -3046,13 +3046,13 @@ function resultSheet(res){
   const goals=side=>res.ev.filter(e=>e.t==='goal'&&e.s===side).map(e=>`${esc(surname(S.players[e.p]||{name:'?'}))} ${e.m}'`).join(', ')||'—';
   const count=(side,types)=>res.ev.filter(e=>e.s===side&&types.includes(e.t)).length;
   const row=(label,types)=>`<div class="report-stat-row"><span>${label}</span><b class="num">${count('h',types)}</b><b class="num">${count('a',types)}</b></div>`;
-  const rd=S.results[S.round-1]||[],title=mine>their?'Vitória':mine<their?'Derrota':'Empate';
+  const rd=S.results[S.round-1]||[],others=rd.filter(m=>m.h!==S.tid&&m.a!==S.tid),title=mine>their?'Vitória':mine<their?'Derrota':'Empate';
   openSheet(`<div class="match-result-head"><span class="eyebrow">APITO FINAL · RODADA ${S.round}</span><h2>${title}</h2></div>
   <div class="board match-result-board"><div class="t">${crest(H,42)}<b>${esc(H.name)}</b></div><div class="sc"><div class="num">${res.hg}–${res.ag}</div></div><div class="t">${crest(A,42)}<b>${esc(A.name)}</b></div></div>
   <h3>Gols da partida</h3><div class="match-scorers"><div><b>${esc(H.short)}</b><span>${goals('h')}</span></div><div><b>${esc(A.short)}</b><span>${goals('a')}</span></div></div>
   <h3>Estatísticas</h3><div class="match-report"><div class="report-stat-head"><span>INDICADOR</span><b>${esc(H.short)}</b><b>${esc(A.short)}</b></div>
     ${row('Finalizações',['goal','chance'])}${row('Cartões amarelos',['card'])}${row('Cartões vermelhos',['red'])}${row('Lesões',['inj'])}</div>
-  <h3>Resultados dos outros jogos</h3><div class="res-list">${resultsList(rd)}</div>
+  <h3>Resultados dos outros jogos</h3><div class="res-list">${others.length?resultsList(others):'<p class="muted">Não há outros jogos nesta rodada.</p>'}</div>
   <button class="btn primary wide" data-act="close">Continuar</button>`);
 }
 
