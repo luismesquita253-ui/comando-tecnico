@@ -1751,7 +1751,7 @@ function startCareer(){
   P.lastSlot=S.slot;saveP();save();flow.built=null;tab='hub';screen='game';render();window.scrollTo(0,0);
 }
 function lineStats(tid){const xi=bestXI(tid,'4-3-3'),avg=ps=>ps.length?Math.ceil(ps.reduce((s,p)=>s+p.ovr,0)/ps.length):0;
-  return{ata:avg(xi.filter(p=>p.pos==='ATA')),mei:avg(xi.filter(p=>['MEI','VOL'].includes(p.pos))),def:avg(xi.filter(p=>p.pos==='ZAG')),ovr:avg(xi)}}
+  return{ata:avg(xi.filter(p=>p.pos==='ATA')),mei:avg(xi.filter(p=>['MEI','VOL','PON'].includes(p.pos))),def:avg(xi.filter(p=>p.pos==='ZAG')),ovr:avg(xi)}}
 const starsVal=ovr=>clamp(Math.round(((ovr-56)/4.6)*2)/2,.5,5);
 function starsHtml(v){return `<span class="stars" style="--v:${v/5*100}%" aria-label="${String(v).replace('.',',')} de 5 estrelas">★★★★★</span>`}
 const FLAGS={de:'<rect width="28" height="20" fill="#000"/><rect y="6.7" width="28" height="6.7" fill="#d00"/><rect y="13.4" width="28" height="6.6" fill="#ffce00"/>',
