@@ -32,7 +32,7 @@ function makeField(s){
 }
 function addCrowd(scene){
   const geometry=new THREE.BoxGeometry(.34,.48,.34),material=new THREE.MeshStandardMaterial({color:0xffffff,roughness:1});
-  const total=720,people=new THREE.InstancedMesh(geometry,material,total),dummy=new THREE.Object3D();
+  const total=1440,people=new THREE.InstancedMesh(geometry,material,total),dummy=new THREE.Object3D();
   let n=0;
   for(const side of [-1,1])for(let row=0;row<3;row++)for(let i=0;i<120;i++){
     const x=-52+i*(104/119),z=side*(37.8+row*1.45),y=4.45+row*1.12;
