@@ -170,9 +170,48 @@
 .squad-screen .bench-extra b{grid-column:2;grid-row:2;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:8px}
 .squad-screen .bench-overflow-empty{font-size:8px;color:var(--muted);text-align:center}
 @media(max-width:700px){.squad-screen .bench-layout{grid-template-columns:minmax(0,1.05fr) minmax(68px,.95fr);gap:4px}.squad-screen .bench-extra{padding:3px 2px}.squad-screen .bench-extra b{font-size:7px}}
+</style><style>
+/* ---- v1.74: formação compacta, placar limpo e paisagem prioritária ---- */
+@media (orientation:landscape) and (max-height:700px){
+  .squad-grid{grid-template-columns:minmax(0,1.75fr) minmax(190px,1fr);gap:9px}
+  .squad-screen .formation-pitch{aspect-ratio:2.05/1;min-height:0;height:auto;max-height:35vh}
+  .squad-screen .bench-layout{display:block;min-height:0;flex:1}
+  .squad-screen .bench{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr));gap:6px;height:100%;min-height:0}
+  .squad-screen .bench-overflow{display:none!important}
+  .squad-screen .bq{min-height:0;height:100%;padding:4px 5px;justify-content:center}
+  .squad-screen .bench-player>b{font-size:clamp(9px,1.8vh,12px)}
+  .squad-screen .bench-player>strong{font-size:13px}
+}
+@media (max-width:700px) and (orientation:landscape){
+  .squad-screen{gap:6px}.squad-screen .squad-heading h2{font-size:20px}
+  .squad-screen .pitch-col,.squad-screen .banco{padding:7px}
+  .squad-screen .formation-pitch{max-height:34vh}
+  .squad-screen .bench-heading h3{font-size:15px}
+  .squad-screen .bench-heading small{font-size:9px}
+  .squad-screen .bench{gap:4px}
+  .squad-screen .bq{border-radius:6px}
+  .squad-screen .bench-all{margin-top:4px;padding:6px;font-size:10px}
+  .squad-tactics{padding:6px 8px}
+}
+#live.ct3d-active .board{top:calc(7px + env(safe-area-inset-top));width:min(92%,430px);padding:5px 10px}
+#live.ct3d-active .board .sc .num{font-size:clamp(21px,5vh,28px)}
+#live.ct3d-active .live-top{top:calc(88px + env(safe-area-inset-top));left:50%;right:auto;transform:translateX(-50%);width:auto;max-width:90%;justify-content:center;padding:4px 10px;border:1px solid #ffffff26;border-radius:999px;background:#071522a8;font-size:10px;white-space:nowrap;letter-spacing:.08em}
+#live.ct3d-active .clockbar{display:none!important}
+#live.ct3d-active .live-actions{bottom:calc(8px + env(safe-area-inset-bottom));width:min(92%,500px);max-height:34dvh;padding:7px;gap:8px}
+#live.ct3d-active .live-actions>.btn{min-height:42px;flex:1 1 0;white-space:normal;font-size:13px}
+#live.ct3d-active .live-actions:has(>[data-act="half2"]){max-height:none;overflow:visible;background:#071522e8}
+#live.ct3d-active .live-actions:has(>[data-act="half2"])>.btn{min-height:46px}
+@media (max-width:700px) and (orientation:landscape){
+  #live.ct3d-active .board{width:min(78%,440px)}
+  #live.ct3d-active .board .t b{font-size:clamp(10px,2.4vh,13px)}
+  #live.ct3d-active .board .sc .num{font-size:clamp(22px,5vh,30px)}
+  #live.ct3d-active .live-top{top:calc(78px + env(safe-area-inset-top));font-size:9px}
+  #live.ct3d-active .live-actions{width:min(78%,520px);bottom:calc(7px + env(safe-area-inset-bottom))}
+  #live.ct3d-active .ct3d-hud{display:none}
+}
 </style></head><body>
 <title>Comando Técnico</title>
-<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="claude:viewport-fit-sides" content="cover"><meta name="theme-color" content="#0c1524"><link rel="manifest" href="./manifest.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap">
 <style>
@@ -1295,7 +1334,7 @@ let squadSearch='',squadPos='Todos';
 const TACTICS={balanced:{name:'Equilibrado',att:0,def:0,desc:'Mantém ataque e defesa em equilíbrio.'},attack:{name:'Ofensivo',att:3.2,def:-2.2,desc:'Cria mais chances, mas deixa espaços atrás.'},defend:{name:'Defensivo',att:-2,def:3.2,desc:'Protege a defesa e reduz o volume ofensivo.'}};
 
 /* ===================== PERFIL (moedas, passe, ajustes) ===================== */
-const VERSION='1.71';
+const VERSION='1.74';
 const PKEY='comando-tecnico-perfil';
 function loadProfile(){let p=null;try{p=JSON.parse(localStorage.getItem(PKEY))}catch(e){}
   const o=Object.assign({coins:100,xp:0,claimed:[],themes:['ouro'],theme:'ouro',speed:0,hard:false,som:true,edits:{},history:[],lastSlot:1},p||{});
@@ -2421,7 +2460,7 @@ function viewHub(){
   ${hcard('Configurações','<div class="hc-big">Menu do jogo</div><small class="muted">Ajuda, menu principal e apagar carreira</small>','menu')}</div>`;
 }
 function renderGame(){
-  ensure();const me=myTeam(),needSp=!S.sponsors.master||!S.sponsors.sec,detail=tab!=='hub'||sec==='calendar';
+  tryLandscape();ensure();const me=myTeam(),needSp=!S.sponsors.master||!S.sponsors.sec,detail=tab!=='hub'||sec==='calendar';
   const body=sec==='calendar'?viewCalendar():detail?{home:viewHome,squad:viewSquad,market:viewMarket,spons:viewSpons,fin:viewFin,table:viewTable,ct:viewCT,base:viewBase,fans:viewFans,board:viewBoard,out:viewOut,mfeed:viewMfeed,neg:viewNeg,aux:viewAux,scout:viewScout}[tab]():viewHub();
   const date=S.round>=NR()?'Fim de temporada':`${MONTHS[monthOf(S.round)]} ${S.year}`,ano=S.start?Math.max(1,S.year-S.start+1):1;
   app.innerHTML=`<div class="game v2">
@@ -2935,9 +2974,8 @@ function drawLive(){
   evs.forEach(e=>{const t=stats[e.s];if(!t)return;if(e.t==='goal'||e.t==='chance')t.shots++;if(e.t==='card')t.cards++;if(e.t==='inj')t.inj++});
   const statRow=(label,key)=>{const max=Math.max(1,stats.h[key],stats.a[key]);return '<div class="live-stat-row"><span class="num">'+stats.h[key]+'</span><div><small>'+label+'</small><i><b style="width:'+(stats.h[key]/max*100)+'%"></b><u style="width:'+(stats.a[key]/max*100)+'%"></u></i></div><span class="num">'+stats.a[key]+'</span></div>'};
   liveEl.innerHTML=`<div class="live"><div class="live-main">
-    <div class="live-top"><span>Rodada ${S.round+1} · ${esc(S.leagueName||'Liga')}</span>${live.done?'':`<span class="live-speed-fixed">VELOCIDADE FIXA · 2X</span>`}</div>
     <div class="board"><div class="t">${crest(H,58)}<b>${esc(H.name)}</b></div><div class="sc"><div class="num">${live.hg}-${live.ag}</div><em class="num">${live.done?'FIM':Math.min(live.min,90)+(live.min>90?'+'+(live.min-90):'')+"'"}</em></div><div class="t">${crest(A,58)}<b>${esc(A.name)}</b></div></div>
-    <div class="clockbar"><i style="width:${Math.min(100,live.min/r.end*100)}%"></i></div>
+    <div class="live-top"><span>Rodada ${S.round+1} · ${esc(S.leagueName||'Liga')}</span></div>
     <div id="fdHost"></div>
     <section class="live-stat-card" style="--home-kit:${corDe(H.c1)};--away-kit:${corDe(A.c1,corDe(H.c1))}"><div class="live-stat-head"><b>ESTATÍSTICAS DA PARTIDA</b><span>${Math.min(live.min,90)}'</span></div>
       <div class="live-stat-teams"><span>${esc(H.short)}</span><span>${esc(A.short)}</span></div>
