@@ -16,7 +16,7 @@ function makeField(s){
   addLine(s,[[0,y,-34],[0,y,34]],white);
   const circle=[];for(let i=0;i<=96;i++){const a=i/96*Math.PI*2;circle.push([9.15*Math.cos(a),y,9.15*Math.sin(a)])}addLine(s,circle,white);
   const arc=(cx,cz,r,a0,a1)=>{const p=[];for(let i=0;i<=40;i++){const a=a0+(a1-a0)*i/40;p.push([cx+r*Math.cos(a),y,cz+r*Math.sin(a)])}addLine(s,p,white)};
-  for(const side of [-1,1]){const x=side*52.5;addLine(s,[[x,y,-20.15],[x-side*16.5,y,-20.15],[x-side*16.5,y,20.15],[x,y,20.15]],white);const sx=side*41.5;addLine(s,[[sx,y,-9.16],[sx-side*5.5,y,-9.16],[sx-side*5.5,y,9.16],[sx,y,9.16]],white);arc(side*41,y,0,0,0);const spot=new THREE.Mesh(new THREE.CircleGeometry(.22,16),white);spot.rotation.x=-Math.PI/2;spot.position.set(side*41.5,.045,0);s.add(spot);
+  for(const side of [-1,1]){const x=side*52.5;addLine(s,[[x,y,-20.15],[x-side*16.5,y,-20.15],[x-side*16.5,y,20.15],[x,y,20.15]],white);const sx=side*41.5;addLine(s,[[sx,y,-9.16],[sx-side*5.5,y,-9.16],[sx-side*5.5,y,9.16],[sx,y,9.16]],white);const spot=new THREE.Mesh(new THREE.CircleGeometry(.22,16),white);spot.rotation.x=-Math.PI/2;spot.position.set(side*41.5,.045,0);s.add(spot);
     const goalMat=mat(0xe5edf4,.5,.12),gx=side*54.2;
     addBox(s,.22,2.5,7.32,gx,1.25,0,goalMat);addBox(s,3.4,.16,.16,side*54.2,2.48,-3.66,goalMat);addBox(s,3.4,.16,.16,side*54.2,2.48,3.66,goalMat);
     const net=new THREE.Mesh(new THREE.BoxGeometry(3.2,2.3,7.2),new THREE.MeshBasicMaterial({color:0xdce8ed,wireframe:true,transparent:true,opacity:.24}));net.position.set(side*55.8,1.15,0);s.add(net);
@@ -120,5 +120,6 @@ function destroy(){
   if(!state)return;cancelAnimationFrame(state.raf);if(state.resizeObserver)state.resizeObserver.disconnect();
   state.renderer.dispose();state.root.remove();state=null;lastData=null;lastEventKey='';
 }
-window.CT3D={render(host,data){if(!THREE){pending={host,data};return}updateMatch(host,data)},destroy};
-import(CDN).then(m=>{THREE=m;if(pending){const p=pending;pending=null;updateMatch(p.host,p.data)}}).catch(e=>{console.warn('Three.js indisponível; mantendo campo alternativo.',e)});
+const api={render(host,data){if(!THREE){pending={host,data};return}updateMatch(host,data)},destroy};
+import(CDN).then(m=>{THREE=m;window.CT3D=api;window.dispatchEvent(new Event('ct3d-ready'));if(pending){const p=pending;pending=null;updateMatch(p.host,p.data)}}).catch(e=>{delete window.CT3D;console.warn('Three.js indisponível; mantendo campo alternativo.',e)});
+window.addEventListener('resize',()=>resize());
