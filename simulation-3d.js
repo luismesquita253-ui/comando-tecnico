@@ -4,6 +4,7 @@ const CDN='https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js';
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const hex=(v,fallback)=>{try{return new THREE.Color(v||fallback)}catch(e){return new THREE.Color(fallback)}};
 const mat=(color,roughness=.82,metalness=0)=>new THREE.MeshStandardMaterial({color,roughness,metalness});
+window.addEventListener('pointerdown',()=>{if(state?.audio)state.audio.start()},{passive:true});
 function addBox(parent,w,h,d,x,y,z,material){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);o.position.set(x,y,z);parent.add(o);return o}
 function addCylinder(parent,radius,length,x,y,z,material,axis='y'){const o=new THREE.Mesh(new THREE.CylinderGeometry(radius,radius,length,14),material);if(axis==='z')o.rotation.x=Math.PI/2;else if(axis==='x')o.rotation.z=Math.PI/2;o.position.set(x,y,z);parent.add(o);return o}
 function addLine(parent,pts,material){const g=new THREE.BufferGeometry().setFromPoints(pts.map(p=>new THREE.Vector3(...p)));const l=new THREE.Line(g,material);parent.add(l);return l}
