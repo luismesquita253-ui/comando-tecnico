@@ -139,7 +139,10 @@ function updateMatch(host,data){
   let bx=0,bz=0;
   const attackingEvent=!!(ev&&(ev.t==='goal'||ev.t==='chance'));
   const direction=ev&&ev.s==='a'?-1:1;
-  if(attackingEvent){bx=direction*(ev.t==='goal'?55:43);bz=minute%2?-7:7;const shooter=s.players.find(entry=>entry.pd.id===ev.p&&entry.side===(ev.s==='a'?1:0));if(shooter){bx=shooter.model.position.x;bz=shooter.model.position.z}}
+  if(attackingEvent){
+    /* Toda finalização controlada acontece já na entrada da área, nunca no círculo central. */
+    bx=direction*(ev.t==='goal'?39:34);bz=minute%2?-6:6;
+  }
   else if(ev&&(ev.t==='inj'||ev.t==='red')){bx=direction*8;bz=0}
   else{bx=Math.sin(minute*.43)*20;bz=Math.cos(minute*.31)*15}
   const animationKey=ev?eventKey:('minute:'+minute);
