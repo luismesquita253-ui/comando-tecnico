@@ -145,7 +145,7 @@ function updateMatch(host,data){
   }
   else if(ev&&(ev.t==='inj'||ev.t==='red')){bx=direction*8;bz=0}
   else{bx=Math.sin(minute*.43)*20;bz=Math.cos(minute*.31)*15}
-  const animationKey=ev?eventKey:('minute:'+minute);
+  const animationKey=ev?(eventKey+':'+(data.awaitAction?'await':'active')):('minute:'+minute);
   if(animationKey!==s.animationKey){
     s.animationKey=animationKey;
     s.shotAnim=null;
@@ -157,7 +157,7 @@ function updateMatch(host,data){
       const shotZ=Number.isFinite(ev.shotZ)?ev.shotZ:(outcome==='post'?(ev.m%2?3.85:-3.85):outcome==='wide'?(ev.m%2?5.3:-5.3):(ev.m%2?-.9:.9));
       const targetY=outcome==='post'?(ev.postType==='crossbar'?2.75:.72):outcome==='wide'?1.85:outcome==='saved'?.92:1.25;
       const start=new THREE.Vector3(bx-direction*1.35,.72,bz);
-      const target=new THREE.Vector3(direction*(outcome==='goal'?55.2:52.55),targetY,shotZ);
+      const target=new THREE.Vector3(direction*(outcome==='goal'?55.2:outcome==='saved'?49.4:52.55),targetY,shotZ);
       s.shotAnim={key:eventKey,from:start.clone(),target:target.clone(),direction,outcome,shotZ,elapsed:0,duration:1.72,impact:outcome==='saved'?.79:outcome==='post'?.91:outcome==='wide'?.98:1,arc:outcome==='goal'?1.15:outcome==='saved'?.82:.55,notified:false};
       s.ball.position.copy(start);s.cameraFocus.set(direction*49,0,shotZ);
     }
