@@ -17,9 +17,15 @@ function makeField(s){
   const circle=[];for(let i=0;i<=96;i++){const a=i/96*Math.PI*2;circle.push([9.15*Math.cos(a),y,9.15*Math.sin(a)])}addLine(s,circle,white);
   const arc=(cx,cz,r,a0,a1)=>{const p=[];for(let i=0;i<=40;i++){const a=a0+(a1-a0)*i/40;p.push([cx+r*Math.cos(a),y,cz+r*Math.sin(a)])}addLine(s,p,white)};
   for(const side of [-1,1]){const x=side*52.5;addLine(s,[[x,y,-20.15],[x-side*16.5,y,-20.15],[x-side*16.5,y,20.15],[x,y,20.15]],white);const sx=side*41.5;addLine(s,[[sx,y,-9.16],[sx-side*5.5,y,-9.16],[sx-side*5.5,y,9.16],[sx,y,9.16]],white);const spot=new THREE.Mesh(new THREE.CircleGeometry(.22,16),white);spot.rotation.x=-Math.PI/2;spot.position.set(side*41.5,.045,0);s.add(spot);
-    const goalMat=mat(0xe5edf4,.5,.12),gx=side*54.2;
-    addBox(s,.22,2.5,7.32,gx,1.25,0,goalMat);addBox(s,3.4,.16,.16,side*54.2,2.48,-3.66,goalMat);addBox(s,3.4,.16,.16,side*54.2,2.48,3.66,goalMat);
-    const net=new THREE.Mesh(new THREE.BoxGeometry(3.2,2.3,7.2),new THREE.MeshBasicMaterial({color:0xdce8ed,wireframe:true,transparent:true,opacity:.24}));net.position.set(side*55.8,1.15,0);s.add(net);
+    const goalMat=mat(0xf4f7fb,.38,.18),netMat=new THREE.LineBasicMaterial({color:0xeaf3f7,transparent:true,opacity:.42});
+    const gx=side*52.45,back=side*56.1;
+    addBox(s,.2,2.5,.2,gx,1.25,-3.66,goalMat);addBox(s,.2,2.5,.2,gx,1.25,3.66,goalMat);
+    addBox(s,.2,.19,7.5,gx,2.48,0,goalMat);
+    addLine(s,[[gx,.05,-3.66],[back,.05,-3.66],[back,.05,3.66],[gx,.05,3.66]],netMat);
+    addLine(s,[[gx,2.48,-3.66],[back,2.48,-3.66],[back,2.48,3.66],[gx,2.48,3.66]],netMat);
+    for(let row=0;row<=8;row++){const z=-3.66+row*.915;addLine(s,[[gx,.08,z],[back,.08,z]],netMat);addLine(s,[[back,.08,z],[back,2.48,z]],netMat)}
+    for(let row=0;row<=5;row++){const y=.08+row*.48;addLine(s,[[back,y,-3.66],[back,y,3.66]],netMat);addLine(s,[[gx,y,-3.66],[back,y,-3.66]],netMat);addLine(s,[[gx,y,3.66],[back,y,3.66]],netMat)}
+    const goalGlow=new THREE.PointLight(0xe8f4ff,.7,12);goalGlow.position.set(gx,2.4,0);s.add(goalGlow);
   }
   const stand=mat(0x15283b),seat1=mat(0x31445b),seat2=mat(0x263a50),rail=mat(0x9eacb7,.5,.3);
   for(const side of [-1,1]){
@@ -82,7 +88,13 @@ function buildScene(){
   const hud=document.createElement('div');hud.className='ct3d-hud';hud.innerHTML='<span class="ct3d-live-dot"></span><b>SIMULAÇÃO 3D</b><span class="ct3d-hud-time">PRÉ-JOGO</span><button type="button" class="ct3d-camera-btn">CÂMERA TV</button>';
   const goal=document.createElement('div');goal.className='ct3d-goal-call';
   root.appendChild(renderer.domElement);root.appendChild(hud);root.appendChild(goal);
-  state={scene,camera,renderer,ball,teams,clock,root,hud,goal,players:[],lastEvent:'',host:null,resizeObserver:null,raf:0,cameraMode:0,cameraFocus:new THREE.Vector3(0,0,0),closeup:false,referee:null,redCardMesh:null,ballFrom:new THREE.Vector3(0,.55,0),ballTarget:new THREE.Vector3(0,.55,0),ballElapsed:1,ballDuration:.7,ballArc:0};
+  state={scene,camera,renderer,ball,teams,clock,root,hud,goal,players:[],lastEvent:'',host:null,resizeObserver:null,raf:0,cameraMode:0,cameraFocus:new THREE.Vector3(0,0,0),closeup:false,referee:null,redCardMesh:null,ballFrom:new THREE.Vector3(0,.55,0),ballTarget:new THREE.Vector3(0,.55,0),ballElapsed:1,ballDuration:.7,ballArc:0,raycaster:new THREE.Raycaster(),pointer:new THREE.Vector2(),dragging:false,dragLine:null,dragPlane:new THREE.Plane(new THREE.Vector3(0,1,0),0)};
+  const canvas=renderer.domElement;
+  const worldPoint=(event)=>{const rect=canvas.getBoundingClientRect();s.pointer.set((event.clientX-rect.left)/rect.width*2-1,-((event.clientY-rect.top)/rect.height)*2+1);s.raycaster.setFromCamera(s.pointer,s.camera);const hit=new THREE.Vector3();return s.raycaster.ray.intersectPlane(s.dragPlane,hit)?hit:null};
+  canvas.addEventListener('pointerdown',event=>{if(!lastData?.awaitAction||s.dragging)return;const rect=canvas.getBoundingClientRect(),projected=s.ball.position.clone().project(s.camera),px=(projected.x+1)*rect.width/2,py=(1-projected.y)*rect.height/2;if(Math.hypot(event.clientX-rect.left-px,event.clientY-rect.top-py)>Math.max(38,Math.min(76,rect.width*.11)))return;s.dragging=true;s.dragStart=s.ball.position.clone();s.dragLast=worldPoint(event)||s.dragStart.clone();canvas.setPointerCapture?.(event.pointerId);event.preventDefault()});
+  canvas.addEventListener('pointermove',event=>{if(!s.dragging)return;const p=worldPoint(event);if(!p)return;s.dragLast=p;if(s.dragLine)s.scene.remove(s.dragLine);const geo=new THREE.BufferGeometry().setFromPoints([s.dragStart.clone().add(new THREE.Vector3(0,.3,0)),p.clone().add(new THREE.Vector3(0,.3,0))]);s.dragLine=new THREE.Line(geo,new THREE.LineBasicMaterial({color:0xf3c34f,linewidth:3}));s.scene.add(s.dragLine);event.preventDefault()});
+  const finishDrag=event=>{if(!s.dragging)return;s.dragging=false;if(s.dragLine){s.scene.remove(s.dragLine);s.dragLine.geometry.dispose();s.dragLine.material.dispose();s.dragLine=null}const p=worldPoint(event)||s.dragLast||s.dragStart;const dir=lastData?.event?.s==='a'?-1:1,forward=dir*(p.x-s.dragStart.x),accuracy=clamp(.88-Math.abs(p.z)/55,.18,.96);if(lastData?.awaitAction&&forward>2)window.dispatchEvent(new CustomEvent('ct3d-shot',{detail:{accuracy,dx:p.x-s.dragStart.x,dz:p.z-s.dragStart.z}}));event.preventDefault()};
+  canvas.addEventListener('pointerup',finishDrag);canvas.addEventListener('pointercancel',finishDrag);
   return state;
 }
 function playerData(team,index,side){
@@ -136,10 +148,11 @@ function updateMatch(host,data){
     if(model.userData.expelled){tx=side===0?-49:49;tz=clamp(tz+(index%2?2:-2),-32,32)}
     model.userData.targetX=tx;model.userData.targetZ=tz;model.userData.running=!!((attacking||nearby)&&!data.paused&&!data.done&&!model.userData.injured&&!model.userData.expelled);
     model.userData.celebrating=!!(ev&&ev.t==='goal'&&((ev.s==='h'&&side===0)||(ev.s==='a'&&side===1)));
+    model.userData.kicking=!!(attacking&&ev&&ev.p===pd.id&&(ev.t==='goal'||ev.t==='chance'));
   });
   lastData=data;
   if(!s.raf){const animate=()=>{if(!state)return;s.raf=requestAnimationFrame(animate);const dt=Math.min(s.clock.getDelta(),.05),t=s.clock.elapsedTime;
-    s.players.forEach(({model})=>{const u=model.userData;model.position.x+=(u.targetX-model.position.x)*Math.min(1,dt*(u.injured?1.5:3.4));model.position.z+=(u.targetZ-model.position.z)*Math.min(1,dt*(u.injured?1.5:3.4));const run=u.running&&!lastData?.paused&&!lastData?.done;const swing=run?Math.sin(t*10+u.phase)*.58:Math.sin(t*2+u.phase)*.035;u.legs[0].rotation.x=u.injured?0:swing;u.legs[1].rotation.x=u.injured?0:-swing;u.arms[0].rotation.x=u.celebrating?-.95:-swing*.48;u.arms[1].rotation.x=u.celebrating?.95:swing*.48;u.body.rotation.z+=((u.injured?1.38:0)-u.body.rotation.z)*Math.min(1,dt*3);u.body.position.y=(u.injured?-.32:(run?Math.abs(Math.sin(t*10+u.phase))*.045:Math.sin(t*2+u.phase)*.012))+(u.celebrating?Math.abs(Math.sin(t*8+u.phase))*.12:0)});
+    s.players.forEach(({model})=>{const u=model.userData;model.position.x+=(u.targetX-model.position.x)*Math.min(1,dt*(u.injured?1.5:3.4));model.position.z+=(u.targetZ-model.position.z)*Math.min(1,dt*(u.injured?1.5:3.4));const run=u.running&&!lastData?.paused&&!lastData?.done;const swing=run?Math.sin(t*10+u.phase)*.58:Math.sin(t*2+u.phase)*.035;u.legs[0].rotation.x=u.injured?0:(u.kicking?Math.sin(t*15+u.phase)*1.05:swing);u.legs[1].rotation.x=u.injured?0:(u.kicking?-.22:-swing);u.arms[0].rotation.x=u.celebrating?-.95:-swing*.48;u.arms[1].rotation.x=u.celebrating?.95:swing*.48;u.body.rotation.z+=((u.injured?1.38:0)-u.body.rotation.z)*Math.min(1,dt*3);u.body.position.y=(u.injured?-.32:(run?Math.abs(Math.sin(t*10+u.phase))*.045:Math.sin(t*2+u.phase)*.012))+(u.celebrating?Math.abs(Math.sin(t*8+u.phase))*.12:0)});
     s.ballElapsed=Math.min(s.ballDuration,s.ballElapsed+dt);const progress=clamp(s.ballElapsed/s.ballDuration,0,1),ease=progress*progress*(3-2*progress);s.ball.position.lerpVectors(s.ballFrom,s.ballTarget,ease);s.ball.position.y+=Math.sin(progress*Math.PI)*s.ballArc;s.ball.rotation.z+=dt*2.2;
     if(s.cameraMode===0){const portrait=s.camera.aspect<.82;if(s.closeup){const f=s.cameraFocus,d=new THREE.Vector3(f.x-(f.x>0?1:-1)*17,portrait?32:24,f.z+(portrait?12:18));s.camera.position.lerp(d,Math.min(1,dt*2.8));s.camera.fov+=((portrait?37:29)-s.camera.fov)*Math.min(1,dt*3);s.camera.up.set(portrait?1:0,portrait?0:1,0);s.camera.lookAt(f.x,0,f.z)}else{const d=portrait?new THREE.Vector3(0,118,24):new THREE.Vector3(s.ball.position.x*.12,72,84);s.camera.position.lerp(d,Math.min(1,dt*1.5));s.camera.fov+=((portrait?52:42)-s.camera.fov)*Math.min(1,dt*2);s.camera.up.set(portrait?1:0,portrait?0:1,0);s.camera.lookAt(s.ball.position.x*.08,0,s.ball.position.z*.08)}}
     s.renderer.render(s.scene,s.camera);
