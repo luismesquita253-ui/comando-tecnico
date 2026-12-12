@@ -91,7 +91,7 @@ function buildScene(){
   const hud=document.createElement('div');hud.className='ct3d-hud';hud.innerHTML='<span class="ct3d-live-dot"></span><b>SIMULAÇÃO 3D</b><span class="ct3d-hud-time">PRÉ-JOGO</span><button type="button" class="ct3d-camera-btn">CÂMERA TV</button>';
   const goal=document.createElement('div');goal.className='ct3d-goal-call';
   root.appendChild(renderer.domElement);root.appendChild(hud);root.appendChild(goal);
-  state={scene,camera,renderer,ball,teams,clock,root,hud,goal,players:[],lastEvent:'',host:null,resizeObserver:null,raf:0,cameraMode:0,cameraFocus:new THREE.Vector3(0,0,0),closeup:false,referee:null,redCardMesh:null,ballFrom:new THREE.Vector3(0,.55,0),ballTarget:new THREE.Vector3(0,.55,0),ballElapsed:1,ballDuration:.7,ballArc:0,raycaster:new THREE.Raycaster(),pointer:new THREE.Vector2(),dragging:false,dragLine:null,shotAnim:null,dragPlane:new THREE.Plane(new THREE.Vector3(0,1,0),0)};
+  state={scene,camera,renderer,ball,teams,clock,root,hud,goal,players:[],lastEvent:'',host:null,resizeObserver:null,raf:0,cameraMode:0,cameraFocus:new THREE.Vector3(0,0,0),closeup:false,referee:null,redCardMesh:null,ballFrom:new THREE.Vector3(0,.55,0),ballTarget:new THREE.Vector3(0,.55,0),ballElapsed:1,ballDuration:.7,ballArc:0,raycaster:new THREE.Raycaster(),pointer:new THREE.Vector2(),dragging:false,dragLine:null,shotAnim:null,passSequence:null,dragPlane:new THREE.Plane(new THREE.Vector3(0,1,0),0)};
   const canvas=renderer.domElement;canvas.style.touchAction='none';canvas.style.cursor='crosshair';
   const worldPoint=(event)=>{const rect=canvas.getBoundingClientRect();state.pointer.set((event.clientX-rect.left)/rect.width*2-1,-((event.clientY-rect.top)/rect.height)*2+1);state.raycaster.setFromCamera(state.pointer,state.camera);const hit=new THREE.Vector3();return state.raycaster.ray.intersectPlane(state.dragPlane,hit)?hit:null};
   canvas.addEventListener('pointerdown',event=>{if(!lastData?.awaitAction||state.dragging)return;const rect=canvas.getBoundingClientRect(),projected=state.ball.position.clone().project(state.camera),px=(projected.x+1)*rect.width/2,py=(1-projected.y)*rect.height/2;if(Math.hypot(event.clientX-rect.left-px,event.clientY-rect.top-py)>Math.max(38,Math.min(76,rect.width*.11)))return;state.dragging=true;state.dragStart=state.ball.position.clone();state.dragLast=worldPoint(event)||state.dragStart.clone();canvas.setPointerCapture?.(event.pointerId);event.preventDefault()});
@@ -147,7 +147,7 @@ function updateMatch(host,data){
   const animationKey=ev?(eventKey+':'+(data.awaitAction?'await':'active')):('minute:'+minute);
   if(animationKey!==s.animationKey){
     s.animationKey=animationKey;
-    s.shotAnim=null;
+    s.shotAnim=null;s.passSequence=null;
     s.ballFrom.copy(s.ball.position);s.ballTarget.set(bx,.55,bz);s.ballElapsed=0;s.ballDuration=.82;s.ballArc=.45;
     s.closeup=!!(ev&&(ev.t==='goal'||ev.t==='chance'||ev.t==='inj'||ev.t==='red'));
     s.cameraFocus.set(attackingEvent?direction*49:bx,0,attackingEvent?(ev.shotZ||0):bz);
@@ -157,8 +157,16 @@ function updateMatch(host,data){
       const targetY=outcome==='post'?(ev.postType==='crossbar'?2.75:.72):outcome==='wide'?1.85:outcome==='saved'?.92:1.25;
       const start=new THREE.Vector3(bx-direction*1.35,.72,bz);
       const target=new THREE.Vector3(direction*(outcome==='goal'?55.2:outcome==='saved'?49.4:52.55),targetY,shotZ);
-      s.shotAnim={key:eventKey,from:start.clone(),target:target.clone(),direction,outcome,shotZ,elapsed:0,duration:data.autoSim?.86:1.72,impact:outcome==='saved'?.79:outcome==='post'?.91:outcome==='wide'?.98:1,arc:outcome==='goal'?1.15:outcome==='saved'?.82:.55,notified:false};
-      s.ball.position.copy(start);s.cameraFocus.set(direction*49,0,shotZ);
+      const shooter=s.players.find(entry=>entry.pd.id===ev.p&&entry.side===(ev.s==='a'?1:0));
+      const foot=shooter?shooter.model.position.clone().add(new THREE.Vector3(direction*.42,.18,.12)):start.clone();
+      const passCount=data.autoSim?1:2,passes=[];
+      for(let n=0;n<passCount;n++){
+        const lateral=(n%2===0?1:-1)*(n+1)*2.2;
+        passes.push(new THREE.Vector3(clamp(bx-direction*(4.5+n*2.4),-43,43),.18,clamp(bz+lateral,-25,25)));
+      }
+      passes.push(new THREE.Vector3(bx-direction*.72,.18,bz));
+      s.passSequence={points:[foot,...passes],index:0,elapsed:0,duration:data.autoSim?.22:.34,from:foot.clone(),to:passes[0].clone(),finalShot:{key:eventKey,from:start.clone(),target:target.clone(),direction,outcome,shotZ,elapsed:0,duration:data.autoSim?.86:1.72,impact:outcome==='saved'?.79:outcome==='post'?.91:outcome==='wide'?.98:1,arc:outcome==='goal'?1.15:outcome==='saved'?.82:.55,notified:false}};
+      s.ball.position.copy(foot);s.cameraFocus.set(direction*43,0,shotZ);
     }
   }
   const eventPlayer=ev&&(ev.t==='inj'||ev.t==='red')?s.players.find(entry=>entry.pd.id===ev.p&&entry.side===(ev.s==='a'?1:0)):null;
@@ -182,6 +190,15 @@ function updateMatch(host,data){
   lastData=data;
   if(!s.raf){const animate=()=>{if(!state)return;s.raf=requestAnimationFrame(animate);const dt=Math.min(s.clock.getDelta(),.05),t=s.clock.elapsedTime;
     s.players.forEach(({model})=>{const u=model.userData;model.position.x+=(u.targetX-model.position.x)*Math.min(1,dt*(u.injured?1.5:3.4));model.position.z+=(u.targetZ-model.position.z)*Math.min(1,dt*(u.injured?1.5:3.4));const run=u.running&&!lastData?.paused&&!lastData?.done;const swing=run?Math.sin(t*10+u.phase)*.58:Math.sin(t*2+u.phase)*.035;u.legs[0].rotation.x=u.injured?0:(u.kicking?Math.sin(t*15+u.phase)*1.05:swing);u.legs[1].rotation.x=u.injured?0:(u.kicking?-.22:-swing);u.arms[0].rotation.x=u.diving?-1.25:(u.celebrating?-.95:-swing*.48);u.arms[1].rotation.x=u.diving?-.85:(u.celebrating?.95:swing*.48);u.body.rotation.z+=(((u.injured?1.38:0)+(u.diving?u.diveSide*.72:0))-u.body.rotation.z)*Math.min(1,dt*3);u.body.position.y=(u.injured?-.32:(run?Math.abs(Math.sin(t*10+u.phase))*.045:Math.sin(t*2+u.phase)*.012))+(u.celebrating?Math.abs(Math.sin(t*8+u.phase))*.12:0)});
+    if(s.passSequence&&!s.shotAnim){
+      const seq=s.passSequence;seq.elapsed+=dt;const q=clamp(seq.elapsed/seq.duration,0,1),ease=q*q*(3-2*q);
+      s.ball.position.lerpVectors(seq.from,seq.to,ease);s.ball.position.y=.18+Math.sin(q*Math.PI)*.32;s.ball.rotation.z+=dt*3.5;
+      if(q>=1){
+        seq.index++;
+        if(seq.index<seq.points.length-1){seq.from.copy(seq.to);seq.to.copy(seq.points[seq.index+1]);seq.elapsed=0}
+        else{const sh=seq.finalShot;s.shotAnim=sh;s.ball.position.copy(sh.from);s.passSequence=null}
+      }
+    }
     if(s.shotAnim){
       const sh=s.shotAnim;sh.elapsed=Math.min(sh.duration,sh.elapsed+dt);const progress=clamp(sh.elapsed/sh.duration,0,1);
       if(progress<sh.impact){
@@ -195,7 +212,7 @@ function updateMatch(host,data){
     }else{
       s.ballElapsed=Math.min(s.ballDuration,s.ballElapsed+dt);const progress=clamp(s.ballElapsed/s.ballDuration,0,1),ease=progress*progress*(3-2*progress);s.ball.position.lerpVectors(s.ballFrom,s.ballTarget,ease);s.ball.position.y+=Math.sin(progress*Math.PI)*s.ballArc;s.ball.rotation.z+=dt*2.2;
     }
-    if(s.cameraMode===0){const portrait=s.camera.aspect<.82;if(s.closeup){const f=s.cameraFocus,d=new THREE.Vector3(f.x-(f.x>0?1:-1)*25,portrait?43:34,f.z+(portrait?19:26));s.camera.position.lerp(d,Math.min(1,dt*1.8));s.camera.fov+=((portrait?45:36)-s.camera.fov)*Math.min(1,dt*2);s.camera.up.set(portrait?1:0,portrait?0:1,0);s.camera.lookAt(f.x,0,f.z)}else{const d=portrait?new THREE.Vector3(0,118,24):new THREE.Vector3(s.ball.position.x*.12,72,84);s.camera.position.lerp(d,Math.min(1,dt*1.5));s.camera.fov+=((portrait?52:42)-s.camera.fov)*Math.min(1,dt*2);s.camera.up.set(portrait?1:0,portrait?0:1,0);s.camera.lookAt(s.ball.position.x*.08,0,s.ball.position.z*.08)}}
+    if(s.cameraMode===0){const portrait=s.camera.aspect<.82;if(s.closeup){const f=s.cameraFocus,d=new THREE.Vector3(f.x-(f.x>0?1:-1)*21,portrait?38:30,f.z+(portrait?16:22));s.camera.position.lerp(d,Math.min(1,dt*1.8));s.camera.fov+=((portrait?42:33)-s.camera.fov)*Math.min(1,dt*2);s.camera.up.set(portrait?1:0,portrait?0:1,0);s.camera.lookAt(f.x,0,f.z)}else{const d=portrait?new THREE.Vector3(0,105,22):new THREE.Vector3(s.ball.position.x*.12,63,76);s.camera.position.lerp(d,Math.min(1,dt*1.5));s.camera.fov+=((portrait?48:38)-s.camera.fov)*Math.min(1,dt*2);s.camera.up.set(portrait?1:0,portrait?0:1,0);s.camera.lookAt(s.ball.position.x*.08,0,s.ball.position.z*.08)}}
     s.renderer.render(s.scene,s.camera);
   };animate()}
   resize();
@@ -203,8 +220,8 @@ function updateMatch(host,data){
 function resize(){
   if(!state)return;const s=state,host=s.root.parentElement;if(!host)return;
   const w=Math.max(1,host.clientWidth),h=Math.max(1,host.clientHeight),portrait=w/h<.82;s.camera.aspect=w/h;const ratio=Math.min(window.devicePixelRatio||1,w<700?1.2:1.6);if(s.renderer.getPixelRatio()!==ratio)s.renderer.setPixelRatio(ratio);
-  if(portrait){s.camera.fov=s.cameraMode?48:52;s.camera.position.set(0,s.cameraMode?145:118,s.cameraMode?8:24);s.camera.up.set(1,0,0)}
-  else{s.camera.fov=s.cameraMode?35:42;s.camera.position.set(0,s.cameraMode?105:72,s.cameraMode?8:84);s.camera.up.set(0,1,0)}
+  if(portrait){s.camera.fov=s.cameraMode?46:48;s.camera.position.set(0,s.cameraMode?135:105,s.cameraMode?8:22);s.camera.up.set(1,0,0)}
+  else{s.camera.fov=s.cameraMode?33:38;s.camera.position.set(0,s.cameraMode?96:63,s.cameraMode?8:76);s.camera.up.set(0,1,0)}
   s.camera.lookAt(0,0,0);s.camera.updateProjectionMatrix();s.renderer.setSize(w,h,false);
 }
 function destroy(){
