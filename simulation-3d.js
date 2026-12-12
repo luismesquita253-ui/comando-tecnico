@@ -95,6 +95,14 @@ function createAudioSystem(){
     cheer:make(urls.cheer,false,'none'),
     gasp:make(urls.gasp,false,'none')
   };
+  // Keep the two key match sounds inside this repository; remote sources remain fallbacks.
+  const localize=(clip,path)=>{
+    fetch(path).then(r=>{if(!r.ok)throw new Error('audio asset unavailable');return r.text()})
+      .then(encoded=>{clip.src='data:audio/wav;base64,'+encoded.trim();clip.load()})
+      .catch(()=>{});
+  };
+  localize(clips.kick,'assets/audio/kick-grass-cc0.wav.b64');
+  localize(clips.cheer,'assets/audio/goal-roar-pixabay.wav.b64');
   let enabled=true,unlocked=false,active=[];
   const play=(name,volume)=>{
     if(!enabled||!unlocked)return;
@@ -117,7 +125,7 @@ function createAudioSystem(){
       clips.crowd.pause();active.forEach(a=>{a.pause();a.currentTime=0});active=[];
     }else if(unlocked)start();
   };
-  const touch=(strong=false)=>{play('kick',strong?.34:.16);if(!strong)play('whoosh',.075)};
+  const touch=(strong=false)=>{play('kick',strong ? .34 : .16);if(!strong)play('whoosh',.075)};
   const kick=()=>{play('kick',.62);play('whoosh',.18)};
   const cheer=intensity=>{if(intensity>1)play('cheer',.88);else play('gasp',.34)};
   const net=()=>play('net',.52);
