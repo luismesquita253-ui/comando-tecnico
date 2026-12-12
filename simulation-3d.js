@@ -72,6 +72,50 @@ function makePlayer(teamColor,trim,id){
   const shadow=new THREE.Mesh(new THREE.CircleGeometry(.42,16),new THREE.MeshBasicMaterial({color:0x06140d,transparent:true,opacity:.28}));shadow.rotation.x=-Math.PI/2;shadow.position.y=.025;root.add(shadow);
   root.userData={body,legs,arms,phase:(id%11)*.57,baseY:0,injured:false,expelled:false};return root;
 }
+
+function createAudioSystem(){
+  const AudioCtx=window.AudioContext||window.webkitAudioContext;
+  if(!AudioCtx)return {start(){},touch(){},kick(){},cheer(){}};
+  let ctx=null,master=null,crowdGain=null,crowdSource=null,noiseBuffer=null,started=false;
+  const ensure=()=>{
+    if(ctx)return;
+    ctx=new AudioCtx();master=ctx.createGain();master.gain.value=.72;master.connect(ctx.destination);
+    const length=Math.floor(ctx.sampleRate*2),buffer=ctx.createBuffer(1,length,ctx.sampleRate),data=buffer.getChannelData(0);
+    for(let i=0;i<length;i++)data[i]=(Math.random()*2-1)*(.55+Math.random()*.45);
+    noiseBuffer=buffer;
+    const source=ctx.createBufferSource();source.buffer=noiseBuffer;source.loop=true;
+    const band=ctx.createBiquadFilter();band.type='bandpass';band.frequency.value=720;band.Q.value=.55;
+    const low=ctx.createBiquadFilter();low.type='lowpass';low.frequency.value=1900;
+    crowdGain=ctx.createGain();crowdGain.gain.value=0;
+    source.connect(band);band.connect(low);low.connect(crowdGain);crowdGain.connect(master);source.start();crowdSource=source;
+  };
+  const start=()=>{
+    ensure();if(!ctx)return;
+    if(ctx.state==='suspended')ctx.resume().catch(()=>{});
+    if(!started){started=true;crowdGain.gain.setTargetAtTime(.035,ctx.currentTime,.8)}
+  };
+  const touch=(strong=false)=>{
+    start();if(!ctx)return;const t=ctx.currentTime;
+    const src=ctx.createBufferSource();src.buffer=noiseBuffer;
+    const filter=ctx.createBiquadFilter();filter.type='lowpass';filter.frequency.setValueAtTime(strong?1250:850,t);
+    const gain=ctx.createGain();gain.gain.setValueAtTime(strong?.0001:.0001,t);gain.gain.exponentialRampToValueAtTime(strong?.20:.055,t+.012);gain.gain.exponentialRampToValueAtTime(.0001,t+(strong?.19:.11));
+    src.connect(filter);filter.connect(gain);gain.connect(master);src.start(t);src.stop(t+(strong?.22:.14));
+    if(strong){const osc=ctx.createOscillator(),og=ctx.createGain();osc.type='sine';osc.frequency.setValueAtTime(115,t);osc.frequency.exponentialRampToValueAtTime(48,t+.12);og.gain.setValueAtTime(.0001,t);og.gain.exponentialRampToValueAtTime(.16,t+.008);og.gain.exponentialRampToValueAtTime(.0001,t+.15);osc.connect(og);og.connect(master);osc.start(t);osc.stop(t+.16)}
+  };
+  const cheer=(intensity=1)=>{
+    start();if(!ctx)return;const t=ctx.currentTime;
+    crowdGain.gain.cancelScheduledValues(t);crowdGain.gain.setValueAtTime(crowdGain.gain.value,t);
+    crowdGain.gain.linearRampToValueAtTime(.035+intensity*.105,t+.16);
+    crowdGain.gain.setTargetAtTime(.035,t+1.15,1.15);
+    const src=ctx.createBufferSource();src.buffer=noiseBuffer;
+    const band=ctx.createBiquadFilter();band.type='bandpass';band.frequency.value=1150;band.Q.value=.42;
+    const high=ctx.createBiquadFilter();high.type='highpass';high.frequency.value=260;
+    const gain=ctx.createGain();gain.gain.setValueAtTime(.0001,t);gain.gain.exponentialRampToValueAtTime(.11*intensity,t+.18);gain.gain.setTargetAtTime(.0001,t+1.05,.65);
+    src.connect(high);high.connect(band);band.connect(gain);gain.connect(master);src.start(t);src.stop(t+3.2);
+  };
+  return {start,touch,kick:()=>touch(true),cheer};
+}
+
 function buildScene(){
   const scene=new THREE.Scene();scene.background=new THREE.Color(0x07111d);scene.fog=new THREE.Fog(0x07111d,105,190);
   const camera=new THREE.PerspectiveCamera(42,1,.1,260);camera.position.set(0,72,84);camera.lookAt(0,0,0);
@@ -91,10 +135,10 @@ function buildScene(){
   const hud=document.createElement('div');hud.className='ct3d-hud';hud.innerHTML='<span class="ct3d-live-dot"></span><b>SIMULAÇÃO 3D</b><span class="ct3d-hud-time">PRÉ-JOGO</span><button type="button" class="ct3d-camera-btn">CÂMERA TV</button>';
   const goal=document.createElement('div');goal.className='ct3d-goal-call';
   root.appendChild(renderer.domElement);root.appendChild(hud);root.appendChild(goal);
-  state={scene,camera,renderer,ball,teams,clock,root,hud,goal,players:[],lastEvent:'',host:null,resizeObserver:null,raf:0,cameraMode:0,cameraFocus:new THREE.Vector3(0,0,0),closeup:false,referee:null,redCardMesh:null,ballFrom:new THREE.Vector3(0,.55,0),ballTarget:new THREE.Vector3(0,.55,0),ballElapsed:1,ballDuration:.7,ballArc:0,raycaster:new THREE.Raycaster(),pointer:new THREE.Vector2(),dragging:false,dragLine:null,shotAnim:null,passSequence:null,dragPlane:new THREE.Plane(new THREE.Vector3(0,1,0),0)};
+  state={scene,camera,renderer,ball,teams,clock,root,hud,goal,audio:createAudioSystem(),players:[],lastEvent:'',host:null,resizeObserver:null,raf:0,cameraMode:0,cameraFocus:new THREE.Vector3(0,0,0),closeup:false,referee:null,redCardMesh:null,ballFrom:new THREE.Vector3(0,.55,0),ballTarget:new THREE.Vector3(0,.55,0),ballElapsed:1,ballDuration:.7,ballArc:0,raycaster:new THREE.Raycaster(),pointer:new THREE.Vector2(),dragging:false,dragLine:null,shotAnim:null,passSequence:null,dragPlane:new THREE.Plane(new THREE.Vector3(0,1,0),0)};
   const canvas=renderer.domElement;canvas.style.touchAction='none';canvas.style.cursor='crosshair';
   const worldPoint=(event)=>{const rect=canvas.getBoundingClientRect();state.pointer.set((event.clientX-rect.left)/rect.width*2-1,-((event.clientY-rect.top)/rect.height)*2+1);state.raycaster.setFromCamera(state.pointer,state.camera);const hit=new THREE.Vector3();return state.raycaster.ray.intersectPlane(state.dragPlane,hit)?hit:null};
-  canvas.addEventListener('pointerdown',event=>{if(!lastData?.awaitAction||state.dragging)return;const rect=canvas.getBoundingClientRect(),projected=state.ball.position.clone().project(state.camera),px=(projected.x+1)*rect.width/2,py=(1-projected.y)*rect.height/2;if(Math.hypot(event.clientX-rect.left-px,event.clientY-rect.top-py)>Math.max(38,Math.min(76,rect.width*.11)))return;state.dragging=true;state.dragStart=state.ball.position.clone();state.dragLast=worldPoint(event)||state.dragStart.clone();canvas.setPointerCapture?.(event.pointerId);event.preventDefault()});
+  canvas.addEventListener('pointerdown',event=>{state.audio?.start();if(!lastData?.awaitAction||state.dragging)return;const rect=canvas.getBoundingClientRect(),projected=state.ball.position.clone().project(state.camera),px=(projected.x+1)*rect.width/2,py=(1-projected.y)*rect.height/2;if(Math.hypot(event.clientX-rect.left-px,event.clientY-rect.top-py)>Math.max(38,Math.min(76,rect.width*.11)))return;state.dragging=true;state.dragStart=state.ball.position.clone();state.dragLast=worldPoint(event)||state.dragStart.clone();canvas.setPointerCapture?.(event.pointerId);event.preventDefault()});
   canvas.addEventListener('pointermove',event=>{if(!state.dragging)return;const p=worldPoint(event);if(!p)return;state.dragLast=p;if(state.dragLine)state.scene.remove(state.dragLine);const geo=new THREE.BufferGeometry().setFromPoints([state.dragStart.clone().add(new THREE.Vector3(0,.3,0)),p.clone().add(new THREE.Vector3(0,.3,0))]);state.dragLine=new THREE.Line(geo,new THREE.LineBasicMaterial({color:0xf3c34f,linewidth:3}));state.scene.add(state.dragLine);event.preventDefault()});
   const finishDrag=event=>{if(!state.dragging)return;state.dragging=false;if(state.dragLine){state.scene.remove(state.dragLine);state.dragLine.geometry.dispose();state.dragLine.material.dispose();state.dragLine=null}const p=worldPoint(event)||state.dragLast||state.dragStart;const dir=lastData?.event?.s==='a'?-1:1,forward=dir*(p.x-state.dragStart.x),accuracy=clamp(.88-Math.abs(p.z)/55,.18,.96);if(lastData?.awaitAction&&forward>2)window.dispatchEvent(new CustomEvent('ct3d-shot',{detail:{accuracy,dx:p.x-state.dragStart.x,dz:p.z-state.dragStart.z}}));event.preventDefault()};
   canvas.addEventListener('pointerup',finishDrag);canvas.addEventListener('pointercancel',finishDrag);
@@ -198,8 +242,8 @@ function updateMatch(host,data){
         s.ball.position.lerpVectors(seq.from,seq.to,ease);s.ball.position.y=.18+Math.sin(q*Math.PI)*.32;s.ball.rotation.z+=dt*3.5;
         if(q>=1){
           seq.index++;
-          if(seq.index<seq.points.length-1){seq.from.copy(seq.to);seq.to.copy(seq.points[seq.index+1]);seq.elapsed=0;seq.hold=lastData?.autoSim?.045:.12}
-          else{const sh=seq.finalShot;s.shotAnim=sh;s.ball.position.copy(sh.from);s.passSequence=null}
+          if(seq.index<seq.points.length-1){s.audio?.touch(false);seq.from.copy(seq.to);seq.to.copy(seq.points[seq.index+1]);seq.elapsed=0;seq.hold=lastData?.autoSim?.045:.12}
+          else{const sh=seq.finalShot;s.audio?.kick();s.shotAnim=sh;s.ball.position.copy(sh.from);s.passSequence=null}
         }
       }
     }
@@ -212,7 +256,7 @@ function updateMatch(host,data){
         s.ball.position.set(sh.target.x-sh.direction*q*(sh.outcome==='post'?4.2:sh.outcome==='saved'?6.5:8),Math.max(.48,sh.target.y*(1-q)+.55*q),sh.target.z+(sh.outcome==='post'?q*2.2:sh.outcome==='saved'?q*.8:q*1.2));
       }
       s.ball.rotation.z+=dt*10;
-      if(progress>=1&&!sh.notified){sh.notified=true;s.goal.textContent=sh.outcome==='goal'?'⚽  G O L !':sh.outcome==='saved'?'DEFENDEU!':sh.outcome==='post'?'NA TRAVE!':'PRA FORA!';s.goal.classList.add('show');setTimeout(()=>s.goal.classList.remove('show'),1450);window.dispatchEvent(new CustomEvent('ct3d-shot-finished',{detail:{key:sh.key,outcome:sh.outcome}}));s.shotAnim=null}
+      if(progress>=1&&!sh.notified){sh.notified=true;if(sh.outcome==='goal')s.audio?.cheer(1.35);else if(sh.outcome==='saved'||sh.outcome==='post')s.audio?.cheer(.42);s.goal.textContent=sh.outcome==='goal'?'⚽  G O L !':sh.outcome==='saved'?'DEFENDEU!':sh.outcome==='post'?'NA TRAVE!':'PRA FORA!';s.goal.classList.add('show');setTimeout(()=>s.goal.classList.remove('show'),1450);window.dispatchEvent(new CustomEvent('ct3d-shot-finished',{detail:{key:sh.key,outcome:sh.outcome}}));s.shotAnim=null}
     }else{
       s.ballElapsed=Math.min(s.ballDuration,s.ballElapsed+dt);const progress=clamp(s.ballElapsed/s.ballDuration,0,1),ease=progress*progress*(3-2*progress);s.ball.position.lerpVectors(s.ballFrom,s.ballTarget,ease);s.ball.position.y+=Math.sin(progress*Math.PI)*s.ballArc;s.ball.rotation.z+=dt*2.2;
     }
