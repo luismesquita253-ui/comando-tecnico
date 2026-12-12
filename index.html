@@ -207,6 +207,16 @@
 #live.ct3d-active .board{top:calc(8px + env(safe-area-inset-top))!important}
 #live.ct3d-active .live-actions:has(.shot-hint){pointer-events:none!important}
 #live.ct3d-active .shot-hint{pointer-events:none!important}
+</style><style>
+/* v1.77: chance em close-up limpo e controles de intervalo sempre acessíveis */
+#live.ct3d-active.ct3d-chance .board,
+#live.ct3d-active.ct3d-chance .ct3d-hud,
+#live.ct3d-active.ct3d-chance .ct3d-camera-btn,
+#live.ct3d-active.ct3d-chance .live-top{display:none!important}
+#live.ct3d-active.ct3d-chance .ct3d-goal-call{top:12%!important}
+#live.ct3d-active.ct3d-paused .live-actions{position:absolute!important;z-index:30!important;left:50%!important;right:auto!important;bottom:calc(18px + env(safe-area-inset-bottom))!important;transform:translateX(-50%)!important;width:min(94%,520px)!important;max-height:32dvh!important;display:flex!important;flex-wrap:wrap!important;justify-content:center!important;align-items:center!important;gap:10px!important;overflow:visible!important;padding:12px!important;border:1px solid #ffffff55!important;border-radius:16px!important;background:#071522ed!important;box-shadow:0 8px 30px #0009!important;pointer-events:auto!important}
+#live.ct3d-active.ct3d-paused .live-actions .btn{display:inline-flex!important;visibility:visible!important;opacity:1!important;min-height:48px!important;flex:1 1 170px!important;justify-content:center!important;align-items:center!important;font-size:14px!important}
+#live.ct3d-active.ct3d-paused .board{top:calc(8px + env(safe-area-inset-top))!important}
 </style></head><body>
 <title>Comando Técnico</title>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -1333,7 +1343,7 @@ let squadSearch='',squadPos='Todos';
 const TACTICS={balanced:{name:'Equilibrado',att:0,def:0,desc:'Mantém ataque e defesa em equilíbrio.'},attack:{name:'Ofensivo',att:3.2,def:-2.2,desc:'Cria mais chances, mas deixa espaços atrás.'},defend:{name:'Defensivo',att:-2,def:3.2,desc:'Protege a defesa e reduz o volume ofensivo.'}};
 
 /* ===================== PERFIL (moedas, passe, ajustes) ===================== */
-const VERSION='1.76';
+const VERSION='1.77';
 const PKEY='comando-tecnico-perfil';
 function loadProfile(){let p=null;try{p=JSON.parse(localStorage.getItem(PKEY))}catch(e){}
   const o=Object.assign({coins:100,xp:0,claimed:[],themes:['ouro'],theme:'ouro',speed:0,hard:false,som:true,edits:{},history:[],lastSlot:1},p||{});
@@ -2830,7 +2840,7 @@ window.addEventListener('ct3d-ready',()=>{if(live){const host=document.getElemen
 window.addEventListener('ct3d-shot',e=>{if(live&&live.awaitAction)resolveAttack('shoot',e.detail?.accuracy)});
 function moveCampo(){
   const f=live.campo,host=document.getElementById('fdHost');
-  if(liveEl&&liveEl.classList)liveEl.classList.add('ct3d-active');
+  if(liveEl&&liveEl.classList){liveEl.classList.add('ct3d-active');liveEl.classList.toggle('ct3d-chance',!!live.awaitAction);liveEl.classList.toggle('ct3d-paused',!!live.paused&&!live.done)}
   if(!host)return;
   if(window.CT3D&&live){
     const r=live.res,ev=live.pendingAction||(live.done?null:r.ev.filter(e=>e.m===live.min).sort((a,b)=>(b.t==='goal')-(a.t==='goal'))[0]);
@@ -3156,6 +3166,6 @@ function boot(d){
 window.claude?.hot?.snapshot?.(()=>({S,screen,tab}));
 window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
 </script>
-<script type="module" src="./simulation-3d.js?v=1.76.1"></script>
+<script type="module" src="./simulation-3d.js?v=1.77"></script>
 
 </body></html>
