@@ -1,10 +1,11 @@
-/* Comando Técnico 1.71 — simulação 3D com close-ups, lances e cenas */
+/* Comando Técnico 1.76 — partida 3D com gol detalhado e animações de lance */
 let THREE=null, state=null, pending=null, raf=0, lastData=null, lastEventKey='';
 const CDN='https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js';
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const hex=(v,fallback)=>{try{return new THREE.Color(v||fallback)}catch(e){return new THREE.Color(fallback)}};
 const mat=(color,roughness=.82,metalness=0)=>new THREE.MeshStandardMaterial({color,roughness,metalness});
 function addBox(parent,w,h,d,x,y,z,material){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);o.position.set(x,y,z);parent.add(o);return o}
+function addCylinder(parent,radius,length,x,y,z,material,axis='y'){const o=new THREE.Mesh(new THREE.CylinderGeometry(radius,radius,length,14),material);if(axis==='z')o.rotation.x=Math.PI/2;else if(axis==='x')o.rotation.z=Math.PI/2;o.position.set(x,y,z);parent.add(o);return o}
 function addLine(parent,pts,material){const g=new THREE.BufferGeometry().setFromPoints(pts.map(p=>new THREE.Vector3(...p)));const l=new THREE.Line(g,material);parent.add(l);return l}
 function makeField(s){
   const grass=mat(0x17643f), stripeA=mat(0x1c7048), stripeB=mat(0x155b39), white=new THREE.MeshBasicMaterial({color:0xe8f4ed,transparent:true,opacity:.86});
@@ -19,12 +20,14 @@ function makeField(s){
   for(const side of [-1,1]){const x=side*52.5;addLine(s,[[x,y,-20.15],[x-side*16.5,y,-20.15],[x-side*16.5,y,20.15],[x,y,20.15]],white);const sx=side*41.5;addLine(s,[[sx,y,-9.16],[sx-side*5.5,y,-9.16],[sx-side*5.5,y,9.16],[sx,y,9.16]],white);const spot=new THREE.Mesh(new THREE.CircleGeometry(.22,16),white);spot.rotation.x=-Math.PI/2;spot.position.set(side*41.5,.045,0);s.add(spot);
     const goalMat=mat(0xf4f7fb,.38,.18),netMat=new THREE.LineBasicMaterial({color:0xeaf3f7,transparent:true,opacity:.42});
     const gx=side*52.45,back=side*56.1;
-    addBox(s,.2,2.5,.2,gx,1.25,-3.66,goalMat);addBox(s,.2,2.5,.2,gx,1.25,3.66,goalMat);
-    addBox(s,.2,.19,7.5,gx,2.48,0,goalMat);
+    addCylinder(s,.13,2.5,gx,1.25,-3.66,goalMat);addCylinder(s,.13,2.5,gx,1.25,3.66,goalMat);
+    addCylinder(s,.14,7.5,gx,2.48,0,goalMat,'z');
     addLine(s,[[gx,.05,-3.66],[back,.05,-3.66],[back,.05,3.66],[gx,.05,3.66]],netMat);
     addLine(s,[[gx,2.48,-3.66],[back,2.48,-3.66],[back,2.48,3.66],[gx,2.48,3.66]],netMat);
     for(let row=0;row<=8;row++){const z=-3.66+row*.915;addLine(s,[[gx,.08,z],[back,.08,z]],netMat);addLine(s,[[back,.08,z],[back,2.48,z]],netMat)}
     for(let row=0;row<=5;row++){const y=.08+row*.48;addLine(s,[[back,y,-3.66],[back,y,3.66]],netMat);addLine(s,[[gx,y,-3.66],[back,y,-3.66]],netMat);addLine(s,[[gx,y,3.66],[back,y,3.66]],netMat)}
+    for(let col=1;col<8;col++){const x=gx+(back-gx)*col/8;addLine(s,[[x,.08,-3.66],[x,2.48,-3.66]],netMat);addLine(s,[[x,.08,3.66],[x,2.48,3.66]],netMat)}
+    for(let row=1;row<5;row++){const y=.08+row*.48;addLine(s,[[gx,y,-3.66],[back,y,-3.66]],netMat);addLine(s,[[gx,y,3.66],[back,y,3.66]],netMat)}
     const goalGlow=new THREE.PointLight(0xe8f4ff,.7,12);goalGlow.position.set(gx,2.4,0);s.add(goalGlow);
   }
   const stand=mat(0x15283b),seat1=mat(0x31445b),seat2=mat(0x263a50),rail=mat(0x9eacb7,.5,.3);
@@ -117,7 +120,12 @@ function updateMatch(host,data){
     s.referee=makePlayer(0x252525,0xe8e8e8,39);s.referee.scale.setScalar(.9);s.referee.visible=false;s.scene.add(s.referee);
     s.redCardMesh=new THREE.Mesh(new THREE.BoxGeometry(.2,.3,.025),mat(0xe32636));s.redCardMesh.position.set(0,-.1,.15);s.referee.userData.arms[0].add(s.redCardMesh);
   }
-  const ev=data.event||null,eventKey=ev?(ev.t+':'+ev.m+':'+ev.s):'';
+  const incoming=data.event||null;
+  let ev=incoming;
+  if(incoming&&incoming.t==='goal'){s.visualEvent=incoming;s.visualUntil=Date.now()+2300}
+  else if(!incoming&&s.visualEvent&&Date.now()<s.visualUntil)ev=s.visualEvent;
+  else if(Date.now()>=s.visualUntil)s.visualEvent=null;
+  const eventKey=ev?(ev.t+':'+ev.m+':'+ev.s+':'+(ev.p||'')):'';
   if(eventKey&&eventKey!==s.lastEvent){
     s.lastEvent=eventKey;
     if(ev.t==='goal'){s.goal.textContent='⚽  G O L !';s.goal.classList.add('show');setTimeout(()=>s.goal.classList.remove('show'),1900)}
@@ -133,8 +141,12 @@ function updateMatch(host,data){
   if(attackingEvent){bx=direction*(ev.t==='goal'?55:43);bz=minute%2?-7:7;const shooter=s.players.find(entry=>entry.pd.id===ev.p&&entry.side===(ev.s==='a'?1:0));if(shooter){bx=shooter.model.position.x;bz=shooter.model.position.z}}
   else if(ev&&(ev.t==='inj'||ev.t==='red')){bx=direction*8;bz=0}
   else{bx=Math.sin(minute*.43)*20;bz=Math.cos(minute*.31)*15}
-  s.ballFrom.copy(s.ball.position);s.ballTarget.set(bx,.55,bz);s.ballElapsed=0;s.ballDuration=ev&&ev.t==='goal'?1.05:ev&&ev.t==='chance'?.72:.82;s.ballArc=ev&&ev.t==='goal'?2.8:ev&&ev.t==='chance'?1.2:.45;
-  s.closeup=!!(ev&&(ev.t==='goal'||ev.t==='chance'||ev.t==='inj'||ev.t==='red'));s.cameraFocus.set(bx,0,bz);
+  const animationKey=ev?eventKey:('minute:'+minute);
+  if(animationKey!==s.animationKey){
+    s.animationKey=animationKey;
+    s.ballFrom.copy(s.ball.position);s.ballTarget.set(bx,.55,bz);s.ballElapsed=0;s.ballDuration=ev&&ev.t==='goal'?1.05:ev&&ev.t==='chance'?.72:.82;s.ballArc=ev&&ev.t==='goal'?2.8:ev&&ev.t==='chance'?1.2:.45;
+    s.closeup=!!(ev&&(ev.t==='goal'||ev.t==='chance'||ev.t==='inj'||ev.t==='red'));s.cameraFocus.set(bx,0,bz);
+  }
   const eventPlayer=ev&&(ev.t==='inj'||ev.t==='red')?s.players.find(entry=>entry.pd.id===ev.p&&entry.side===(ev.s==='a'?1:0)):null;
   if(eventPlayer)s.cameraFocus.set(eventPlayer.model.position.x,0,eventPlayer.model.position.z);
   if(s.referee){s.referee.visible=!!(ev&&ev.t==='red');if(ev&&ev.t==='red'){s.referee.position.set(bx-direction*4,.04,bz+3);s.referee.rotation.y=ev.s==='a'?Math.PI:0;s.referee.userData.arms[0].rotation.z=-1.15}}
