@@ -130,7 +130,7 @@ function updateMatch(host,data){
   let bx=0,bz=0;
   const attackingEvent=!!(ev&&(ev.t==='goal'||ev.t==='chance'));
   const direction=ev&&ev.s==='a'?-1:1;
-  if(attackingEvent){bx=direction*(ev.t==='goal'?55:43);bz=minute%2?-7:7}
+  if(attackingEvent){bx=direction*(ev.t==='goal'?55:43);bz=minute%2?-7:7;const shooter=s.players.find(entry=>entry.pd.id===ev.p&&entry.side===(ev.s==='a'?1:0));if(shooter){bx=shooter.model.position.x;bz=shooter.model.position.z}}
   else if(ev&&(ev.t==='inj'||ev.t==='red')){bx=direction*8;bz=0}
   else{bx=Math.sin(minute*.43)*20;bz=Math.cos(minute*.31)*15}
   s.ballFrom.copy(s.ball.position);s.ballTarget.set(bx,.55,bz);s.ballElapsed=0;s.ballDuration=ev&&ev.t==='goal'?1.05:ev&&ev.t==='chance'?.72:.82;s.ballArc=ev&&ev.t==='goal'?2.8:ev&&ev.t==='chance'?1.2:.45;
@@ -141,7 +141,7 @@ function updateMatch(host,data){
   s.players.forEach((entry)=>{
     const {model,pd,side,index}=entry,attacking=attackingEvent&&((ev.s==='a')===(side===1));
     let tx=(pd.x/100-.5)*96*(side?-1:1),tz=(pd.z/100-.5)*58;
-    if(attacking){const runner=index%4===0||index===9;tx=runner?bx-direction*(5+(index%3)*4):clamp(tx+direction*7,-49,49);tz=runner?clamp(bz+(index%3-1)*6,-30,30):clamp(tz+(index%2?-3:3),-31,31)}
+    if(attacking){const runner=index%4===0||index===9||pd.id===ev.p;if(pd.id===ev.p){tx=bx-direction*1.05;tz=bz}else{tx=runner?bx-direction*(5+(index%3)*4):clamp(tx+direction*7,-49,49);tz=runner?clamp(bz+(index%3-1)*6,-30,30):clamp(tz+(index%2?-3:3),-31,31)}}
     const nearby=Math.abs(tx-bx)<24&&Math.abs(tz-bz)<18&&index%3===0;
     if(nearby&&!data.paused&&!data.done){tx+=Math.sign(bx-tx)*4;tz+=(bz-tz)*.35}
     if(eventPlayer&&entry===eventPlayer){tx=model.position.x;tz=model.position.z;model.userData.injured=ev.t==='inj';model.userData.expelled=ev.t==='red'}
