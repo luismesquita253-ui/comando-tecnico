@@ -2956,7 +2956,7 @@ function showNextShot(){
     if(e.s===shotSide()&&!live.autoSim){
       live.pendingAction=e;live.pendingVisual=null;live.awaitAction=true;live.shotAnimating=false;drawLive();return;
     }
-    if(e.s===shotSide()&&live.autoSim){live.pendingAction=e;live.pendingVisual=null;live.awaitAction=false;resolveAttack('shoot',.62);return;}
+    if(e.s===shotSide()&&live.autoSim){live.pendingAction=e;live.pendingVisual=null;live.awaitAction=true;resolveAttack('shoot',.62);return;}
     live.pendingVisual=e;live.pendingAction=null;live.awaitAction=false;live.shotAnimating=true;drawLive();
     live.shotTimer=setTimeout(()=>completeShot(e),live.autoSim?1150:2300);return;
   }
