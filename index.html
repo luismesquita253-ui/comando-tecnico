@@ -1,4 +1,4 @@
-<!doctype html><html data-build="1.80"><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
+<!doctype html><html data-build="1.81"><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
 /* ---- v1.51: campo tático limpo, sem bonecos animados ---- */
 .fd.tactical-pitch{position:relative;width:100%;max-width:560px;margin:0 auto;aspect-ratio:1.6;overflow:hidden;border:1px solid #ffffff55;border-radius:14px;background:repeating-linear-gradient(90deg,#17633f 0%,#17633f 10%,#1b7048 10%,#1b7048 20%);box-shadow:inset 0 0 35px #061d16aa,0 8px 22px #0003}
 .tactical-pitch:before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#ffffff08 1px,transparent 1px);background-size:10% 100%;pointer-events:none}
@@ -3192,7 +3192,7 @@ function boot(d){
 window.claude?.hot?.snapshot?.(()=>({S,screen,tab}));
 window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
 </script>
-<script type="module" src="./simulation-3d.js?v=1.80"></script>
+<script type="module" src="./simulation-3d.js?v=1.81"></script>
 
 </body></html>
 <style>/* v1.79 — placar compacto e visão livre do estádio */
@@ -3204,4 +3204,8 @@ window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?
 <style>/* v1.80 */
 #live.ct3d-active.ct3d-chance .board,#live.ct3d-active.ct3d-chance .clockbar,#live.ct3d-active.ct3d-chance .live-top{display:none!important}
 #live.ct3d-active .board .t img{width:25px!important;height:25px!important}#live.ct3d-active .board .t b{font-size:9px!important}#live.ct3d-active .board .sc .num{font-size:19px!important}
+</style>
+
+<style>/* v1.81 — interface limpa durante qualquer finalização */
+#live.ct3d-active.ct3d-chance .board,#live.ct3d-active.ct3d-chance .clockbar,#live.ct3d-active.ct3d-chance .live-top,#live.ct3d-active.ct3d-chance .ct3d-hud,#live.ct3d-active.ct3d-chance .ct3d-camera-btn{display:none!important}
 </style>
