@@ -2967,7 +2967,6 @@ function completeShot(e){
   clearTimeout(live.shotTimer);live.shotTimer=null;
   if(e.pendingResult){e.t=e.pendingResult==='goal'?'goal':'chance';e.outcome=e.pendingResult;delete e.pendingResult}
   if(e.t==='goal'){if(e.s==='h')live.hg++;else live.ag++}
-  live.res.hg=live.hg;live.res.ag=live.ag;
   live.feed.unshift(e);
   if(live.pendingAction===e)live.pendingAction=null;
   if(live.pendingVisual===e)live.pendingVisual=null;
@@ -3046,7 +3045,7 @@ function fazSub(id){
   a.st=false;b.st=true;live.saiu.push(a.id);live.subs++;live.out=null;
   live.feed.unshift({t:'ht',txt:`Sai ${esc(a.name)}, entra ${esc(b.name)}`});drawLive();subSheet();
 }
-function endLive(){clearTimeout(live.timer);live.min=live.res.end;live.hg=live.res.hg;live.ag=live.res.ag;live.feed=live.res.ev.slice().reverse();live.done=true;live.feed.unshift({t:'ht',txt:'Fim de jogo'});drawLive()}
+function endLive(){clearTimeout(live.timer);clearTimeout(live.shotTimer);live.shotTimer=null;live.min=live.res.end;live.hg=live.res.ev.filter(e=>e.t==='goal'&&e.s==='h').length;live.ag=live.res.ev.filter(e=>e.t==='goal'&&e.s==='a').length;live.res.hg=live.hg;live.res.ag=live.ag;live.pendingAction=null;live.pendingVisual=null;live.shotQueue=[];live.shotAnimating=false;live.awaitAction=false;live.feed=live.res.ev.slice().reverse();live.done=true;live.feed.unshift({t:'ht',txt:'Fim de jogo'});drawLive()}
 function resultSheet(res){
   const H=S.teams[res.h],A=S.teams[res.a],mine=res.h===S.tid?res.hg:res.ag,their=res.h===S.tid?res.ag:res.hg;
   const goals=s=>res.ev.filter(e=>e.t==='goal'&&e.s===s).map(e=>`${esc(surname(S.players[e.p]||{name:'?'}))} ${e.m}'`).join(', ')||'—';
