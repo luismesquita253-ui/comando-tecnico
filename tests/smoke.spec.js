@@ -184,7 +184,7 @@ test.describe('Comando Técnico — testes de fluxo', () => {
     expect(pageErrors, 'erros JavaScript na tela de formação').toEqual([]);
   });
 
-  test('permite escolher passe, chute ou cruzamento nos lances da partida', async ({ page }) => {
+  test('resolve o lance pelo controle de chute no campo 3D', async ({ page }) => {
     const pageErrors = [];
     page.on('pageerror', error => pageErrors.push(error.message));
     await page.goto('/');
@@ -202,12 +202,10 @@ test.describe('Comando Técnico — testes de fluxo', () => {
     await page.locator('#coachName').fill('Treinador de Teste');
     await page.locator('[data-act="fstart"]').click();
     await page.locator('[data-act="play"]').click();
-    await expect(page.locator('.play-options')).toBeVisible({ timeout: 20000 });
-    await expect(page.locator('[data-act="play:pass"]')).toBeVisible();
-    await expect(page.locator('[data-act="play:shoot"]')).toBeVisible();
-    await expect(page.locator('[data-act="play:cross"]')).toBeVisible();
-    await page.locator('[data-act="play:shoot"]').click();
-    await expect(page.locator('.play-options')).toHaveCount(0);
+    await expect(page.locator('.shot-hint')).toBeVisible({ timeout: 25000 });
+    await expect(page.locator('.ct3d-stage canvas')).toBeVisible({ timeout: 25000 });
+    await page.evaluate(() => window.dispatchEvent(new CustomEvent('ct3d-shot', { detail: { accuracy: 0.9 } })));
+    await expect(page.locator('.shot-hint')).toHaveCount(0);
     expect(pageErrors, 'erros JavaScript durante um lance controlado').toEqual([]);
   });
 
@@ -233,7 +231,7 @@ test.describe('Comando Técnico — testes de fluxo', () => {
     expect(pageErrors, 'erros JavaScript na agenda').toEqual([]);
   });
 
-  test('exibe avatares com uniformes e permite desenhar o chute', async ({ page }) => {
+  test('exibe o campo 3D e permite concluir o chute manual', async ({ page }) => {
     const pageErrors = [];
     page.on('pageerror', error => pageErrors.push(error.message));
     await page.goto('/');
@@ -253,17 +251,10 @@ test.describe('Comando Técnico — testes de fluxo', () => {
     await page.evaluate(() => { Math.random = () => 0.001; });
     await page.locator('[data-act="play"]').click();
     await expect(page.locator('#live')).toBeVisible();
-    await expect(page.locator('.player-avatar-svg')).toHaveCount(22);
-    await expect(page.locator('.shot-pad')).toBeVisible({ timeout: 25000 });
-    await page.locator('.shot-pad').scrollIntoViewIfNeeded();
-    const pad = await page.locator('.shot-pad').boundingBox();
-    expect(pad).toBeTruthy();
-    const y = pad.y + pad.height * 0.5;
-    await page.mouse.move(pad.x + pad.width * 0.12, y);
-    await page.mouse.down();
-    await page.mouse.move(pad.x + pad.width * 0.9, y, { steps: 8 });
-    await page.mouse.up();
-    await expect(page.locator('.play-options')).toHaveCount(0);
+    await expect(page.locator('.ct3d-stage canvas')).toBeVisible({ timeout: 25000 });
+    await expect(page.locator('.shot-hint')).toBeVisible({ timeout: 25000 });
+    await page.evaluate(() => window.dispatchEvent(new CustomEvent('ct3d-shot', { detail: { accuracy: 0.9 } })));
+    await expect(page.locator('.shot-hint')).toHaveCount(0);
     expect(pageErrors, 'erros JavaScript durante o chute por gesto').toEqual([]);
   });
 });
