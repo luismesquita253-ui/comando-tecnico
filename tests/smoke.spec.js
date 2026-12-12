@@ -203,6 +203,7 @@ test.describe('Comando Técnico — testes de fluxo', () => {
     await page.locator('[data-act="fstart"]').click();
     await page.locator('[data-act="play"]').click();
     await expect(page.locator('.shot-hint')).toBeVisible({ timeout: 25000 });
+    await expect(page.locator('#live')).toHaveClass(/ct3d-chance/);
     await expect(page.locator('.ct3d-stage canvas')).toBeVisible({ timeout: 25000 });
     await page.evaluate(() => window.dispatchEvent(new CustomEvent('ct3d-shot', { detail: { accuracy: 0.9 } })));
     await expect(page.locator('.shot-hint')).toHaveCount(0);
@@ -253,6 +254,7 @@ test.describe('Comando Técnico — testes de fluxo', () => {
     await expect(page.locator('#live')).toBeVisible();
     await expect(page.locator('.ct3d-stage canvas')).toBeVisible({ timeout: 25000 });
     await expect(page.locator('.shot-hint')).toBeVisible({ timeout: 25000 });
+    await expect(page.locator('#live')).toHaveClass(/ct3d-chance/);
     await page.evaluate(() => window.dispatchEvent(new CustomEvent('ct3d-shot', { detail: { accuracy: 0.9 } })));
     await expect(page.locator('.shot-hint')).toHaveCount(0);
     expect(pageErrors, 'erros JavaScript durante o chute por gesto').toEqual([]);
