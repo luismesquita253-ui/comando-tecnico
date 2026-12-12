@@ -1343,7 +1343,7 @@ let squadSearch='',squadPos='Todos';
 const TACTICS={balanced:{name:'Equilibrado',att:0,def:0,desc:'Mantém ataque e defesa em equilíbrio.'},attack:{name:'Ofensivo',att:3.2,def:-2.2,desc:'Cria mais chances, mas deixa espaços atrás.'},defend:{name:'Defensivo',att:-2,def:3.2,desc:'Protege a defesa e reduz o volume ofensivo.'}};
 
 /* ===================== PERFIL (moedas, passe, ajustes) ===================== */
-const VERSION='1.80';
+const VERSION='1.81';
 const PKEY='comando-tecnico-perfil';
 function loadProfile(){let p=null;try{p=JSON.parse(localStorage.getItem(PKEY))}catch(e){}
   const o=Object.assign({coins:100,xp:0,claimed:[],themes:['ouro'],theme:'ouro',speed:0,hard:false,som:true,edits:{},history:[],lastSlot:1},p||{});
@@ -2844,13 +2844,13 @@ window.addEventListener('ct3d-shot',e=>{if(live&&live.awaitAction)resolveAttack(
 window.addEventListener('ct3d-shot-finished',()=>{if(live&&live.shotAnimating){const e=live.pendingAction||live.pendingVisual;if(e)completeShot(e)}});
 function moveCampo(){
   const f=live.campo,host=document.getElementById('fdHost');
-  if(liveEl&&liveEl.classList){liveEl.classList.add('ct3d-active');liveEl.classList.toggle('ct3d-chance',!!live.awaitAction||!!live.shotAnimating||!!live.pendingVisual);liveEl.classList.toggle('ct3d-paused',!!live.paused&&!live.done)}
+  if(liveEl&&liveEl.classList){liveEl.classList.add('ct3d-active');liveEl.classList.toggle('ct3d-chance',!!live.awaitAction||!!live.shotAnimating||!!live.pendingVisual||!!live.pendingAction);liveEl.classList.toggle('ct3d-paused',!!live.paused&&!live.done)}
   if(!host)return;
   if(window.CT3D&&live){
     const r=live.res,ev=live.pendingAction||live.pendingVisual||(live.done?null:r.ev.filter(e=>e.m===live.min&&e.t!=='goal'&&e.t!=='chance')[0]);
     const teamData=(tid,side)=>{const t=S.teams[tid];return {name:t.name,color:t.c1,trim:t.c2,players:startersOf(tid).slice(0,11).map((p,i)=>({id:p.id,name:p.name,number:i+1,x:BASE_POS[i][0],y:BASE_POS[i][1]}))}};
     liveEl.classList.add('ct3d-active');
-    window.CT3D.render(host,{minute:live.min,paused:!!live.paused,awaitAction:!!live.awaitAction,autoSim:!!live.autoSim,done:!!live.done,event:ev,home:teamData(r.h,0),away:teamData(r.a,1)});
+    window.CT3D.render(host,{minute:live.min,paused:!!live.paused,awaitAction:!!live.awaitAction,autoSim:!!live.autoSim,soundEnabled:!!P.som,done:!!live.done,event:ev,home:teamData(r.h,0),away:teamData(r.a,1)});
     return;
   }
   if(!f)return;
