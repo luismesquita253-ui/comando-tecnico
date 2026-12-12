@@ -1,4 +1,4 @@
-<!doctype html><html data-build="1.79"><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
+<!doctype html><html data-build="1.80"><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
 /* ---- v1.51: campo tático limpo, sem bonecos animados ---- */
 .fd.tactical-pitch{position:relative;width:100%;max-width:560px;margin:0 auto;aspect-ratio:1.6;overflow:hidden;border:1px solid #ffffff55;border-radius:14px;background:repeating-linear-gradient(90deg,#17633f 0%,#17633f 10%,#1b7048 10%,#1b7048 20%);box-shadow:inset 0 0 35px #061d16aa,0 8px 22px #0003}
 .tactical-pitch:before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#ffffff08 1px,transparent 1px);background-size:10% 100%;pointer-events:none}
@@ -204,7 +204,7 @@
 </style><style>
 /* v1.76: HUD compacto no topo; remove elementos antigos da partida e força atualização do módulo 3D. */
 #live.ct3d-active .live-top,#live.ct3d-active .live-speed-fixed,#live.ct3d-active .clockbar{display:none!important}
-#live.ct3d-active .board{top:calc(8px + env(safe-area-inset-top))!important}
+#live.ct3d-active .board{top:calc(2px + env(safe-area-inset-top))!important;width:min(88%,390px)!important;padding:3px 8px!important;opacity:.88}
 #live.ct3d-active .live-actions:has(.shot-hint){pointer-events:none!important}
 #live.ct3d-active .shot-hint{pointer-events:none!important}
 </style><style>
@@ -1343,7 +1343,7 @@ let squadSearch='',squadPos='Todos';
 const TACTICS={balanced:{name:'Equilibrado',att:0,def:0,desc:'Mantém ataque e defesa em equilíbrio.'},attack:{name:'Ofensivo',att:3.2,def:-2.2,desc:'Cria mais chances, mas deixa espaços atrás.'},defend:{name:'Defensivo',att:-2,def:3.2,desc:'Protege a defesa e reduz o volume ofensivo.'}};
 
 /* ===================== PERFIL (moedas, passe, ajustes) ===================== */
-const VERSION='1.79';
+const VERSION='1.80';
 const PKEY='comando-tecnico-perfil';
 function loadProfile(){let p=null;try{p=JSON.parse(localStorage.getItem(PKEY))}catch(e){}
   const o=Object.assign({coins:100,xp:0,claimed:[],themes:['ouro'],theme:'ouro',speed:0,hard:false,som:true,edits:{},history:[],lastSlot:1},p||{});
@@ -2844,7 +2844,7 @@ window.addEventListener('ct3d-shot',e=>{if(live&&live.awaitAction)resolveAttack(
 window.addEventListener('ct3d-shot-finished',()=>{if(live&&live.shotAnimating){const e=live.pendingAction||live.pendingVisual;if(e)completeShot(e)}});
 function moveCampo(){
   const f=live.campo,host=document.getElementById('fdHost');
-  if(liveEl&&liveEl.classList){liveEl.classList.add('ct3d-active');liveEl.classList.toggle('ct3d-chance',!!live.awaitAction);liveEl.classList.toggle('ct3d-paused',!!live.paused&&!live.done)}
+  if(liveEl&&liveEl.classList){liveEl.classList.add('ct3d-active');liveEl.classList.toggle('ct3d-chance',!!live.awaitAction||!!live.shotAnimating||!!live.pendingVisual);liveEl.classList.toggle('ct3d-paused',!!live.paused&&!live.done)}
   if(!host)return;
   if(window.CT3D&&live){
     const r=live.res,ev=live.pendingAction||live.pendingVisual||(live.done?null:r.ev.filter(e=>e.m===live.min&&e.t!=='goal'&&e.t!=='chance')[0]);
@@ -2958,7 +2958,7 @@ function showNextShot(){
     }
     if(e.s===shotSide()&&live.autoSim){live.pendingAction=e;live.pendingVisual=null;live.awaitAction=true;resolveAttack('shoot',.62);return;}
     live.pendingVisual=e;live.pendingAction=null;live.awaitAction=false;live.shotAnimating=true;drawLive();
-    live.shotTimer=setTimeout(()=>completeShot(e),live.autoSim?1150:2300);return;
+    live.shotTimer=setTimeout(()=>completeShot(e),live.autoSim?1750:3400);return;
   }
   live.pendingAction=null;live.pendingVisual=null;live.awaitAction=false;live.shotAnimating=false;
   if(live.min===45&&!live.half2){live.feed.unshift({t:'ht',txt:'Intervalo'});live.paused=true;drawLive();return}
@@ -2994,7 +2994,7 @@ function resolveAttack(choice,aim){
   e.postType=outcome==='post'&&Math.random()<.25?'crossbar':'post';
   e.pendingResult=outcome;e.action=choice;e.aim=accuracy;
   live.awaitAction=false;live.shotAnimating=true;drawLive();
-  live.shotTimer=setTimeout(()=>completeShot(e),2300);
+  live.shotTimer=setTimeout(()=>completeShot(e),live.autoSim?1750:3400);
 }
 
 let shotGesture=null;
@@ -3192,11 +3192,16 @@ function boot(d){
 window.claude?.hot?.snapshot?.(()=>({S,screen,tab}));
 window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
 </script>
-<script type="module" src="./simulation-3d.js?v=1.79"></script>
+<script type="module" src="./simulation-3d.js?v=1.80"></script>
 
 </body></html>
 <style>/* v1.79 — placar compacto e visão livre do estádio */
 #live.ct3d-active .board{top:calc(5px + env(safe-area-inset-top))!important;width:min(88%,390px)!important;padding:4px 9px!important;opacity:.9}
 #live.ct3d-active .board .t img{width:27px!important;height:27px!important}#live.ct3d-active .board .t b{font-size:10px!important}#live.ct3d-active .board .sc .num{font-size:21px!important}#live.ct3d-active .board .competition-label{font-size:8px!important;margin-top:2px!important;padding-top:2px!important}
 #live.ct3d-active .ct3d-goal-call{top:9%!important}#live.ct3d-active.ct3d-chance .board{display:block!important;opacity:.72}#live.ct3d-active.ct3d-chance .ct3d-hud,#live.ct3d-active.ct3d-chance .ct3d-camera-btn{display:none!important}
+</style>
+
+<style>/* v1.80 */
+#live.ct3d-active.ct3d-chance .board,#live.ct3d-active.ct3d-chance .clockbar,#live.ct3d-active.ct3d-chance .live-top{display:none!important}
+#live.ct3d-active .board .t img{width:25px!important;height:25px!important}#live.ct3d-active .board .t b{font-size:9px!important}#live.ct3d-active .board .sc .num{font-size:19px!important}
 </style>
