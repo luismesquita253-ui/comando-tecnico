@@ -123,8 +123,9 @@ function updateMatch(host,data){
   const incoming=data.event||null;
   let ev=incoming;
   if(incoming&&incoming.t==='goal'){s.visualEvent=incoming;s.visualUntil=Date.now()+2300}
-  else if(!incoming&&s.visualEvent&&Date.now()<s.visualUntil)ev=s.visualEvent;
-  else if(Date.now()>=s.visualUntil)s.visualEvent=null;
+  else if(incoming){s.visualEvent=null}
+  else if(s.visualEvent&&Date.now()<s.visualUntil)ev=s.visualEvent;
+  else s.visualEvent=null;
   const eventKey=ev?(ev.t+':'+ev.m+':'+ev.s+':'+(ev.p||'')):'';
   if(eventKey&&eventKey!==s.lastEvent){
     s.lastEvent=eventKey;
