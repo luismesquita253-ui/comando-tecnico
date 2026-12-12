@@ -145,7 +145,7 @@
 #live.ct3d-active .ct3d-stage canvas{display:block;width:100%!important;height:100%!important}
 #live.ct3d-active .live-top{position:absolute;z-index:4;top:calc(8px + env(safe-area-inset-top));left:12px;right:12px;display:flex;justify-content:space-between;align-items:center;padding:7px 11px;border:1px solid #ffffff30;border-radius:12px;background:#071522c9;backdrop-filter:blur(8px);font-size:10px}
 #live.ct3d-active .live-speed-fixed{font-weight:900;letter-spacing:.08em;color:#f3c34f}
-#live.ct3d-active .board{position:absolute;z-index:4;top:calc(48px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);width:min(94%,460px);padding:5px 12px;border:1px solid #ffffff30;border-radius:14px;background:#071522c9;backdrop-filter:blur(8px)}
+#live.ct3d-active .board{position:absolute;z-index:4;top:calc(8px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);width:min(94%,460px);padding:5px 12px;border:1px solid #ffffff30;border-radius:14px;background:#071522c9;backdrop-filter:blur(8px)}
 #live.ct3d-active .board .t{gap:4px}
 #live.ct3d-active .board .t b{font-size:11px}
 #live.ct3d-active .board .sc .num{font-size:24px}
@@ -201,6 +201,12 @@
 #live.ct3d-active .clockbar{display:none!important}
 #live.ct3d-active .live-actions:has(.shot-hint){width:auto;max-height:none;bottom:calc(14px + env(safe-area-inset-bottom));padding:0;border:0;background:transparent;overflow:visible;backdrop-filter:none;pointer-events:none}
 #live.ct3d-active .shot-hint{display:block;margin:0 auto;padding:7px 12px;border-radius:20px;background:#071522c9;color:#fff;font-size:11px;font-weight:800;text-align:center;box-shadow:0 3px 12px #0005}
+</style><style>
+/* v1.76: HUD compacto no topo; remove elementos antigos da partida e força atualização do módulo 3D. */
+#live.ct3d-active .live-top,#live.ct3d-active .live-speed-fixed,#live.ct3d-active .clockbar{display:none!important}
+#live.ct3d-active .board{top:calc(8px + env(safe-area-inset-top))!important}
+#live.ct3d-active .live-actions:has(.shot-hint){pointer-events:none!important}
+#live.ct3d-active .shot-hint{pointer-events:none!important}
 </style></head><body>
 <title>Comando Técnico</title>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -1327,7 +1333,7 @@ let squadSearch='',squadPos='Todos';
 const TACTICS={balanced:{name:'Equilibrado',att:0,def:0,desc:'Mantém ataque e defesa em equilíbrio.'},attack:{name:'Ofensivo',att:3.2,def:-2.2,desc:'Cria mais chances, mas deixa espaços atrás.'},defend:{name:'Defensivo',att:-2,def:3.2,desc:'Protege a defesa e reduz o volume ofensivo.'}};
 
 /* ===================== PERFIL (moedas, passe, ajustes) ===================== */
-const VERSION='1.75';
+const VERSION='1.76';
 const PKEY='comando-tecnico-perfil';
 function loadProfile(){let p=null;try{p=JSON.parse(localStorage.getItem(PKEY))}catch(e){}
   const o=Object.assign({coins:100,xp:0,claimed:[],themes:['ouro'],theme:'ouro',speed:0,hard:false,som:true,edits:{},history:[],lastSlot:1},p||{});
@@ -3150,6 +3156,6 @@ function boot(d){
 window.claude?.hot?.snapshot?.(()=>({S,screen,tab}));
 window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
 </script>
-<script type="module" src="./simulation-3d.js"></script>
+<script type="module" src="./simulation-3d.js?v=1.76"></script>
 
 </body></html>
