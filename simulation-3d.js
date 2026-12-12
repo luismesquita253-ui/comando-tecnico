@@ -127,9 +127,8 @@ function updateMatch(host,data){
   if(eventKey&&eventKey!==s.lastEvent){
     s.lastEvent=eventKey;
     if(ev.t==='goal'||ev.t==='chance'){
-      const outcome=ev.outcome||(ev.t==='goal'?'goal':'saved');
-      s.goal.textContent=outcome==='goal'?'⚽  G O L !':outcome==='saved'?'DEFENDEU!':outcome==='post'?'NA TRAVE!':'PRA FORA!';
-      s.goal.classList.add('show');setTimeout(()=>s.goal.classList.remove('show'),1450);
+      /* Resultado anunciado somente após a animação da bola. */
+      s.goal.classList.remove('show');
     }
     else if(ev.t==='card'){s.goal.textContent='CARTÃO AMARELO';s.goal.classList.add('show');setTimeout(()=>s.goal.classList.remove('show'),1200)}
     else if(ev.t==='red'){s.goal.textContent='🟥 CARTÃO VERMELHO';s.goal.classList.add('show');setTimeout(()=>s.goal.classList.remove('show'),2100)}
@@ -158,7 +157,7 @@ function updateMatch(host,data){
       const targetY=outcome==='post'?(ev.postType==='crossbar'?2.75:.72):outcome==='wide'?1.85:outcome==='saved'?.92:1.25;
       const start=new THREE.Vector3(bx-direction*1.35,.72,bz);
       const target=new THREE.Vector3(direction*(outcome==='goal'?55.2:outcome==='saved'?49.4:52.55),targetY,shotZ);
-      s.shotAnim={key:eventKey,from:start.clone(),target:target.clone(),direction,outcome,shotZ,elapsed:0,duration:1.72,impact:outcome==='saved'?.79:outcome==='post'?.91:outcome==='wide'?.98:1,arc:outcome==='goal'?1.15:outcome==='saved'?.82:.55,notified:false};
+      s.shotAnim={key:eventKey,from:start.clone(),target:target.clone(),direction,outcome,shotZ,elapsed:0,duration:data.autoSim?.86:1.72,impact:outcome==='saved'?.79:outcome==='post'?.91:outcome==='wide'?.98:1,arc:outcome==='goal'?1.15:outcome==='saved'?.82:.55,notified:false};
       s.ball.position.copy(start);s.cameraFocus.set(direction*49,0,shotZ);
     }
   }
@@ -192,11 +191,11 @@ function updateMatch(host,data){
         s.ball.position.set(sh.target.x-sh.direction*q*(sh.outcome==='post'?4.2:sh.outcome==='saved'?6.5:8),Math.max(.48,sh.target.y*(1-q)+.55*q),sh.target.z+(sh.outcome==='post'?q*2.2:sh.outcome==='saved'?q*.8:q*1.2));
       }
       s.ball.rotation.z+=dt*10;
-      if(progress>=1&&!sh.notified){sh.notified=true;window.dispatchEvent(new CustomEvent('ct3d-shot-finished',{detail:{key:sh.key,outcome:sh.outcome}}));s.shotAnim=null}
+      if(progress>=1&&!sh.notified){sh.notified=true;s.goal.textContent=sh.outcome==='goal'?'⚽  G O L !':sh.outcome==='saved'?'DEFENDEU!':sh.outcome==='post'?'NA TRAVE!':'PRA FORA!';s.goal.classList.add('show');setTimeout(()=>s.goal.classList.remove('show'),1450);window.dispatchEvent(new CustomEvent('ct3d-shot-finished',{detail:{key:sh.key,outcome:sh.outcome}}));s.shotAnim=null}
     }else{
       s.ballElapsed=Math.min(s.ballDuration,s.ballElapsed+dt);const progress=clamp(s.ballElapsed/s.ballDuration,0,1),ease=progress*progress*(3-2*progress);s.ball.position.lerpVectors(s.ballFrom,s.ballTarget,ease);s.ball.position.y+=Math.sin(progress*Math.PI)*s.ballArc;s.ball.rotation.z+=dt*2.2;
     }
-    if(s.cameraMode===0){const portrait=s.camera.aspect<.82;if(s.closeup){const f=s.cameraFocus,d=new THREE.Vector3(f.x-(f.x>0?1:-1)*17,portrait?32:24,f.z+(portrait?12:18));s.camera.position.lerp(d,Math.min(1,dt*2.8));s.camera.fov+=((portrait?37:29)-s.camera.fov)*Math.min(1,dt*3);s.camera.up.set(portrait?1:0,portrait?0:1,0);s.camera.lookAt(f.x,0,f.z)}else{const d=portrait?new THREE.Vector3(0,118,24):new THREE.Vector3(s.ball.position.x*.12,72,84);s.camera.position.lerp(d,Math.min(1,dt*1.5));s.camera.fov+=((portrait?52:42)-s.camera.fov)*Math.min(1,dt*2);s.camera.up.set(portrait?1:0,portrait?0:1,0);s.camera.lookAt(s.ball.position.x*.08,0,s.ball.position.z*.08)}}
+    if(s.cameraMode===0){const portrait=s.camera.aspect<.82;if(s.closeup){const f=s.cameraFocus,d=new THREE.Vector3(f.x-(f.x>0?1:-1)*25,portrait?43:34,f.z+(portrait?19:26));s.camera.position.lerp(d,Math.min(1,dt*1.8));s.camera.fov+=((portrait?45:36)-s.camera.fov)*Math.min(1,dt*2);s.camera.up.set(portrait?1:0,portrait?0:1,0);s.camera.lookAt(f.x,0,f.z)}else{const d=portrait?new THREE.Vector3(0,118,24):new THREE.Vector3(s.ball.position.x*.12,72,84);s.camera.position.lerp(d,Math.min(1,dt*1.5));s.camera.fov+=((portrait?52:42)-s.camera.fov)*Math.min(1,dt*2);s.camera.up.set(portrait?1:0,portrait?0:1,0);s.camera.lookAt(s.ball.position.x*.08,0,s.ball.position.z*.08)}}
     s.renderer.render(s.scene,s.camera);
   };animate()}
   resize();
