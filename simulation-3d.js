@@ -212,7 +212,8 @@ function updateMatch(host,data){
       const target=new THREE.Vector3(direction*(outcome==='goal'?55.2:outcome==='saved'?49.4:52.55),targetY,shotZ);
       const attackingSide=ev.s==='a'?1:0;
       const shooter=s.players.find(entry=>entry.pd.id===ev.p&&entry.side===attackingSide);
-      const foot=shooter?shooter.model.position.clone().add(new THREE.Vector3(direction*.42,.18,.12)):start.clone();
+      const shooterFoot=new THREE.Vector3(bx-direction*.63,.18,bz+.1);
+      const foot=shooter?shooterFoot.clone():start.clone();
       const passCount=data.autoSim?1:2,passes=[],receivers=[],used=new Set();
       for(let n=0;n<passCount;n++){
         const px=clamp(bx-direction*(5.2-n*2.7),-43,43);
@@ -223,7 +224,6 @@ function updateMatch(host,data){
         if(receiver){used.add(receiver);receivers.push({entry:receiver,point})}
         passes.push(point);
       }
-      const shooterFoot=new THREE.Vector3(bx-direction*.63,.18,bz+.1);
       passes.push(shooterFoot);
       s.passSequence={points:[foot,...passes],receivers,index:0,elapsed:0,hold:0,justReleased:false,activeReceiver:null,duration:data.autoSim?.23:.36,from:foot.clone(),to:passes[0].clone(),finalShot:{key:eventKey,from:shooterFoot.clone(),target:target.clone(),direction,outcome,shotZ,elapsed:0,duration:data.autoSim?.86:1.72,impact:outcome==='saved'?.79:outcome==='post'?.91:outcome==='wide'?.98:1,arc:outcome==='goal'?1.15:outcome==='saved'?.82:.55,notified:false}};
       s.ball.position.copy(foot);s.cameraFocus.set(direction*43,0,shotZ);s.audio?.touch(false);
