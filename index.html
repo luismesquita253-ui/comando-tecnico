@@ -1,4 +1,4 @@
-<!doctype html><html data-build="1.81"><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
+<!doctype html><html data-build="1.82"><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
 /* ---- v1.51: campo tático limpo, sem bonecos animados ---- */
 .fd.tactical-pitch{position:relative;width:100%;max-width:560px;margin:0 auto;aspect-ratio:1.6;overflow:hidden;border:1px solid #ffffff55;border-radius:14px;background:repeating-linear-gradient(90deg,#17633f 0%,#17633f 10%,#1b7048 10%,#1b7048 20%);box-shadow:inset 0 0 35px #061d16aa,0 8px 22px #0003}
 .tactical-pitch:before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#ffffff08 1px,transparent 1px);background-size:10% 100%;pointer-events:none}
@@ -3192,7 +3192,7 @@ function boot(d){
 window.claude?.hot?.snapshot?.(()=>({S,screen,tab}));
 window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
 </script>
-<script type="module" src="./simulation-3d.js?v=1.81"></script>
+<script type="module" src="./simulation-3d.js?v=1.82"></script>
 
 </body></html>
 <style>/* v1.79 — placar compacto e visão livre do estádio */
@@ -3208,4 +3208,38 @@ window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?
 
 <style>/* v1.81 — interface limpa durante qualquer finalização */
 #live.ct3d-active.ct3d-chance .board,#live.ct3d-active.ct3d-chance .clockbar,#live.ct3d-active.ct3d-chance .live-top,#live.ct3d-active.ct3d-chance .ct3d-hud,#live.ct3d-active.ct3d-chance .ct3d-camera-btn{display:none!important}
+</style>
+
+<style>
+/* v1.82 — acabamento visual, leitura e ergonomia mobile */
+:root{scroll-behavior:smooth}
+body{background:var(--bg);-webkit-tap-highlight-color:transparent}
+button{touch-action:manipulation}
+.game.v2 .top{background:color-mix(in srgb,var(--surface) 94%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.game.v2 .hdr .wrap{min-height:58px}
+.game.v2 main{gap:18px;padding-top:18px}
+.game.v2 .card,.game.v2 .match{border-radius:16px;box-shadow:0 8px 24px #0002}
+.game.v2 .card{background:linear-gradient(145deg,var(--surface),color-mix(in srgb,var(--surface) 94%,var(--accent)))}
+.game.v2 .btn{transition:transform .16s ease,border-color .16s ease,filter .16s ease;min-height:46px}
+.game.v2 .btn:active,.game.v2 .mm-btn:active{transform:scale(.975)}
+.game.v2 .btn.primary{box-shadow:0 5px 16px color-mix(in srgb,var(--accent) 20%,transparent)}
+.game.v2 .tabs.secnav{background:color-mix(in srgb,#0b1430 94%,transparent)!important;border-top:1px solid #ffffff20!important;box-shadow:0 -10px 28px #0003;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);padding-bottom:max(7px,env(safe-area-inset-bottom,0px))!important}
+.game.v2 .tabs.secnav .wrap{grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:6px!important;padding:8px 10px!important}
+.game.v2 .tabs.secnav button{min-width:0;min-height:49px!important;flex-direction:column!important;justify-content:center!important;gap:4px!important;padding:5px 2px!important;border:1px solid transparent!important;border-radius:12px!important;background:transparent!important;color:#aab8d1!important;font-size:10px!important;line-height:1.1!important;white-space:nowrap}
+.game.v2 .tabs.secnav button svg{width:19px;height:19px;flex:none}
+.game.v2 .tabs.secnav button.on{background:color-mix(in srgb,var(--accent) 17%,#142a5a)!important;border-color:color-mix(in srgb,var(--accent) 46%,transparent)!important;color:var(--accent)!important;box-shadow:inset 0 1px 0 #ffffff12}
+.game.v2 .tabs.secnav button .badge{top:4px;right:calc(50% - 19px)}
+.game.v2 .mm-btn{transition:transform .16s ease,filter .16s ease}
+.game.v2 .mm-btn:active{transform:scale(.985)}
+@media(max-width:380px){
+ .game.v2 .tabs.secnav .wrap{gap:3px!important;padding-inline:6px!important}
+ .game.v2 .tabs.secnav button{font-size:9px!important;letter-spacing:-.15px}
+ .game.v2 .hdr .wrap{gap:6px;padding-inline:10px}
+ .game.v2 .hdr .club b{font-size:17px}
+ .game.v2 .hdr .cash{font-size:15px}
+}
+@media(prefers-reduced-motion:reduce){
+ .game.v2 .btn,.game.v2 .mm-btn{transition:none!important}
+ .game.v2 .btn:active,.game.v2 .mm-btn:active{transform:none}
+}
 </style>
